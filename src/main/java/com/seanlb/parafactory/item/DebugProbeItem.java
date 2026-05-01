@@ -24,7 +24,7 @@ public class DebugProbeItem extends Item {
         if (level.isClientSide()) return InteractionResult.SUCCESS;
 
         var player = useOnContext.getPlayer();
-        if (player instanceof IParasite parasite) player.sendSystemMessage(Component.literal("You have succeeded in the Mixin industry."));
+        if (player instanceof IParasite) player.sendSystemMessage(Component.literal("You have succeeded in the Mixin industry."));
         else if (player != null) player.sendSystemMessage(Component.literal("Failed to mixin."));
 
         // @copypasta from ParasiteCommandStick.
