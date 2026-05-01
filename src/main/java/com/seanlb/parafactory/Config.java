@@ -15,19 +15,26 @@ public class Config
     public static final ForgeConfigSpec.IntValue CONFIGURATION_SPEC_PARASITE_HELP_PLAYER_EVOLUTION_TIER = BUILDER
             .comment("At what evolution stage should parasites begin helping each other if one is hurt? (Inclusive)")
             .defineInRange("epca-options.parasiteHelpPlayerEvolutionTier", -1, -114514, 114514);
-    public static int parasiteMutualHelpEvolutionTier;
+    public static int parasiteHelpPlayerEvolutionTier;
+
+    public static final ForgeConfigSpec.IntValue CONFIGURATION_SPEC_PARASITE_HELP_PLAYER_RADIUS = BUILDER
+            .comment("Parasites from how far away should be called to help the player if the player is attacked?")
+            .defineInRange("epca-options.parasiteHelpPlayerRadius", 32, 0, Integer.MAX_VALUE);
+    public static int parasiteHelpPlayerRadius;
 
     public static final ForgeConfigSpec.IntValue CONFIGURATION_SPEC_PARASITE_COMMAND_STICK_PRIORITY = BUILDER
             .comment("How much priority should be given to the parasites when the parasite command stick is used?")
-            .defineInRange("epca-options.commandStickPriority", -1, Integer.MIN_VALUE, Integer.MAX_VALUE);
+            .defineInRange("epca-options.commandStickPriority", 2, Integer.MIN_VALUE, Integer.MAX_VALUE);
     public static int parasiteCommandStickPriority;
+
 
 
 
     @SubscribeEvent
     public static void onLoad(final ModConfigEvent event)
     {
-        parasiteMutualHelpEvolutionTier = CONFIGURATION_SPEC_PARASITE_HELP_PLAYER_EVOLUTION_TIER.get();
+        parasiteHelpPlayerEvolutionTier = CONFIGURATION_SPEC_PARASITE_HELP_PLAYER_EVOLUTION_TIER.get();
+        parasiteHelpPlayerRadius = CONFIGURATION_SPEC_PARASITE_HELP_PLAYER_RADIUS.get();
         parasiteCommandStickPriority = CONFIGURATION_SPEC_PARASITE_COMMAND_STICK_PRIORITY.get();
     }
 

@@ -4,6 +4,7 @@ import com.seanlb.parafactory.Config;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import org.spongepowered.asm.mixin.*;
 import org.tdddd.epca.impl.data.EvolutionManager;
@@ -42,7 +43,7 @@ public abstract class MixinParasiteAttractionManager {
 
         var evolutionManager = EvolutionManager.forDimension(serverLevel);
         var stage = evolutionManager.getStage();
-        if (stage < Config.parasiteMutualHelpEvolutionTier) return;
+        if (stage < Config.parasiteHelpPlayerEvolutionTier) return;
 
         var attackerId = attacker.getUUID();
         var attractionData = (AttractionDataAccessor)ATTRACTION_MAP.computeIfAbsent(
@@ -51,7 +52,8 @@ public abstract class MixinParasiteAttractionManager {
         );
         attractionData.setStartTime(serverLevel.getGameTime());
 
-        int radius = evolutionManager.getAttractionRadius();
+        // @note: this might not be very good, and we might gate this ability later on in the modpack.
+        int radius = parasite instanceof Player ? Config.parasiteHelpPlayerRadius : evolutionManager.getAttractionRadius();
         var area = new AABB(attacker.blockPosition()).inflate(radius);
         var parasitesInRange = serverLevel.getEntitiesOfClass(Mob.class, area, (entity) -> entity instanceof IParasite && entity.isAlive());  // @note: Player is never Mob. No need to check it.
         for (var it : parasitesInRange) {

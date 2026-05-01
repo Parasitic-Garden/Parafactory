@@ -4,6 +4,7 @@
   "package": "com.seanlb.parafactory.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "AttractionDataAccessor",
     "MixinCothEffect",
     "MixinMobEffectInstance",
     "MixinParasiteAttractionManager",

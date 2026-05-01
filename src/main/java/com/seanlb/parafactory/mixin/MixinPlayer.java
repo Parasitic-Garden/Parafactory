@@ -2,6 +2,7 @@ package com.seanlb.parafactory.mixin;
 
 import com.seanlb.parafactory.Parafactory;
 import com.seanlb.parafactory.mixinInterface.IMobEffectInstanceAccessor;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -27,11 +28,13 @@ public abstract class MixinPlayer extends LivingEntity implements IParasite {
     }
 
     @Override
-    public void onAttacked(LivingEntity attacker) {
-        if (attacker == null) return;
-        if (attacker instanceof IParasite) { Parafactory.LOGGER.warn("WTF? The player has been attacked by a parasite???"); return; }
-
-        IParasite.super.onAttacked(attacker);
+    public boolean hurt(@NotNull DamageSource damageSource, float amount) {
+        var attacker = damageSource.getEntity();
+        if (attacker instanceof LivingEntity livingEntityAttacker) {
+            if (attacker instanceof IParasite) Parafactory.LOGGER.warn("WTF? The player has been attacked by a parasite???");
+            this.onAttacked(livingEntityAttacker);
+        }
+        return super.hurt(damageSource, amount);
     }
 
     @Override
