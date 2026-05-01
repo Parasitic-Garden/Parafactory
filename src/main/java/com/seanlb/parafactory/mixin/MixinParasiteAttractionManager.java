@@ -30,8 +30,12 @@ public abstract class MixinParasiteAttractionManager {
         }
     }
 
-    @Unique
-    private static void parafactory$onParasiteAttacked(LivingEntity parasite, LivingEntity attacker) {
+    /**
+     * @author seanlb
+     * @reason bad code
+     */
+    @Overwrite
+    public static void onParasiteAttacked(LivingEntity parasite, LivingEntity attacker) {
         if (!(parasite instanceof IParasite)) return;
         if (parasite.level().isClientSide()) return;
         var serverLevel = (ServerLevel)parasite.level();
