@@ -1,0 +1,36 @@
+package com.seanlb.parafactory;
+
+import net.minecraftforge.common.ForgeConfigSpec;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.config.ModConfigEvent;
+
+// An example config class. This is not required, but it's a good idea to have one to keep your config organized.
+// Demonstrates how to use Forge's config APIs
+@Mod.EventBusSubscriber(modid = Parafactory.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
+public class Config
+{
+    public static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
+
+    public static final ForgeConfigSpec.IntValue CONFIGURATION_SPEC_PARASITE_HELP_PLAYER_EVOLUTION_TIER = BUILDER
+            .comment("At what evolution stage should parasites begin helping each other if one is hurt? (Inclusive)")
+            .defineInRange("epca-options.parasiteHelpPlayerEvolutionTier", -1, -114514, 114514);
+    public static int parasiteMutualHelpEvolutionTier;
+
+    public static final ForgeConfigSpec.IntValue CONFIGURATION_SPEC_PARASITE_COMMAND_STICK_PRIORITY = BUILDER
+            .comment("How much priority should be given to the parasites when the parasite command stick is used?")
+            .defineInRange("epca-options.commandStickPriority", -1, Integer.MIN_VALUE, Integer.MAX_VALUE);
+    public static int parasiteCommandStickPriority;
+
+
+
+    @SubscribeEvent
+    public static void onLoad(final ModConfigEvent event)
+    {
+        parasiteMutualHelpEvolutionTier = CONFIGURATION_SPEC_PARASITE_HELP_PLAYER_EVOLUTION_TIER.get();
+        parasiteCommandStickPriority = CONFIGURATION_SPEC_PARASITE_COMMAND_STICK_PRIORITY.get();
+    }
+
+
+    public static final ForgeConfigSpec SPEC = BUILDER.build();
+}

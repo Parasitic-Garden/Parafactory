@@ -1,0 +1,16 @@
+{
+  "item.parafactory.debug_probe": "Debug Probe",
+
+
+
+  "message.parafactory.parasite_command_stick.gather_success": "Gathered {0} parasites nearby.",
+  "message.parafactory.parasite_command_stick.gather_failure": "No parasite is available. Did you forget to bind any mobile parasites?",
+
+  "message.parafactory.parasite_command_stick.clear_bound_specific": "Cleared binding to {0} ({1} parasites remains bound).",
+  "message.parafactory.parasite_command_stick.clear_bound_failure": "Cannot clear binding to {0}; it's not bound! ({1} parasites bound).",
+  "message.parafactory.parasite_command_stick.already_bound": "This {0} is already bound! ({1} parasites bound).",
+  "message.parafactory.parasite_command_stick.add_bound_success": "Successfully bound {0}. ({1} parasites bound).",
+  "message.parafactory.parasite_command_stick.add_bound_failure": "Cannot bound {0}; it's not a parasite! ({1} parasites bound).",
+
+  "message.parafactory.parasite_command_stick.clear_bound_all": "Cleared all bound parasites."
+}

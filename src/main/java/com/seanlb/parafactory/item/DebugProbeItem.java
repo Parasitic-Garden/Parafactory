@@ -1,0 +1,41 @@
+package com.seanlb.parafactory.item;
+
+import com.seanlb.parafactory.Config;
+import com.seanlb.parafactory.Parafactory;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.phys.AABB;
+import org.jetbrains.annotations.NotNull;
+import org.tdddd.epca.impl.entity.IParasite;
+
+public class DebugProbeItem extends Item {
+    public DebugProbeItem(Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    public @NotNull InteractionResult useOn(UseOnContext useOnContext) {
+        var level = useOnContext.getLevel();
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
+
+        var player = useOnContext.getPlayer();
+        if (player instanceof IParasite parasite) player.sendSystemMessage(Component.literal("You have succeeded in the Mixin industry."));
+        else if (player != null) player.sendSystemMessage(Component.literal("Failed to mixin."));
+
+        // @copypasta from ParasiteCommandStick.
+        var position = useOnContext.getClickedPos();
+        var area = new AABB(position).inflate(0.5);
+        var parasites = level.getEntitiesOfClass(Mob.class, area, entity -> entity instanceof IParasite);
+        for (var it : parasites) {
+               player.sendSystemMessage(Component.literal("There is a " + it.getName()));
+        }
+        player.sendSystemMessage(Component.literal("Position: " + position.toString()));
+
+        return InteractionResult.SUCCESS;
+    }
+}

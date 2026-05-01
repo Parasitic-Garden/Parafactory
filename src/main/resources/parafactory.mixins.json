@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.seanlb.parafactory.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "MixinParasiteAttractionManager",
+    "MixinPlayer"
+  ],
+  "client": [
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
