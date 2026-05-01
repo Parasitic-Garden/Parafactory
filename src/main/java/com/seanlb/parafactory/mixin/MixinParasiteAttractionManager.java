@@ -53,7 +53,7 @@ public abstract class MixinParasiteAttractionManager {
 
         int radius = evolutionManager.getAttractionRadius();
         var area = new AABB(attacker.blockPosition()).inflate(radius);
-        var parasitesInRange = serverLevel.getEntitiesOfClass(Mob.class, area, (entity) -> entity instanceof IParasite && entity.isAlive());  // @note: Player is never Entity. No need to check it.
+        var parasitesInRange = serverLevel.getEntitiesOfClass(Mob.class, area, (entity) -> entity instanceof IParasite && entity.isAlive());  // @note: Player is never Mob. No need to check it.
         for (var it : parasitesInRange) {
             if (it instanceof IParasite && !attractionData.getAttractedParasites().contains(it.getUUID())) {
                 attractParasite(it, attacker, getParasiteType(it));
