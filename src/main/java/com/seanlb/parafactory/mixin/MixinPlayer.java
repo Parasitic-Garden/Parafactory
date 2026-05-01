@@ -42,7 +42,11 @@ public abstract class MixinPlayer extends LivingEntity implements IParasite {
         // @todo: I'm not 100% certain what each effect does, so currently I'll leave it here. If we need to do anything in the future, just add it here.
 
         // @note: I don't want to see the particles even though I'm a parasite. Guys, I'm trying to play DJ3 here. You can't passive things when you have 275 bubbles floating around.
-        if (mobEffectInstance.getEffect() instanceof CothEffect) ((IMobEffectInstanceAccessor)mobEffectInstance).parafactory$setVisible(false);
+        if (mobEffectInstance.getEffect() instanceof CothEffect) {
+            var accessor = ((IMobEffectInstanceAccessor)mobEffectInstance);
+            accessor.parafactory$setVisible(false);
+            accessor.parafactory$setShowIcon(false);
+        }
 
         return super.addEffect(mobEffectInstance, sourceEntity);
     }

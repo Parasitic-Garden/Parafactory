@@ -9,7 +9,11 @@ import org.spongepowered.asm.mixin.Shadow;
 public abstract class MixinMobEffectInstance implements IMobEffectInstanceAccessor {
     @Shadow
     private boolean visible;
+    @Shadow
+    private boolean showIcon;
 
     @Override
     public void parafactory$setVisible(boolean value) { this.visible = value; }
+    @Override
+    public void parafactory$setShowIcon(boolean value) { this.showIcon = value; }
 }

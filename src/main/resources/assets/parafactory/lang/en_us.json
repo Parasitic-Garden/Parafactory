@@ -4,7 +4,7 @@
 
 
 
-  "message.parafactory.parasite_command_stick.gather_success": "Gathered %s parasites nearby.",
+  "message.parafactory.parasite_command_stick.gather_success": "Gathered %s bound parasites.",
   "message.parafactory.parasite_command_stick.gather_failure": "No parasite is available. Did you forget to bind any mobile parasites?",
 
   "message.parafactory.parasite_command_stick.clear_bound_specific": "Cleared binding to %s (%s parasites remains bound).",
