@@ -1,5 +1,6 @@
 package com.seanlb.parafactory.item;
 
+import com.seanlb.parafactory.Config;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
@@ -17,8 +18,7 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.tdddd.epca.impl.entity.IParasite;
 
-// @note: This thing is used for precise commands.
-// The other part that interferes with parasite ai is in MixinPlayer & MixinParasiteAttractionManager.
+// @note: This thing is used for precise commands. Parasite helping player code belong to Mixin and event handlers.
 public class ParasiteCommandWand extends Item {
     public static final String TAG_BOUND_PARASITES_LIST = "bound_parasites";
     public static final String TAG_BOUND_PARASITES_LIST_IT = "uuid";
@@ -49,9 +49,10 @@ public class ParasiteCommandWand extends Item {
             var compoundTag = (CompoundTag)it;
             if (compoundTag == null) continue;
             var parasite = serverLevel.getEntity(compoundTag.getUUID(TAG_BOUND_PARASITES_LIST_IT));
+            if (parasite == null) continue;
             assert parasite instanceof IParasite;
             if (!(parasite instanceof PathfinderMob pathfinderMob)) continue;
-            pathfinderMob.getNavigation().moveTo(gatherPosition.getX(), gatherPosition.getY(), gatherPosition.getZ(), 1);
+            pathfinderMob.getNavigation().moveTo(gatherPosition.getX(), gatherPosition.getY(), gatherPosition.getZ(), Config.parasiteHelpPlayerMoveSpeed);
             parasiteGatherCount++;
         }
         if (parasiteGatherCount == 0) player.displayClientMessage(Component.translatable("message.parafactory.parasite_command_stick.gather_failure"), true);

@@ -18,9 +18,14 @@ public class Config
     public static int parasiteHelpPlayerEvolutionTier;
 
     public static final ForgeConfigSpec.IntValue CONFIGURATION_SPEC_PARASITE_HELP_PLAYER_RADIUS = BUILDER
-            .comment("Parasites from how far away should be called to help the player if the player is attacked?")
+            .comment("Parasites from how far away should be called to help the player if the player is attacked / the player attacks a mob?")
             .defineInRange("epca-options.parasiteHelpPlayerRadius", 32, 0, Integer.MAX_VALUE);
     public static int parasiteHelpPlayerRadius;
+
+    public static final ForgeConfigSpec.DoubleValue CONFIGURATION_SPEC_PARASITE_HELP_MOVE_SPEED = BUILDER
+            .comment("How fast should parasites move when they are coming to help the player?")
+            .defineInRange("epca-options.parasiteHelpPlayerMoveSpeed", 1.5, 0, Double.MAX_VALUE);
+    public static double parasiteHelpPlayerMoveSpeed;
 
     public static final ForgeConfigSpec.IntValue CONFIGURATION_SPEC_PARASITE_COMMAND_STICK_PRIORITY = BUILDER
             .comment("How much priority should be given to the parasites when the parasite command stick is used?")
@@ -36,6 +41,7 @@ public class Config
         parasiteHelpPlayerEvolutionTier = CONFIGURATION_SPEC_PARASITE_HELP_PLAYER_EVOLUTION_TIER.get();
         parasiteHelpPlayerRadius = CONFIGURATION_SPEC_PARASITE_HELP_PLAYER_RADIUS.get();
         parasiteCommandStickPriority = CONFIGURATION_SPEC_PARASITE_COMMAND_STICK_PRIORITY.get();
+        parasiteHelpPlayerMoveSpeed = CONFIGURATION_SPEC_PARASITE_HELP_MOVE_SPEED.get();
     }
 
 
