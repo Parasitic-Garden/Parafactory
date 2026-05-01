@@ -103,7 +103,7 @@ public class ParasiteCommandWand extends Item {
 
             tag.put(TAG_BOUND_PARASITES_LIST, boundParasiteUuidTagList);  // @note: you need to copy this again lol.
         }
-        else player.displayClientMessage(Component.translatable("message.parafactory.parasite_command_stick.clear_bound_failure", entity.getName().getString(), boundParasiteUuidTagList.size()), true);
+        else player.displayClientMessage(Component.translatable("message.parafactory.parasite_command_stick.add_bound_failure", entity.getName().getString(), boundParasiteUuidTagList.size()), true);
 
         return InteractionResult.SUCCESS;
     }
