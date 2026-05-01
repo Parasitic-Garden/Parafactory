@@ -11,9 +11,13 @@ public abstract class MixinMobEffectInstance implements IMobEffectInstanceAccess
     private boolean visible;
     @Shadow
     private boolean showIcon;
+    @Shadow
+    private int duration;
 
     @Override
     public void parafactory$setVisible(boolean value) { this.visible = value; }
     @Override
     public void parafactory$setShowIcon(boolean value) { this.showIcon = value; }
+    @Override
+    public void parafactory$setDuration(int value) { this.duration = value; }
 }
