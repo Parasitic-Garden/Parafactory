@@ -7,6 +7,9 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import org.spongepowered.asm.mixin.*;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.tdddd.epca.impl.data.EvolutionManager;
 import org.tdddd.epca.impl.entity.IParasite;
 import org.tdddd.epca.impl.entity.ai.ParasiteAttractionManager;
@@ -30,6 +33,14 @@ public abstract class MixinParasiteAttractionManager {
             throw new RuntimeException(e);
         }
     }
+
+    // @note: the following thing will affect all parasite mutual help, but we might want to prioritize helping the player.
+    // Currently this method is hard-embedded in the onParasiteAttacked function.
+
+//    @Inject(method = "attractParasite", at = @At("HEAD"))
+//    private static void onAttractParasite(Mob parasite, LivingEntity target, String type, CallbackInfo callbackInfo) {
+//        parasite.getNavigation().moveTo(target.position().x(), target.position().y(), target.position().z(), Config.parasiteHelpPlayerMoveSpeed);
+//    }
 
     /**
      * @author seanlb
@@ -58,6 +69,7 @@ public abstract class MixinParasiteAttractionManager {
         var parasitesInRange = serverLevel.getEntitiesOfClass(Mob.class, area, (entity) -> entity instanceof IParasite && entity.isAlive());  // @note: Player is never Mob. No need to check it.
         for (var it : parasitesInRange) {
             if (it instanceof IParasite && !attractionData.getAttractedParasites().contains(it.getUUID())) {
+                if (parasite instanceof Player) it.getNavigation().moveTo(attacker.position().x(), attacker.position().y(), attacker.position().z(), Config.parasiteHelpPlayerMoveSpeed);
                 attractParasite(it, attacker, getParasiteType(it));
                 attractionData.getAttractedParasites().add(it.getUUID());
             }
