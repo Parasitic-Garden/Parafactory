@@ -6,22 +6,24 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.tdddd.epca.impl.entity.IParasite;
 
 // @note: This thing is used for precise commands.
 // The other part that interferes with parasite ai is in MixinPlayer & MixinParasiteAttractionManager.
-public class ParasiteCommandStick extends Item {
+public class ParasiteCommandWand extends Item {
     public static final String TAG_BOUND_PARASITES_LIST = "bound_parasites";
     public static final String TAG_BOUND_PARASITES_LIST_IT = "uuid";
 
-    public ParasiteCommandStick(Properties properties) {
+    public ParasiteCommandWand(Properties properties) {
         super(properties.stacksTo(1));
     }
 
@@ -31,6 +33,7 @@ public class ParasiteCommandStick extends Item {
 
         var player = useOnContext.getPlayer();
         if (player == null) return InteractionResult.SUCCESS;
+        assert player instanceof IParasite;
 
         var serverLevel = (ServerLevel)player.level();
         var gatherPosition = useOnContext.getClickedPos();
@@ -62,7 +65,7 @@ public class ParasiteCommandStick extends Item {
     public @NotNull InteractionResult interactLivingEntity(@NotNull ItemStack copyStack, Player player, @NotNull LivingEntity entity, @NotNull InteractionHand hand) {
         var level = player.level();
         if (level.isClientSide()) return InteractionResult.PASS;
-        if (!(player instanceof IParasite)) return InteractionResult.PASS;
+        assert player instanceof IParasite;
 
         var itemStack = player.getItemInHand(hand);
         assert itemStack.is(this);
@@ -103,5 +106,22 @@ public class ParasiteCommandStick extends Item {
         else player.displayClientMessage(Component.translatable("message.parafactory.parasite_command_stick.clear_bound_failure", entity.getName().getString(), boundParasiteUuidTagList.size()), true);
 
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand hand) {
+        assert player instanceof IParasite;
+        var itemStack = player.getItemInHand(hand);
+        assert itemStack.is(this);
+        if (level.isClientSide()) return InteractionResultHolder.success(itemStack);
+
+        if (player.isShiftKeyDown()) {  // remove all parasites from list
+            var tag = itemStack.getTag();
+            if (tag != null) tag.remove(TAG_BOUND_PARASITES_LIST);
+            player.displayClientMessage(Component.translatable("message.parafactory.parasite_command_stick.clear_bound_all"), true);
+            return InteractionResultHolder.consume(itemStack);
+        }
+
+        return super.use(level, player, hand);
     }
 }

@@ -1,12 +1,8 @@
 package com.seanlb.parafactory.event;
 
-import com.seanlb.parafactory.ModItems;
 import com.seanlb.parafactory.Parafactory;
-import com.seanlb.parafactory.item.ParasiteCommandStick;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
-import net.minecraftforge.event.entity.living.MobEffectEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.tdddd.epca.impl.entity.IParasite;
