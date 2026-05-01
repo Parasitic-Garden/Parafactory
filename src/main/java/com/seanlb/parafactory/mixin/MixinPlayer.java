@@ -60,6 +60,7 @@ public abstract class MixinPlayer extends LivingEntity implements IParasite {
     public void tick() {
         super.tick();
 
+        // @todo: this will spawn a creature when the player dies, which might not be something desired for the modpack. Might change later.
         var cothEffect = ModEffects.COTH.get();
         var cothEffectInstance = this.getEffect(cothEffect);
         if (cothEffectInstance == null) this.addEffect(new MobEffectInstance(cothEffect, Integer.MAX_VALUE, ModConfig.isCothLevel4Allowed() ? 3 : 2, false, false, false));
