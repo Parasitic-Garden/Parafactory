@@ -1,0 +1,11 @@
+{
+  "type": "parafactory:parasite_trading",
+  "input": {
+    "item": "minecraft:stick",
+    "count": 4
+  },
+  "output": {
+    "item": "parafactory:parasite_command_wand",
+    "count": 1
+  }
+}

@@ -1,9 +1,11 @@
 package com.seanlb.parafactory;
 
 import com.mojang.logging.LogUtils;
+import com.seanlb.parafactory.recipe.ParasiteTradingRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
@@ -21,8 +23,11 @@ public class Parafactory
     public static final String MODID = "parafactory";
 
     public static final Logger LOGGER = LogUtils.getLogger();
-    public static final DeferredRegister<Block> BLOCKS                       = DeferredRegister.create(ForgeRegistries.BLOCKS, MODID);
-    public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
+    public static final DeferredRegister<Block> BLOCKS                           = DeferredRegister.create(ForgeRegistries.BLOCKS,       MODID);
+    public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS     = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
+    public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, MODID);
+
+    public static final RegistryObject<ParasiteTradingRecipe.ParasiteTradingRecipeSerializer> PARASITE_TRADING_RECIPE_SERIALIZER = RECIPE_SERIALIZERS.register("parasite_trading", ParasiteTradingRecipe.ParasiteTradingRecipeSerializer::new);
 
     public static final RegistryObject<CreativeModeTab> PARAFACTORY_TAB = CREATIVE_MODE_TABS.register("parafactory", () -> CreativeModeTab.builder()
             .withTabsBefore(CreativeModeTabs.COMBAT)
@@ -40,6 +45,7 @@ public class Parafactory
         BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         CREATIVE_MODE_TABS.register(modEventBus);
+        RECIPE_SERIALIZERS.register(modEventBus);
 
         context.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }

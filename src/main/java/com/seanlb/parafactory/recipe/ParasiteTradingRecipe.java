@@ -1,0 +1,70 @@
+package com.seanlb.parafactory.recipe;
+
+import com.google.gson.JsonObject;
+import com.seanlb.parafactory.Parafactory;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.common.crafting.CraftingHelper;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+// @todo: actual trading logic lmfao, we only have jei interop now.
+public class ParasiteTradingRecipe implements Recipe<SimpleContainer> {
+    public static final ParasiteTradingRecipeType TYPE = new ParasiteTradingRecipeType();
+    public ResourceLocation id;
+    public ItemStack output;
+    public ItemStack input;
+
+    @Override
+    public boolean matches(@NotNull SimpleContainer container, @NotNull Level level) {
+        if (level.isClientSide()) return false;
+
+        var inputStack = container.getItem(0);
+        assert container.getContainerSize() > 0;
+        return inputStack.is(input.getItem()) && inputStack.getCount() >= input.getCount();
+    }
+
+    @Override public @NotNull ItemStack assemble(@NotNull SimpleContainer container, @NotNull RegistryAccess registryAccess) { return this.output.copy(); }
+    @Override public boolean canCraftInDimensions(int width, int height) { return true; }
+    @Override public @NotNull ItemStack getResultItem(@NotNull RegistryAccess registryAccess) { return this.output; }
+    @Override public @NotNull ResourceLocation getId() { return this.id; }
+    @Override public @NotNull RecipeSerializer<?> getSerializer() { return Parafactory.PARASITE_TRADING_RECIPE_SERIALIZER.get(); }
+    @Override public @NotNull RecipeType<?> getType() { return TYPE; }
+
+    public static class ParasiteTradingRecipeType implements RecipeType<ParasiteTradingRecipe> { }
+
+    public static class ParasiteTradingRecipeSerializer implements RecipeSerializer<ParasiteTradingRecipe> {
+
+        @Override
+        public @NotNull ParasiteTradingRecipe fromJson(@NotNull ResourceLocation id, @NotNull JsonObject jsonObject) {
+            var recipe = new ParasiteTradingRecipe();
+            recipe.id = id;
+            recipe.input = CraftingHelper.getItemStack(jsonObject.getAsJsonObject("input"), true, true);
+            recipe.output = CraftingHelper.getItemStack(jsonObject.getAsJsonObject("output"), true, true);
+            return recipe;
+        }
+
+        @Override
+        public @Nullable ParasiteTradingRecipe fromNetwork(@NotNull ResourceLocation id, @NotNull FriendlyByteBuf byteBuffer) {
+            var recipe = new ParasiteTradingRecipe();
+            recipe.id = byteBuffer.readResourceLocation();
+            recipe.input = byteBuffer.readItem();
+            recipe.output = byteBuffer.readItem();
+            return recipe;
+        }
+
+        @Override
+        public void toNetwork(@NotNull FriendlyByteBuf byteBuffer, @NotNull ParasiteTradingRecipe recipe) {
+            byteBuffer.writeResourceLocation(recipe.id);
+            byteBuffer.writeItemStack(recipe.input, true);
+            byteBuffer.writeItemStack(recipe.output, true);
+        }
+    }
+}
