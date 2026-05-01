@@ -18,8 +18,8 @@ import org.tdddd.epca.impl.entity.IParasite;
 // @note: This thing is used for precise commands.
 // The other part that interferes with parasite ai is in MixinPlayer & MixinParasiteAttractionManager.
 public class ParasiteCommandStick extends Item {
-    public final String TAG_BOUND_PARASITES_LIST = "bound_parasites";
-    public final String TAG_BOUND_PARASITES_LIST_IT = "uuid";
+    public static final String TAG_BOUND_PARASITES_LIST = "bound_parasites";
+    public static final String TAG_BOUND_PARASITES_LIST_IT = "uuid";
 
     public ParasiteCommandStick(Properties properties) {
         super(properties.stacksTo(1));
@@ -101,14 +101,6 @@ public class ParasiteCommandStick extends Item {
             tag.put(TAG_BOUND_PARASITES_LIST, boundParasiteUuidTagList);  // @note: you need to copy this again lol.
         }
         else player.displayClientMessage(Component.translatable("message.parafactory.parasite_command_stick.clear_bound_failure", entity.getName().getString(), boundParasiteUuidTagList.size()), true);
-//            tag.remove(TAG_BOUND_PARASITES_LIST);
-//            player.displayClientMessage(Component.translatable("message.parafactory.parasite_command_stick.clear_bound"), true);
-
-//            var boundParasiteUuidTagList = tag.getList(TAG_BOUND_PARASITES_LIST, Tag.TAG_COMPOUND);
-//            for (var it : boundParasiteUuidTagList) {
-//                var uuidHolder = (CompoundTag) it;
-//                assert uuidHolder.contains(TAG_BOUND_PARASITES_LIST_IT);
-//            }
 
         return InteractionResult.SUCCESS;
     }
