@@ -13,7 +13,7 @@ import org.tdddd.epca.impl.effects.debuff.CothEffect;
 
 import static org.tdddd.epca.impl.effects.debuff.CothEffect.tryConvertEntity;
 
-@Mixin(CothEffect.class)
+@Mixin(value = CothEffect.class, remap = false)
 public abstract class MixinCothEffect {
     @Unique
     public void parafactory$applyEffectTick(LivingEntity entity, int amplifier) {
