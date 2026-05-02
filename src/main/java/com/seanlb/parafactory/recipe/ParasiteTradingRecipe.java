@@ -17,9 +17,7 @@ import net.minecraftforge.common.crafting.CraftingHelper;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.tdddd.epca.impl.data.EvolutionManager;
 
-// @todo: actual trading logic lmfao, we only have jei interop now.
 public class ParasiteTradingRecipe implements Recipe<SimpleContainer> {
     public static final ParasiteTradingRecipeType TYPE = new ParasiteTradingRecipeType();
     public ResourceLocation id;
@@ -36,7 +34,7 @@ public class ParasiteTradingRecipe implements Recipe<SimpleContainer> {
         assert container.getContainerSize() > 0;
         assert level instanceof ServerLevel;
         // @note: before you actually perform the trade, additional check on evolution stage & target parasite type is necessary.
-        return inputStack.is(input.getItem()) && inputStack.getCount() >= input.getCount();
+        return inputStack.is(this.input.getItem()) && inputStack.getCount() >= this.input.getCount();
     }
 
     @Override public @NotNull ItemStack assemble(@NotNull SimpleContainer container, @NotNull RegistryAccess registryAccess) { return this.output.copy(); }

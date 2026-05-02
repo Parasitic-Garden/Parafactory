@@ -13,6 +13,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
@@ -93,8 +94,10 @@ public class PlayerEventHandler {
         if (optionalRecipe.isEmpty()) return;
         var recipe = optionalRecipe.get();
 
-        var player = event.getEntity();
         var target = event.getTarget();
+        if (!(target instanceof IParasite)) return;  // We might not want to inform the player when the interaction happens to a non-parasite.
+
+        var player = event.getEntity();
         if (target.getType() != recipe.entity) {
             player.displayClientMessage(Component.translatable(
                     "message.parafactory.parasite_trading.incorrect_parasite",
@@ -111,7 +114,9 @@ public class PlayerEventHandler {
             return;
         }
 
+        assert itemInHand.getCount() >= recipe.input.getCount();
         itemInHand.shrink(recipe.input.getCount());
+        level.addFreshEntity(new ItemEntity(level, target.getX(), target.getY(), target.getZ(), recipe.output.copy()));
         player.getInventory().add(recipe.output.copy());
     }
 }
