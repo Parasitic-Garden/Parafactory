@@ -25,40 +25,46 @@ public abstract class MixinCothEffect {
     @Overwrite
     public void applyEffectTick(@NotNull LivingEntity entity, int amplifier) {
         var level = entity.level();
-        if (!(entity instanceof Player) && level.isClientSide && level.getGameTime() % 10L == 0L) {  // @note: this is the only place where logic changes. Other places are cleanups.
+        if (level.isClientSide && !(entity instanceof Player) && level.getGameTime() % 10L == 0L) {  // @note: this is the only place where logic changes. Other places are cleanups.
             this.spawnCothParticles(entity);
         }
-        if (!level.isClientSide()) return;
+        if (level.isClientSide()) return;
 
         if (ModConfig.isParasitePeaceful() && !ModConfig.isInTargetWhitelist(entity)) return;  // @note: useless in the modpack, but I'll leave it here.
 
         var effect = entity.getEffect(ModEffects.COTH.get());
         if (effect == null) return;
-        int duration = effect.getDuration();
-        if (duration <= 1) this.handleUpgrade(entity, amplifier);
+
+        if (entity instanceof Player) {
+            // @todo: There should be a toggle for spreading the coth effect (earlygame & puzzling) and not (when doing mob-related automations)
+        }
         else {
-            if (amplifier >= 1 && duration % 10 == 0) {
-                this.spreadEffect(entity, amplifier);
-            }
-
-            if (amplifier >= 3) {
-                CompoundTag tag = entity.getPersistentData();
-                String key = "CothLevel4Triggered";
-                if (!tag.getBoolean(key)) {
-                    tag.putBoolean(key, true);
-                    double x = entity.getX();
-                    double y = entity.getY();
-                    double z = entity.getZ();
-                    if ((double)entity.getBbWidth() < 1.984 || (double)entity.getBbHeight() < 1.984) {
-                        tryConvertEntity(entity, amplifier, false);
-                    }
-
-                    this.applyEffectInArea(entity.level(), x, y, z, 7.0F, 1200, 0);
+            int duration = effect.getDuration();
+            if (duration <= 1) this.handleUpgrade(entity, amplifier);
+            else {
+                if (amplifier >= 1 && duration % 10 == 0) {
+                    this.spreadEffect(entity, amplifier);
                 }
-            }
 
-            if (amplifier > 0) {
-                tryConvertEntity(entity, amplifier, false);
+                if (amplifier >= 3) {
+                    CompoundTag tag = entity.getPersistentData();
+                    String key = "CothLevel4Triggered";
+                    if (!tag.getBoolean(key)) {
+                        tag.putBoolean(key, true);
+                        double x = entity.getX();
+                        double y = entity.getY();
+                        double z = entity.getZ();
+                        if ((double)entity.getBbWidth() < 1.984 || (double)entity.getBbHeight() < 1.984) {
+                            tryConvertEntity(entity, amplifier, false);
+                        }
+
+                        this.applyEffectInArea(entity.level(), x, y, z, 7.0F, 1200, 0);
+                    }
+                }
+
+                if (amplifier > 0) {
+                    tryConvertEntity(entity, amplifier, false);
+                }
             }
         }
     }
