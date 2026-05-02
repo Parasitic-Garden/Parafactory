@@ -25,6 +25,12 @@ import org.tdddd.epca.impl.entity.IParasite;
 
 @Mod.EventBusSubscriber(modid = Parafactory.MODID)
 public class PlayerEventHandler {
+    // @todo: this will not properly handle player (as parasite) damage.
+    // The parasite damage / adaptation is handled in DamageAdaptation::onLivingHurt
+    // Currently, the player will not be affected because getEntityConfig(entity) will return null.
+    // We might impl a getEntityConfig for players, but we definitely want more flexibility and fun with it.
+    // So, for now, we are not going to touch that and impl some easier things. As we get more familiar with the code base,
+    // it'll be easier to impl the special adaptation. (Also because there are more important things);
     @SubscribeEvent
     public static void onLivingDamage(LivingDamageEvent event) {
         if (!(event.getEntity() instanceof Player player)) return;
