@@ -1,5 +1,9 @@
 package com.seanlb.parafactory.recipe;
 
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import com.seanlb.parafactory.ModItems;
 import com.seanlb.parafactory.Parafactory;
 import mezz.jei.api.IModPlugin;
@@ -15,15 +19,24 @@ import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @JeiPlugin
 public class ParafactoryJeiPlugin implements IModPlugin {
     public static final ResourceLocation UID = ResourceLocation.parse("parafactory_jei_plugin");
     @Override public ResourceLocation getPluginUid() { return UID; }
+
+    public static final Map<EntityType<?>, Entity> ENTITY_CACHE_MAP = new HashMap<>();
 
     public ParasiteTradingRecipeCategory parasiteTradingRecipeCategory;
 
@@ -67,11 +80,28 @@ public class ParafactoryJeiPlugin implements IModPlugin {
         }
 
         @Override
-        public void draw(@NotNull ParasiteTradingRecipe recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphics guiGraphics, double mouseX, double mouseY) {
+        public void draw(@NotNull ParasiteTradingRecipe recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphics graphics, double mouseX, double mouseY) {
+            var entity = ParafactoryJeiPlugin.ENTITY_CACHE_MAP.get(recipe.entity);
+            if (entity == null) {
+                var level = Minecraft.getInstance().level;
+                assert level != null;
+                entity = recipe.entity.create(level);
+                assert entity != null;
+                ParafactoryJeiPlugin.ENTITY_CACHE_MAP.put(recipe.entity, entity);
+            }
+
+            if (!(entity instanceof LivingEntity)) return;
+            InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, 100, 70, (int)(40 / entity.getBbHeight()), (float)(100 - mouseX), (float)(70 - mouseY), (LivingEntity) entity);
+
             var font = Minecraft.getInstance().font;
             var evolutionStageRequirement = Component.translatable("message.parafactory.jei.parasite_trading.evolution_stage_requirement", recipe.evolutionStageRequirement);
             var evolutionStageRequirementWidth = font.width(evolutionStageRequirement);
-            guiGraphics.drawString(font, evolutionStageRequirement, 135 - evolutionStageRequirementWidth, 85, 0xFFFFFF);
+            graphics.drawString(font, evolutionStageRequirement, 135 - evolutionStageRequirementWidth, 85, 0xFFFFFF);
+
+            var entityName = entity.getName();
+            var entityNameWidth = font.width(entityName);
+            graphics.drawString(font, entityName, 135 - entityNameWidth, 5, 0xFFFFFF);
         }
     }
+
 }

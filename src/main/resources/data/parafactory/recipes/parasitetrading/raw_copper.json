@@ -1,0 +1,13 @@
+{
+  "type": "parafactory:parasite_trading",
+  "input": {
+    "item": "minecraft:raw_copper",
+    "count": 1
+  },
+  "output": {
+    "item": "epca:infested_raw_copper",
+    "count": 1
+  },
+  "stage": 1,
+  "entity": "epca:ripper"
+}

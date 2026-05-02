@@ -4,18 +4,22 @@ import com.seanlb.parafactory.Config;
 import com.seanlb.parafactory.ModItems;
 import com.seanlb.parafactory.Parafactory;
 import com.seanlb.parafactory.item.ParasiteCommandWand;
+import com.seanlb.parafactory.recipe.ParasiteTradingRecipe;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.tdddd.epca.impl.data.EvolutionManager;
 import org.tdddd.epca.impl.entity.IParasite;
 
 @Mod.EventBusSubscriber(modid = Parafactory.MODID)
@@ -69,7 +73,45 @@ public class PlayerEventHandler {
             event.cancel();
         }
         else {
-            ((IParasite) player).onAttacked(playerAttackTargetLivingEntity);
+            ((IParasite) player).onAttacked(playerAttackTargetLivingEntity);  // @hack: The player isn't really attacked, but this will go to the AttractionManager.
         }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerEntityInteract(PlayerInteractEvent.EntityInteract event) {
+        var level = event.getLevel();
+        if (level.isClientSide()) return;
+
+        // Parasite Trading recipes
+        var itemInHand = event.getItemStack();
+        if (itemInHand.isEmpty()) return;
+
+        var container = new SimpleContainer(1);
+        container.addItem(itemInHand);
+        var optionalRecipe = level.getRecipeManager().getRecipeFor(ParasiteTradingRecipe.TYPE, container, level);
+
+        if (optionalRecipe.isEmpty()) return;
+        var recipe = optionalRecipe.get();
+
+        var player = event.getEntity();
+        var target = event.getTarget();
+        if (target.getType() != recipe.entity) {
+            player.displayClientMessage(Component.translatable(
+                    "message.parafactory.parasite_trading.incorrect_parasite",
+                    recipe.input.getDisplayName(), recipe.output.getDisplayName(), recipe.entity.getDescription(), target.getType().getDescription()),
+                true);
+            return;
+        }
+        var currentEvolutionStage = EvolutionManager.forDimension((ServerLevel) level).getStage();
+        if (currentEvolutionStage < recipe.evolutionStageRequirement) {
+            player.displayClientMessage(Component.translatable(
+                    "message.parafactory.parasite_trading.insufficient_evolution_stage",
+                    recipe.input.getDisplayName(), recipe.output.getDisplayName(), recipe.evolutionStageRequirement, currentEvolutionStage),
+                true);
+            return;
+        }
+
+        itemInHand.shrink(recipe.input.getCount());
+        player.getInventory().add(recipe.output.copy());
     }
 }

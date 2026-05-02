@@ -1,0 +1,13 @@
+{
+  "type": "parafactory:parasite_trading",
+  "input": {
+    "item": "minecraft:lapis_lazuli",
+    "count": 1
+  },
+  "output": {
+    "item": "epca:infested_lapis_lazuli",
+    "count": 1
+  },
+  "stage": 1,
+  "entity": "epca:ripper"
+}

@@ -7,12 +7,14 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.crafting.CraftingHelper;
+import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.tdddd.epca.impl.data.EvolutionManager;
@@ -24,6 +26,7 @@ public class ParasiteTradingRecipe implements Recipe<SimpleContainer> {
     public ItemStack output;
     public ItemStack input;
     public int evolutionStageRequirement;
+    public EntityType<?> entity;
 
     @Override
     public boolean matches(@NotNull SimpleContainer container, @NotNull Level level) {
@@ -32,9 +35,8 @@ public class ParasiteTradingRecipe implements Recipe<SimpleContainer> {
         var inputStack = container.getItem(0);
         assert container.getContainerSize() > 0;
         assert level instanceof ServerLevel;
-        return EvolutionManager.forDimension((ServerLevel) level).getStage() >= this.evolutionStageRequirement
-                && inputStack.is(input.getItem())
-                && inputStack.getCount() >= input.getCount();
+        // @note: before you actually perform the trade, additional check on evolution stage & target parasite type is necessary.
+        return inputStack.is(input.getItem()) && inputStack.getCount() >= input.getCount();
     }
 
     @Override public @NotNull ItemStack assemble(@NotNull SimpleContainer container, @NotNull RegistryAccess registryAccess) { return this.output.copy(); }
@@ -55,25 +57,31 @@ public class ParasiteTradingRecipe implements Recipe<SimpleContainer> {
             recipe.input = CraftingHelper.getItemStack(jsonObject.getAsJsonObject("input"), true, true);
             recipe.output = CraftingHelper.getItemStack(jsonObject.getAsJsonObject("output"), true, true);
             recipe.evolutionStageRequirement = jsonObject.get("stage").getAsInt();
+            recipe.entity = ForgeRegistries.ENTITY_TYPES.getValue(ResourceLocation.parse(jsonObject.get("entity").getAsString()));
             return recipe;
         }
 
         @Override
-        public @Nullable ParasiteTradingRecipe fromNetwork(@NotNull ResourceLocation id, @NotNull FriendlyByteBuf byteBuffer) {
+        public @Nullable ParasiteTradingRecipe fromNetwork(@NotNull ResourceLocation id, @NotNull FriendlyByteBuf buffer) {
             var recipe = new ParasiteTradingRecipe();
-            recipe.id = byteBuffer.readResourceLocation();
-            recipe.input = byteBuffer.readItem();
-            recipe.output = byteBuffer.readItem();
-            recipe.evolutionStageRequirement = byteBuffer.readInt();
+            recipe.id = buffer.readResourceLocation();
+            recipe.input = buffer.readItem();
+            recipe.output = buffer.readItem();
+            recipe.evolutionStageRequirement = buffer.readInt();
+            recipe.entity = ForgeRegistries.ENTITY_TYPES.getValue(buffer.readResourceLocation());
+            assert recipe.entity != null;
             return recipe;
         }
 
         @Override
-        public void toNetwork(@NotNull FriendlyByteBuf byteBuffer, @NotNull ParasiteTradingRecipe recipe) {
-            byteBuffer.writeResourceLocation(recipe.id);
-            byteBuffer.writeItemStack(recipe.input, true);
-            byteBuffer.writeItemStack(recipe.output, true);
-            byteBuffer.writeInt(recipe.evolutionStageRequirement);
+        public void toNetwork(@NotNull FriendlyByteBuf buffer, @NotNull ParasiteTradingRecipe recipe) {
+            buffer.writeResourceLocation(recipe.id);
+            buffer.writeItemStack(recipe.input, true);
+            buffer.writeItemStack(recipe.output, true);
+            buffer.writeInt(recipe.evolutionStageRequirement);
+            var entityResourceLocation = ForgeRegistries.ENTITY_TYPES.getKey(recipe.entity);
+            assert entityResourceLocation != null;
+            buffer.writeResourceLocation(entityResourceLocation);
         }
     }
 }
