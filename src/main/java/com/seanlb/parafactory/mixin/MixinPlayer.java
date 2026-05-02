@@ -3,7 +3,6 @@ package com.seanlb.parafactory.mixin;
 import com.seanlb.parafactory.Parafactory;
 import com.seanlb.parafactory.mixinInterface.IMobEffectInstanceAccessor;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -15,8 +14,8 @@ import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import org.tdddd.epca.impl.ModConfig;
 import org.tdddd.epca.impl.effects.ModEffects;
 import org.tdddd.epca.impl.effects.debuff.CothEffect;
 import org.tdddd.epca.impl.entity.IParasite;
@@ -56,14 +55,12 @@ public abstract class MixinPlayer extends LivingEntity implements IParasite {
         return super.addEffect(mobEffectInstance, sourceEntity);
     }
 
-    @Override
-    public void tick() {
-        super.tick();
-
+    @Inject(method = "tick", at = @At("HEAD"))
+    public void parafactory$tick(CallbackInfo callbackInfo) {
         // @todo: this will spawn a creature when the player dies, which might not be something desired for the modpack. Might change later.
         var cothEffect = ModEffects.COTH.get();
         var cothEffectInstance = this.getEffect(cothEffect);
-        if (cothEffectInstance == null) this.addEffect(new MobEffectInstance(cothEffect, Integer.MAX_VALUE, ModConfig.isCothLevel4Allowed() ? 3 : 2, false, false, false));
+        if (cothEffectInstance == null) this.addEffect(new MobEffectInstance(cothEffect, Integer.MAX_VALUE, 3, false, false, false));
         else ((IMobEffectInstanceAccessor)cothEffectInstance).parafactory$setDuration(Integer.MAX_VALUE);
     }
 }
