@@ -48,8 +48,8 @@ public abstract class MixinParasiteAttractionManager {
      */
     @Overwrite
     public static void onParasiteAttacked(LivingEntity parasite, LivingEntity attacker) {
-        if (!(parasite instanceof IParasite)) return;
         if (parasite.level().isClientSide()) return;
+        if (!(parasite instanceof IParasite)) return;
         var serverLevel = (ServerLevel)parasite.level();
 
         var evolutionManager = EvolutionManager.forDimension(serverLevel);
@@ -63,10 +63,10 @@ public abstract class MixinParasiteAttractionManager {
         );
         attractionData.setStartTime(serverLevel.getGameTime());
 
-        // @note: this might not be very good, and we might gate this ability later on in the modpack.
+        // @todo: we might gate this ability later on in the modpack by adding a config check before this.
         int radius = parasite instanceof Player ? Config.parasiteHelpPlayerRadius : evolutionManager.getAttractionRadius();
         var area = new AABB(attacker.blockPosition()).inflate(radius);
-        var parasitesInRange = serverLevel.getEntitiesOfClass(Mob.class, area, (entity) -> entity instanceof IParasite && entity.isAlive());  // @note: Player is never Mob. No need to check it.
+        var parasitesInRange = serverLevel.getEntitiesOfClass(Mob.class, area, (entity) -> entity instanceof IParasite && entity.isAlive());  // Player is never Mob. No need to check it.
         for (var it : parasitesInRange) {
             if (it instanceof IParasite && !attractionData.getAttractedParasites().contains(it.getUUID())) {
                 if (parasite instanceof Player) it.getNavigation().moveTo(attacker.position().x(), attacker.position().y(), attacker.position().z(), Config.parasiteHelpPlayerMoveSpeed);

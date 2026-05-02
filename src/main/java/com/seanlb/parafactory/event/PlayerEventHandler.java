@@ -15,6 +15,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
@@ -49,8 +50,8 @@ public class PlayerEventHandler {
 
         var playerAttackTarget = event.getTarget();
         if (!(playerAttackTarget instanceof LivingEntity playerAttackTargetLivingEntity)) return;
+        if (playerAttackTarget instanceof IParasite) return;  // @note: see MixinPlayer comment.
         assert player instanceof IParasite;
-        assert !(playerAttackTarget instanceof IParasite);
 
         var handItem = player.getItemInHand(InteractionHand.MAIN_HAND);
         // If the player is holding a command wand and hitting a mob, then we use the parasites bound to the wand.

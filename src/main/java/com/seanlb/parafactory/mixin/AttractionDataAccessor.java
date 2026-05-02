@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 import java.util.Set;
 import java.util.UUID;
 
-// @note: This accessor is only here to access the inner class.
+// This accessor is only here to access the inner class.
 //
 // This is a very weird method to bypass the restriction of mixin.
 // This is also one of the many reasons I now don't like people who passionately advocate OOP and encapsulation.

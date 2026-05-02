@@ -20,6 +20,20 @@ import org.tdddd.epca.impl.effects.ModEffects;
 import org.tdddd.epca.impl.effects.debuff.CothEffect;
 import org.tdddd.epca.impl.entity.IParasite;
 
+// @hack: We are directly modifying the player to be IParasite.
+// This might not be the best way because other classes might extend Player
+// especially automation mods' fake players (mob masher especially).
+//
+// (a) if we allow fake players to attack parasites, it will gather parasites and even falsely target the actual player who placed it,
+//     which is probably fine because we have canAttack preventing the actual player being hurt.
+// (b) if we completely rewrite how we handle player parasites like SRPC (Capability + ParasitePlayer), it will significantly bloat the code,
+//     but it will make mob mashers feasible and will not affect the player because FakePlayer no longer implements IParasite.
+// (c) forbid parasite being killed automatically (don't know how) and add alternative means to obtain parasite drops.
+//
+// Currently, we are doing (a) but we add "instanceof FakePlayer" check wherever possible to early out some unnecessary parasite adaption / attractions.
+// However, this will be problematic if some mods decide to be assholes and implement their own fake player classes.
+// Letting players spawn parasites using traditional means (spawners) and execute them sounds feasible in terms of modpack design, which is another reason
+// why we don't adopt option (b).
 @Mixin(Player.class)
 public abstract class MixinPlayer extends LivingEntity implements IParasite {
     protected MixinPlayer(EntityType<? extends LivingEntity> entity, Level level) {
@@ -36,7 +50,7 @@ public abstract class MixinPlayer extends LivingEntity implements IParasite {
     public void parafactory$hurt(@NotNull DamageSource damageSource, float amount, CallbackInfoReturnable<Boolean> callbackInfoReturnable) {
         var attacker = damageSource.getEntity();
         if (attacker instanceof LivingEntity livingEntityAttacker) {
-            if (attacker instanceof IParasite) Parafactory.LOGGER.warn("WTF? The player has been attacked by a parasite???");
+            if (attacker instanceof IParasite) return;  // @note: see MixinPlayer comment.
             this.onAttacked(livingEntityAttacker);
         }
     }
@@ -45,7 +59,7 @@ public abstract class MixinPlayer extends LivingEntity implements IParasite {
     public boolean addEffect(@NotNull MobEffectInstance mobEffectInstance, @Nullable Entity sourceEntity) {
         // @todo: I'm not 100% certain what each effect does, so currently I'll leave it here. If we need to do anything in the future, just add it here.
 
-        // @note: I don't want to see the particles even though I'm a parasite. Guys, I'm trying to play DJ3 here. You can't passive things when you have 275 bubbles floating around.
+        // I don't want to see the particles even though I'm a parasite. Guys, I'm trying to play DJ3 here. You can't passive things when you have 275 bubbles floating around.
         if (mobEffectInstance.getEffect() instanceof CothEffect) {
             var accessor = ((IMobEffectInstanceAccessor)mobEffectInstance);
             accessor.parafactory$setVisible(false);

@@ -18,7 +18,7 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.tdddd.epca.impl.entity.IParasite;
 
-// @note: This thing is used for precise commands. Parasite helping player code belong to Mixin and event handlers.
+// Used for precise coordination of parasites. Parasite helping player code belong to Mixin and event handlers.
 public class ParasiteCommandWand extends Item {
     public static final String TAG_BOUND_PARASITES_LIST = "bound_parasites";
     public static final String TAG_BOUND_PARASITES_LIST_IT = "uuid";
@@ -61,14 +61,13 @@ public class ParasiteCommandWand extends Item {
         return InteractionResult.SUCCESS;
     }
 
-    // @note: the first argument is not a pointer to the original stack, it is a copied one.
     @Override
     public @NotNull InteractionResult interactLivingEntity(@NotNull ItemStack copyStack, Player player, @NotNull LivingEntity entity, @NotNull InteractionHand hand) {
         var level = player.level();
         if (level.isClientSide()) return InteractionResult.PASS;
         assert player instanceof IParasite;
 
-        var itemStack = player.getItemInHand(hand);
+        var itemStack = player.getItemInHand(hand);  // The first argument is not a pointer to the original stack, it is a copied one.
         assert itemStack.is(this);
 
         var tag = itemStack.getTag();
@@ -102,7 +101,7 @@ public class ParasiteCommandWand extends Item {
                 }
             }
 
-            tag.put(TAG_BOUND_PARASITES_LIST, boundParasiteUuidTagList);  // @note: you need to copy this again lol.
+            tag.put(TAG_BOUND_PARASITES_LIST, boundParasiteUuidTagList);  // tag is not a pointer. It's a deep copy.
         }
         else player.displayClientMessage(Component.translatable("message.parafactory.parasite_command_stick.add_bound_failure", entity.getName().getString(), boundParasiteUuidTagList.size()), true);
 
