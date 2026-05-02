@@ -13,5 +13,10 @@
   "message.parafactory.parasite_command_stick.add_bound_success": "Successfully bound %s. (%s parasites bound).",
   "message.parafactory.parasite_command_stick.add_bound_failure": "Cannot bound %s; it's not a parasite! (%s parasites bound).",
 
-  "message.parafactory.parasite_command_stick.clear_bound_all": "Cleared all bound parasites."
+  "message.parafactory.parasite_command_stick.clear_bound_all": "Cleared all bound parasites.",
+
+
+
+  "message.parafactory.jei.parasite_trading": "Parasite Trading",
+  "message.parafactory.jei.parasite_trading.evolution_stage_requirement": "Required stage: %s"
 }

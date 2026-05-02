@@ -7,5 +7,6 @@
   "output": {
     "item": "parafactory:parasite_command_wand",
     "count": 1
-  }
+  },
+  "stage": 2
 }
