@@ -30,9 +30,9 @@ public class DebugProbeItem extends Item {
         // @copypasta from ParasiteCommandStick.
         var position = useOnContext.getClickedPos();
         var area = new AABB(position).inflate(0.5);
-        var parasites = level.getEntitiesOfClass(Mob.class, area, entity -> entity instanceof IParasite);
-        for (var it : parasites) {
-               player.sendSystemMessage(Component.literal("There is a " + it.getName()));
+        var mobs = level.getEntitiesOfClass(Mob.class, area, entity -> true);
+        for (var it : mobs) {
+            player.sendSystemMessage(Component.literal("There is a " + it.getName()));
         }
         player.sendSystemMessage(Component.literal("Position: " + position.toString()));
 
