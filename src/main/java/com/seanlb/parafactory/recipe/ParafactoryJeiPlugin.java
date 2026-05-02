@@ -33,7 +33,7 @@ import java.util.Map;
 
 @JeiPlugin
 public class ParafactoryJeiPlugin implements IModPlugin {
-    public static final ResourceLocation UID = ResourceLocation.parse("parafactory_jei_plugin");
+    public static final ResourceLocation UID = ResourceLocation.parse("parafactory:jei_plugin");
     @Override public ResourceLocation getPluginUid() { return UID; }
 
     public static final Map<EntityType<?>, Entity> ENTITY_CACHE_MAP = new HashMap<>();
