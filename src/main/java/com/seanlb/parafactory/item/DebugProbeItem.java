@@ -2,6 +2,7 @@ package com.seanlb.parafactory.item;
 
 import com.seanlb.parafactory.Config;
 import com.seanlb.parafactory.Parafactory;
+import com.seanlb.parafactory.mixinInterface.IParasitePlayerFoodData;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
@@ -26,6 +27,9 @@ public class DebugProbeItem extends Item {
         var player = useOnContext.getPlayer();
         if (player instanceof IParasite) player.sendSystemMessage(Component.literal("You have succeeded in the Mixin industry."));
         else if (player != null) player.sendSystemMessage(Component.literal("Failed to mixin."));
+        else return InteractionResult.PASS;
+
+        player.sendSystemMessage(Component.literal("You now have FoodData mixin with BiomassGain " + ((IParasitePlayerFoodData)player.getFoodData()).parafactory$getBiomassGain()));
 
         // @copypasta from ParasiteCommandStick.
         var position = useOnContext.getClickedPos();
@@ -34,7 +38,7 @@ public class DebugProbeItem extends Item {
         for (var it : mobs) {
             player.sendSystemMessage(Component.literal("There is a " + it.getName()));
         }
-        player.sendSystemMessage(Component.literal("Position: " + position.toString()));
+        player.sendSystemMessage(Component.literal("Position: " + position));
 
         return InteractionResult.SUCCESS;
     }

@@ -42,12 +42,16 @@ public abstract class MixinPlayer extends LivingEntity implements IParasite {
 
     @Override
     public boolean canAttack(@NotNull LivingEntity target) {
+        if (this.level().isClientSide()) return false;
+
         if (target instanceof IParasite) return false;
         return super.canAttack(target);
     }
 
     @Inject(method = "hurt", at = @At("HEAD"))
     public void parafactory$hurt(@NotNull DamageSource damageSource, float amount, CallbackInfoReturnable<Boolean> callbackInfoReturnable) {
+        if (this.level().isClientSide()) return;
+
         var attacker = damageSource.getEntity();
         if (attacker instanceof LivingEntity livingEntityAttacker) {
             if (attacker instanceof IParasite) return;  // @note: see MixinPlayer comment.
@@ -55,9 +59,10 @@ public abstract class MixinPlayer extends LivingEntity implements IParasite {
         }
     }
 
+    // @todo: I'm not 100% certain what each effect does, so currently I'll leave it here. If we need to do anything in the future, just add it here.
     @Override
     public boolean addEffect(@NotNull MobEffectInstance mobEffectInstance, @Nullable Entity sourceEntity) {
-        // @todo: I'm not 100% certain what each effect does, so currently I'll leave it here. If we need to do anything in the future, just add it here.
+        if (this.level().isClientSide()) return false;
 
         // I don't want to see the particles even though I'm a parasite. Guys, I'm trying to play DJ3 here. You can't passive things when you have 275 bubbles floating around.
         if (mobEffectInstance.getEffect() instanceof CothEffect) {
@@ -71,10 +76,14 @@ public abstract class MixinPlayer extends LivingEntity implements IParasite {
 
     @Inject(method = "tick", at = @At("HEAD"))
     public void parafactory$tick(CallbackInfo callbackInfo) {
+        if (this.level().isClientSide()) return;
+
         // @todo: this will spawn a creature when the player dies, which might not be something desired for the modpack. Might change later.
         var cothEffect = ModEffects.COTH.get();
         var cothEffectInstance = this.getEffect(cothEffect);
         if (cothEffectInstance == null) this.addEffect(new MobEffectInstance(cothEffect, Integer.MAX_VALUE, 3, false, false, false));
         else ((IMobEffectInstanceAccessor)cothEffectInstance).parafactory$setDuration(Integer.MAX_VALUE);
+
+        // @todo: handle biomass gain/lose packets.
     }
 }

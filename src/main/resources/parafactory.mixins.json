@@ -6,6 +6,7 @@
   "mixins": [
     "AttractionDataAccessor",
     "MixinCothEffect",
+    "MixinFoodData",
     "MixinMobEffectInstance",
     "MixinParasiteAttractionManager",
     "MixinPlayer"
