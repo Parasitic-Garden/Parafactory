@@ -4,6 +4,12 @@
 
 
 
+  "message.parafactory.adaption_configuration_screen.title": "Adaption Configuration",
+  "message.parafactory.adaption_configuration_screen.not_enough_points": "No adaption points available.",
+  "message.parafactory.adaption_configuration_screen.assign.single": "Click to assign 1 point.",
+
+
+
   "message.parafactory.parasite_command_stick.gather_success": "Gathered %s bound parasites.",
   "message.parafactory.parasite_command_stick.gather_failure": "No parasite is available. Did you forget to bind any mobile parasites?",
 
