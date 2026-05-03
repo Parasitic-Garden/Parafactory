@@ -67,19 +67,20 @@ public abstract class MixinHunger extends BarOverlayImpl {
         double f = xStart + (rightHandSide() ? BarOverlayImpl.WIDTH - barWidthH : 0);
 
         Color hungerColor = getSecondaryBarColor(0,player);
-        Color satColor = getPrimaryBarColor(0,player);
+        // @changed: saturation color is useless.
+//        Color satColor = getPrimaryBarColor(0,player);
 
         hungerColor.color2Gl();
         renderPartialBar(matrices,f + 2, yStart + 2,  barWidthH);
-        if (currentSat > 0 && ClassicBarsConfig.showSaturationBar.get()) {
-            //draw saturation
-            satColor.color2Gl();
-            f = xStart + (rightHandSide() ? BarOverlayImpl.WIDTH - barWidthS : 0);
-            renderPartialBar(matrices,f + 2, yStart + 2, barWidthS);
-        }
+        // @changed: do not draw saturation, it's useless.
+//        if (currentSat > 0 && ClassicBarsConfig.showSaturationBar.get()) {
+//            //draw saturation
+//            satColor.color2Gl();
+//            f = xStart + (rightHandSide() ? BarOverlayImpl.WIDTH - barWidthS : 0);
+//            renderPartialBar(matrices,f + 2, yStart + 2, barWidthS);
+//        }
         //render held hunger overlay
-        if (ClassicBarsConfig.showHeldFoodOverlay.get() &&
-                player.getMainHandItem().getItem().isEdible()) {
+        if (ClassicBarsConfig.showHeldFoodOverlay.get() && player.getMainHandItem().getItem().isEdible()) {  // @changed: removed line break
             ItemStack stack = player.getMainHandItem();
             double time = System.currentTimeMillis()/1000d * ClassicBarsConfig.transitionSpeed.get();
             double foodAlpha = Math.sin(time)/2 + .5;
@@ -89,6 +90,7 @@ public abstract class MixinHunger extends BarOverlayImpl {
             double hungerOverlay = food.getNutrition();
             double saturationMultiplier = food.getSaturationModifier();
             double potentialSat = 2 * hungerOverlay * saturationMultiplier;
+            hungerOverlay += potentialSat;  // @changed: hungerOverlay is the change in hunger after eating the food.
 
             //Draw Potential hunger
             double hungerWidth = Math.min(maxHunger - hunger, hungerOverlay);
@@ -101,29 +103,30 @@ public abstract class MixinHunger extends BarOverlayImpl {
                 renderPartialBar(matrices,f + 2, yStart + 2, w);
             }
 
-            //Draw Potential saturation
-            if (ClassicBarsConfig.showSaturationBar.get()) {
-                //maximum potential saturation cannot combine with current saturation to go over 20
-                double saturationWidth = Math.min(potentialSat, maxSat - currentSat);
-
-                //Potential Saturation cannot go over potential hunger + current hunger combined
-                saturationWidth = Math.min(saturationWidth, hunger + hungerWidth);
-                saturationWidth = Math.min(saturationWidth, hungerOverlay + hunger);
-                if ((potentialSat + currentSat) > (hunger + hungerWidth)) {
-                    double diff = (potentialSat + currentSat) - (hunger + hungerWidth);
-                    saturationWidth = potentialSat - diff;
-                }
-
-                double w = ModUtils.getWidth(saturationWidth + currentSat, maxSat);
-
-                //offset used to decide where to place the bar
-                f = xStart + (rightHandSide() ? BarOverlayImpl.WIDTH - w : 0);
-                satColor.color2Gla((float)foodAlpha);
-                if (true)//currentSat > 0)
-                    renderPartialBar(matrices,f + 2, yStart + 2,w);
-                else ;//drawTexturedModalRect(f, yStart+1, 1, 10, getWidthfloor(saturationWidth,20), 7);
-
-            }
+            // @changed: we don't draw saturation. Saturation will be directly converted to biomass.
+//            //Draw Potential saturation
+//            if (ClassicBarsConfig.showSaturationBar.get()) {
+//                //maximum potential saturation cannot combine with current saturation to go over 20
+//                double saturationWidth = Math.min(potentialSat, maxSat - currentSat);
+//
+//                //Potential Saturation cannot go over potential hunger + current hunger combined
+//                saturationWidth = Math.min(saturationWidth, hunger + hungerWidth);
+//                saturationWidth = Math.min(saturationWidth, hungerOverlay + hunger);
+//                if ((potentialSat + currentSat) > (hunger + hungerWidth)) {
+//                    double diff = (potentialSat + currentSat) - (hunger + hungerWidth);
+//                    saturationWidth = potentialSat - diff;
+//                }
+//
+//                double w = ModUtils.getWidth(saturationWidth + currentSat, maxSat);
+//
+//                //offset used to decide where to place the bar
+//                f = xStart + (rightHandSide() ? BarOverlayImpl.WIDTH - w : 0);
+//                satColor.color2Gla((float)foodAlpha);
+//                if (true)//currentSat > 0)
+//                    renderPartialBar(matrices,f + 2, yStart + 2,w);
+//                else ;//drawTexturedModalRect(f, yStart+1, 1, 10, getWidthfloor(saturationWidth,20), 7);
+//
+//            }
         }
 
         // @changed: exhaustion is not drawn.
