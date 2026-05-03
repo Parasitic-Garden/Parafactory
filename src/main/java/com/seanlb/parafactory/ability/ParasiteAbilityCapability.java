@@ -2,14 +2,20 @@ package com.seanlb.parafactory.ability;
 
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.CapabilityManager;
 import net.minecraftforge.common.capabilities.CapabilityToken;
 import net.minecraftforge.common.capabilities.ICapabilitySerializable;
 import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.HashMap;
+import java.util.Map;
 
 // This is the only capability in the mod.
 // It handles everything necessary to store player abilities as a parasite.
@@ -22,6 +28,7 @@ public class ParasiteAbilityCapability {
 
     public int biomass = 0;
     public int maxBiomass = 64;  // @todo: how to adjust max biomass? A command or consumable items?
+    public Map<ResourceLocation, Float> damageAdaption = new HashMap<ResourceLocation, Float>();
 
     public static class ParasiteAbilityCapabilityProvider implements ICapabilitySerializable<CompoundTag> {
         public final ParasiteAbilityCapability capability = new ParasiteAbilityCapability();
@@ -37,6 +44,11 @@ public class ParasiteAbilityCapability {
             var tag = new CompoundTag();
             tag.putInt("parafactory_biomass", capability.biomass);
             tag.putInt("parafactory_max_biomass", capability.maxBiomass);
+
+            var adaptionTag = new CompoundTag();
+            for (var it : capability.damageAdaption.entrySet()) adaptionTag.putFloat(it.getKey().toString(), it.getValue());
+            tag.put("parafactory_adaption", adaptionTag);
+
             return tag;
         }
 
@@ -44,6 +56,11 @@ public class ParasiteAbilityCapability {
         public void deserializeNBT(CompoundTag nbt) {
             this.capability.biomass = nbt.getInt("parafactory_biomass");
             this.capability.maxBiomass = nbt.getInt("parafactory_max_biomass");
+
+            var adaptionTag = nbt.getCompound("parafactory_adaption");
+            for (var it : adaptionTag.getAllKeys()) {
+                this.capability.damageAdaption.put(ResourceLocation.parse(it), adaptionTag.getFloat(it));
+            }
         }
     }
 }

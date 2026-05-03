@@ -7,9 +7,12 @@ import com.seanlb.parafactory.ability.ParasiteAbilityCapability;
 import com.seanlb.parafactory.ability.ParafactoryPacket;
 import com.seanlb.parafactory.item.ParasiteCommandWand;
 import com.seanlb.parafactory.recipe.ParasiteTradingRecipe;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -47,7 +50,22 @@ public class PlayerEventHandler {
         if (player.level().isClientSide()) return;
         if (!(player instanceof IParasite parasite)) return;
 
-        parasite.handleParasiteDamage(event.getSource(), event.getAmount());  // This is only for rage effect. We may simply copy that function here later.
+        var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE).resolve();
+        if (capabilityOptional.isPresent()) {
+            var capability = capabilityOptional.get();
+            for (var it : capability.damageAdaption.entrySet()) {
+                if (event.getSource().is(ResourceKey.create(Registries.DAMAGE_TYPE, it.getKey()))) {
+                    var amount = event.getAmount();
+                    amount *= it.getValue();
+
+                    if (amount <= 0) event.cancel();
+                    else event.setAmount(amount);
+
+                    break;
+                }
+            }
+        }
+        else parasite.handleParasiteDamage(event.getSource(), event.getAmount());  // This is only for rage effect. We may simply copy that function here later.
     }
 
     @SubscribeEvent
@@ -153,6 +171,7 @@ public class PlayerEventHandler {
             packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_Initialize;
             packet.biomass = capability.biomass;
             packet.maxBiomass = capability.maxBiomass;
+            packet.damageAdaption = capability.damageAdaption;
 
             Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer)player), packet);
         });
