@@ -30,21 +30,24 @@ import org.tdddd.epca.impl.data.EvolutionManager;
 import org.tdddd.epca.impl.effects.ModEffects;
 import org.tdddd.epca.impl.entity.IParasite;
 
+// The parasite damage and adaptation is handled in DamageAdaptation::onLivingHurt
+// Currently, the player will not be affected because getEntityConfig(entity) will return null.
+//
+// There are two ways to implement player adaption:
+// (a) somehow hack into the epca codebase and use mixin or datapack to make it think player is a parasite that needs adaption.
+// (b) implement the adaptation ourselves and putin PlayerEventHandler::onLivingDamage.
+//
+// Currently, we are implementing our own adaptation as it is more flexible and controllable (and more creative features).
+// Another important reason is that the epca codebase itself is very fucked up. They used C-style singleton AND public static singleton. wtf?
 @Mod.EventBusSubscriber(modid = Parafactory.MODID)
 public class PlayerEventHandler {
-    // @todo: this will not properly handle player (as parasite) damage.
-    // The parasite damage / adaptation is handled in DamageAdaptation::onLivingHurt
-    // Currently, the player will not be affected because getEntityConfig(entity) will return null.
-    // We might impl a getEntityConfig for players, but we definitely want more flexibility and fun with it.
-    // So, for now, we are not going to touch that and impl some easier things. As we get more familiar with the code base,
-    // it'll be easier to impl the special adaptation. (Also because there are more important things);
     @SubscribeEvent
     public static void onLivingDamage(LivingDamageEvent event) {
         if (!(event.getEntity() instanceof Player player)) return;
         if (player.level().isClientSide()) return;
         if (!(player instanceof IParasite parasite)) return;
 
-        parasite.handleParasiteDamage(event.getSource(), event.getAmount());
+        parasite.handleParasiteDamage(event.getSource(), event.getAmount());  // This is only for rage effect. We may simply copy that function here later.
     }
 
     @SubscribeEvent
