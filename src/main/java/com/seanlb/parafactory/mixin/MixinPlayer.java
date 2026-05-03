@@ -67,7 +67,7 @@ public abstract class MixinPlayer extends LivingEntity implements IParasite {
 
         var attacker = damageSource.getEntity();
         if (attacker instanceof LivingEntity livingEntityAttacker) {
-            if (attacker instanceof IParasite) return;  // @note: see MixinPlayer comment.
+            if (attacker instanceof IParasite) return;  // see MixinPlayer comment.
             this.onAttacked(livingEntityAttacker);
         }
     }
