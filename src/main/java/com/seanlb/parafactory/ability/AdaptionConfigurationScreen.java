@@ -7,8 +7,6 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 
 public class AdaptionConfigurationScreen extends Screen {
-    public static final ResourceLocation BACKGROUND_IMAGE_RESOURCE_LOCATION = ResourceLocation.parse("parafactory:textures/gui/adaption_configuration.png");
-
     public AdaptionConfigurationScreen(Component title) {
         super(title);
     }
