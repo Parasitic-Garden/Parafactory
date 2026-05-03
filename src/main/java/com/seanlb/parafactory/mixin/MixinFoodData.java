@@ -15,6 +15,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //
 // This mixin exists because it's impossible to access Player instance from FoodData. Thank you OOP.
 //
+// This has a very subtle problem, where player can still eat things even if they are full on biomass.
+// There is nothing I can do about it because again, you cannot access Player from here, which contains the biomass capability we need.
+//
 // Also look at MixinPlayer::parafactory$tick.
 @Mixin(FoodData.class)
 public abstract class MixinFoodData implements IParasitePlayerFoodData {
