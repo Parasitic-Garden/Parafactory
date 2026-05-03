@@ -1,16 +1,21 @@
 package com.seanlb.parafactory;
 
 import com.mojang.logging.LogUtils;
+import com.seanlb.parafactory.biomass.BiomassPacket;
 import com.seanlb.parafactory.recipe.ParasiteTradingRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.block.Block;
+import net.minecraftforge.common.capabilities.CapabilityManager;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.simple.SimpleChannel;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -38,6 +43,8 @@ public class Parafactory
             .title(Component.literal("Parafactory"))
             .build());
 
+    public static final SimpleChannel NETWORK_CHANNEL = NetworkRegistry.newSimpleChannel(ResourceLocation.parse("parafactory:networking"), () -> "1", "1"::equals, "1"::equals);
+
     public Parafactory(FMLJavaModLoadingContext context)
     {
         IEventBus modEventBus = context.getModEventBus();
@@ -46,6 +53,8 @@ public class Parafactory
         ModItems.ITEMS.register(modEventBus);
         CREATIVE_MODE_TABS.register(modEventBus);
         RECIPE_SERIALIZERS.register(modEventBus);
+
+        NETWORK_CHANNEL.registerMessage(0, BiomassPacket.class, BiomassPacket::toBytes, BiomassPacket::new, BiomassPacket::handle);
 
         context.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }

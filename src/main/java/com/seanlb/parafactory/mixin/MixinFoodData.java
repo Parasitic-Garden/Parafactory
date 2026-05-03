@@ -12,6 +12,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 // @note: FoodData seems to be only used in Player, so it should be fine to directly mixin into this class without breaking anything.
 // If other mods uses this, then they will always eat things lol.
+//
+// This mixin exists because it's impossible to access Player instance from FoodData. Thank you OOP.
+//
+// Also look at MixinPlayer::parafactory$tick.
 @Mixin(FoodData.class)
 public abstract class MixinFoodData implements IParasitePlayerFoodData {
     @Inject(method = "tick", at = @At("RETURN"))

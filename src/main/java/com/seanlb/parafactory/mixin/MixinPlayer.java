@@ -1,17 +1,24 @@
 package com.seanlb.parafactory.mixin;
 
 import com.seanlb.parafactory.Parafactory;
+import com.seanlb.parafactory.biomass.BiomassCapability;
+import com.seanlb.parafactory.biomass.BiomassPacket;
 import com.seanlb.parafactory.mixinInterface.IMobEffectInstanceAccessor;
+import com.seanlb.parafactory.mixinInterface.IParasitePlayerFoodData;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.food.FoodData;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -36,6 +43,12 @@ import org.tdddd.epca.impl.entity.IParasite;
 // why we don't adopt option (b).
 @Mixin(Player.class)
 public abstract class MixinPlayer extends LivingEntity implements IParasite {
+    @Shadow
+    protected FoodData foodData;
+
+    @Shadow
+    public abstract FoodData getFoodData();
+
     protected MixinPlayer(EntityType<? extends LivingEntity> entity, Level level) {
         super(entity, level);
     }
@@ -77,13 +90,32 @@ public abstract class MixinPlayer extends LivingEntity implements IParasite {
     @Inject(method = "tick", at = @At("HEAD"))
     public void parafactory$tick(CallbackInfo callbackInfo) {
         if (this.level().isClientSide()) return;
+        assert this.getClass().isInstance(ServerPlayer.class);
 
+        // COTH effect handling
         // @todo: this will spawn a creature when the player dies, which might not be something desired for the modpack. Might change later.
         var cothEffect = ModEffects.COTH.get();
         var cothEffectInstance = this.getEffect(cothEffect);
         if (cothEffectInstance == null) this.addEffect(new MobEffectInstance(cothEffect, Integer.MAX_VALUE, 3, false, false, false));
         else ((IMobEffectInstanceAccessor)cothEffectInstance).parafactory$setDuration(Integer.MAX_VALUE);
 
-        // @todo: handle biomass gain/lose packets.
+        // biomass packet
+        var foodData = this.getFoodData();
+        assert foodData instanceof IParasitePlayerFoodData;
+        var parasiteFoodData = (IParasitePlayerFoodData)foodData;
+        var biomassGain = parasiteFoodData.parafactory$getBiomassGain();
+        if (biomassGain == 0) return;
+        parasiteFoodData.parafactory$setBiomassGain(0);
+
+        var biomassCapability = this.getCapability(BiomassCapability.TYPE);
+        if (!biomassCapability.isPresent()) return;
+
+        var packet = new BiomassPacket();
+        packet.type = BiomassPacket.BiomassPacketType.ServerToClient_UpdateBiomassValue;
+        biomassCapability.ifPresent(capability -> {
+            capability.biomass += biomassGain;
+            packet.biomassValue = capability.biomass;
+        });
+        Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer)(Object)this), packet);
     }
 }

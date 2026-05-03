@@ -29,8 +29,6 @@ public class DebugProbeItem extends Item {
         else if (player != null) player.sendSystemMessage(Component.literal("Failed to mixin."));
         else return InteractionResult.PASS;
 
-        player.sendSystemMessage(Component.literal("You now have FoodData mixin with BiomassGain " + ((IParasitePlayerFoodData)player.getFoodData()).parafactory$getBiomassGain()));
-
         // @copypasta from ParasiteCommandStick.
         var position = useOnContext.getClickedPos();
         var area = new AABB(position).inflate(0.5);
