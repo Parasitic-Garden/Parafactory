@@ -3,7 +3,7 @@ package com.seanlb.parafactory.event;
 import com.seanlb.parafactory.Config;
 import com.seanlb.parafactory.ModItems;
 import com.seanlb.parafactory.Parafactory;
-import com.seanlb.parafactory.ability.BiomassCapability;
+import com.seanlb.parafactory.ability.ParasiteAbilityCapability;
 import com.seanlb.parafactory.ability.ParafactoryPacket;
 import com.seanlb.parafactory.item.ParasiteCommandWand;
 import com.seanlb.parafactory.recipe.ParasiteTradingRecipe;
@@ -147,7 +147,7 @@ public class PlayerEventHandler {
         if (level.isClientSide()) return;
         assert player instanceof ServerPlayer;
 
-        var capabilityOptional = player.getCapability(BiomassCapability.TYPE);
+        var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
         capabilityOptional.ifPresent(capability -> {
             var packet = new ParafactoryPacket();
             packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_Initialize;

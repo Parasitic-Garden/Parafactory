@@ -1,7 +1,6 @@
 package com.seanlb.parafactory.mixin;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.seanlb.parafactory.ability.BiomassCapability;
+import com.seanlb.parafactory.ability.ParasiteAbilityCapability;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
@@ -11,7 +10,6 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -37,7 +35,7 @@ public abstract class MixinHunger extends BarOverlayImpl {
      */
     @Overwrite
     public void renderBar(ForgeGui gui, GuiGraphics matrices, Player player, int screenWidth, int screenHeight, int vOffset) {
-        var capabilityOptional = player.getCapability(BiomassCapability.TYPE).resolve();  // @changed: we fetch the capability to begin with.
+        var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE).resolve();  // @changed: we fetch the capability to begin with.
 
         var biomass = 0;
         if (capabilityOptional.isPresent()) biomass = capabilityOptional.get().biomass;  // If we have pointers lol
@@ -154,7 +152,7 @@ public abstract class MixinHunger extends BarOverlayImpl {
         int xStart = width / 2 + this.getIconOffset();
         int yStart = height - vOffset;
 
-        var capabilityOptional = player.getCapability(BiomassCapability.TYPE).resolve();  // @changed: ditto.
+        var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE).resolve();  // @changed: ditto.
 
         var biomass = 0;
         if (capabilityOptional.isPresent()) biomass = capabilityOptional.get().biomass;

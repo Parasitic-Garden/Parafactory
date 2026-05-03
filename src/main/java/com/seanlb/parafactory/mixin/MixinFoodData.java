@@ -1,7 +1,7 @@
 package com.seanlb.parafactory.mixin;
 
 import com.seanlb.parafactory.Parafactory;
-import com.seanlb.parafactory.ability.BiomassCapability;
+import com.seanlb.parafactory.ability.ParasiteAbilityCapability;
 import com.seanlb.parafactory.ability.ParafactoryPacket;
 import com.seanlb.parafactory.mixinInterface.IParasitePlayerFoodData;
 import net.minecraft.server.level.ServerPlayer;
@@ -46,7 +46,7 @@ public abstract class MixinFoodData implements IParasitePlayerFoodData {
             ++this.tickTimer;
             if (this.tickTimer < 20) return;  /* @changed: 1 hp when biomass is available every 20 seconds. */
 
-            var capabilityOptional = player.getCapability(BiomassCapability.TYPE);
+            var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
             capabilityOptional.ifPresent(capability -> {
                 if (capability.biomass < 5) return;
 

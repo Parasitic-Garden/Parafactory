@@ -1,7 +1,7 @@
 package com.seanlb.parafactory.mixin;
 
 import com.seanlb.parafactory.Parafactory;
-import com.seanlb.parafactory.ability.BiomassCapability;
+import com.seanlb.parafactory.ability.ParasiteAbilityCapability;
 import com.seanlb.parafactory.ability.ParafactoryPacket;
 import com.seanlb.parafactory.mixinInterface.IMobEffectInstanceAccessor;
 import com.seanlb.parafactory.mixinInterface.IParasitePlayerFoodData;
@@ -103,7 +103,7 @@ public abstract class MixinPlayer extends LivingEntity implements IParasite {
         if (biomassGain == 0) return;
         parasiteFoodData.parafactory$setBiomassGain(0);
 
-        var biomassCapability = this.getCapability(BiomassCapability.TYPE);
+        var biomassCapability = this.getCapability(ParasiteAbilityCapability.TYPE);
         if (!biomassCapability.isPresent()) return;
 
         biomassCapability.ifPresent(capability -> {

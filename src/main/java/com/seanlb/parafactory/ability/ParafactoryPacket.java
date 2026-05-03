@@ -9,8 +9,7 @@ import java.util.function.Supplier;
 // This is the only packet in this mod.
 // This is a fat struct (which means that it contains everything even if some fields are not applicable).
 //
-// Now, we are sending everything inside the class whenever a packet is created. This is obviously not necessary.
-// But it's only a couple of ints and take up way, way less space than even a short string.
+// Now, we are allocating memory for & sending/receiving everything inside the class whenever a packet is created. This is obviously not necessary.
 // If this significantly tanks network latency, we will change ParafactoryPacket::toBytes and Parafactory::fromBytes (<init>)
 // to let them send / receive different fields based on the ParafactoryPacket::Type.
 public class ParafactoryPacket {
@@ -43,7 +42,7 @@ public class ParafactoryPacket {
                     assert isDirectionServerToClient;
                     var player = Minecraft.getInstance().player;
                     assert player != null;
-                    var capabilityOptional = player.getCapability(BiomassCapability.TYPE);
+                    var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
                     capabilityOptional.ifPresent(capability ->
                     {
                         capability.biomass = this.biomass;
@@ -56,7 +55,7 @@ public class ParafactoryPacket {
                     assert isDirectionServerToClient;
                     var player = Minecraft.getInstance().player;
                     assert player != null;
-                    var capabilityOptional = player.getCapability(BiomassCapability.TYPE);
+                    var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
                     capabilityOptional.ifPresent(capability -> capability.biomass = this.biomass);
                     break;
                 }
@@ -65,7 +64,7 @@ public class ParafactoryPacket {
                     assert isDirectionServerToClient;
                     var player = Minecraft.getInstance().player;
                     assert player != null;
-                    var capabilityOptional = player.getCapability(BiomassCapability.TYPE);
+                    var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
                     capabilityOptional.ifPresent(capability -> capability.maxBiomass = this.maxBiomass);
                     break;
                 }
