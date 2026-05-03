@@ -2,6 +2,7 @@ package com.seanlb.parafactory.mixin;
 
 import com.seanlb.parafactory.Parafactory;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -35,36 +36,32 @@ public abstract class MixinCothEffect {
         var effect = entity.getEffect(ModEffects.COTH.get());
         if (effect == null) return;
 
-        if (entity instanceof Player) {
-            // @todo: There should be a toggle for spreading the coth effect (earlygame & puzzling) and not (when doing mob-related automations)
-        }
+        if (entity instanceof Player) return;
+        int duration = effect.getDuration();
+        if (duration <= 1) this.handleUpgrade(entity, amplifier);
         else {
-            int duration = effect.getDuration();
-            if (duration <= 1) this.handleUpgrade(entity, amplifier);
-            else {
-                if (amplifier >= 1 && duration % 10 == 0) {
-                    this.spreadEffect(entity, amplifier);
-                }
+            if (amplifier >= 1 && duration % 10 == 0) {
+                this.spreadEffect(entity, amplifier);
+            }
 
-                if (amplifier >= 3) {
-                    CompoundTag tag = entity.getPersistentData();
-                    String key = "CothLevel4Triggered";
-                    if (!tag.getBoolean(key)) {
-                        tag.putBoolean(key, true);
-                        double x = entity.getX();
-                        double y = entity.getY();
-                        double z = entity.getZ();
-                        if ((double)entity.getBbWidth() < 1.984 || (double)entity.getBbHeight() < 1.984) {
-                            tryConvertEntity(entity, amplifier, false);
-                        }
-
-                        this.applyEffectInArea(entity.level(), x, y, z, 7.0F, 1200, 0);
+            if (amplifier >= 3) {
+                CompoundTag tag = entity.getPersistentData();
+                String key = "CothLevel4Triggered";
+                if (!tag.getBoolean(key)) {
+                    tag.putBoolean(key, true);
+                    double x = entity.getX();
+                    double y = entity.getY();
+                    double z = entity.getZ();
+                    if ((double)entity.getBbWidth() < 1.984 || (double)entity.getBbHeight() < 1.984) {
+                        tryConvertEntity(entity, amplifier, false);
                     }
-                }
 
-                if (amplifier > 0) {
-                    tryConvertEntity(entity, amplifier, false);
+                    this.applyEffectInArea(entity.level(), x, y, z, 7.0F, 1200, 0);
                 }
+            }
+
+            if (amplifier > 0) {
+                tryConvertEntity(entity, amplifier, false);
             }
         }
     }
