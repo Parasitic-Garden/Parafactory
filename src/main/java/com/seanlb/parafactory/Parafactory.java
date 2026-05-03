@@ -1,7 +1,7 @@
 package com.seanlb.parafactory;
 
 import com.mojang.logging.LogUtils;
-import com.seanlb.parafactory.biomass.BiomassPacket;
+import com.seanlb.parafactory.ability.ParafactoryPacket;
 import com.seanlb.parafactory.recipe.ParasiteTradingRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -9,7 +9,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.common.capabilities.CapabilityManager;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
@@ -54,7 +53,7 @@ public class Parafactory
         CREATIVE_MODE_TABS.register(modEventBus);
         RECIPE_SERIALIZERS.register(modEventBus);
 
-        NETWORK_CHANNEL.registerMessage(0, BiomassPacket.class, BiomassPacket::toBytes, BiomassPacket::new, BiomassPacket::handle);
+        NETWORK_CHANNEL.registerMessage(0, ParafactoryPacket.class, ParafactoryPacket::toBytes, ParafactoryPacket::new, ParafactoryPacket::handle);
 
         context.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }

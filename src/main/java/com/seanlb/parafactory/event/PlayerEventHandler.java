@@ -3,12 +3,15 @@ package com.seanlb.parafactory.event;
 import com.seanlb.parafactory.Config;
 import com.seanlb.parafactory.ModItems;
 import com.seanlb.parafactory.Parafactory;
+import com.seanlb.parafactory.ability.BiomassCapability;
+import com.seanlb.parafactory.ability.ParafactoryPacket;
 import com.seanlb.parafactory.item.ParasiteCommandWand;
 import com.seanlb.parafactory.recipe.ParasiteTradingRecipe;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.LivingEntity;
@@ -17,9 +20,11 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.network.PacketDistributor;
 import org.tdddd.epca.impl.data.EvolutionManager;
 import org.tdddd.epca.impl.entity.IParasite;
 
@@ -124,5 +129,23 @@ public class PlayerEventHandler {
         itemInHand.shrink(recipe.input.getCount());
         level.addFreshEntity(new ItemEntity(level, target.getX(), target.getY(), target.getZ(), recipe.output.copy()));
         player.getInventory().add(recipe.output.copy());
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        var player = event.getEntity();
+        var level = player.level();
+        if (level.isClientSide()) return;
+        assert player instanceof ServerPlayer;
+
+        var capabilityOptional = player.getCapability(BiomassCapability.TYPE);
+        capabilityOptional.ifPresent(capability -> {
+            var packet = new ParafactoryPacket();
+            packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_Initialize;
+            packet.biomass = capability.biomass;
+            packet.maxBiomass = capability.maxBiomass;
+
+            Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer)player), packet);
+        });
     }
 }

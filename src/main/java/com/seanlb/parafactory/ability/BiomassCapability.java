@@ -1,4 +1,4 @@
-package com.seanlb.parafactory.biomass;
+package com.seanlb.parafactory.ability;
 
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -11,11 +11,16 @@ import net.minecraftforge.common.util.LazyOptional;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+// We handle biomass on a per-player basis, and we don't want to tie the player's biomass storage cap to the evolution stage.
+// This is because evolution stage is dimension-specific, which will cause very big trouble when the player hops between them.
+//
+// @todo: we might rename this to parasite player capability or whatever the fuck
 public class BiomassCapability {
     public static final ResourceLocation ID = ResourceLocation.parse("parafactory:capability_biomass");
     public static final Capability<BiomassCapability> TYPE = CapabilityManager.get(new CapabilityToken<BiomassCapability>() {});
 
     public int biomass = 0;
+    public int maxBiomass = 64;
 
     public static class BiomassCapabilityProvider implements ICapabilitySerializable<CompoundTag> {
         public final BiomassCapability capability = new BiomassCapability();
@@ -30,12 +35,14 @@ public class BiomassCapability {
         public CompoundTag serializeNBT() {
             var tag = new CompoundTag();
             tag.putInt("parafactory_biomass", capability.biomass);
+            tag.putInt("parafactory_max_biomass", capability.maxBiomass);
             return tag;
         }
 
         @Override
         public void deserializeNBT(CompoundTag nbt) {
             this.capability.biomass = nbt.getInt("parafactory_biomass");
+            this.capability.maxBiomass = nbt.getInt("parafactory_max_biomass");
         }
     }
 }

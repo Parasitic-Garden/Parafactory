@@ -1,7 +1,7 @@
 package com.seanlb.parafactory.event;
 
 import com.seanlb.parafactory.Parafactory;
-import com.seanlb.parafactory.biomass.BiomassCapability;
+import com.seanlb.parafactory.ability.BiomassCapability;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;

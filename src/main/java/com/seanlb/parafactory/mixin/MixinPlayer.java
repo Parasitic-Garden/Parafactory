@@ -1,8 +1,8 @@
 package com.seanlb.parafactory.mixin;
 
 import com.seanlb.parafactory.Parafactory;
-import com.seanlb.parafactory.biomass.BiomassCapability;
-import com.seanlb.parafactory.biomass.BiomassPacket;
+import com.seanlb.parafactory.ability.BiomassCapability;
+import com.seanlb.parafactory.ability.ParafactoryPacket;
 import com.seanlb.parafactory.mixinInterface.IMobEffectInstanceAccessor;
 import com.seanlb.parafactory.mixinInterface.IParasitePlayerFoodData;
 import net.minecraft.server.level.ServerPlayer;
@@ -110,12 +110,14 @@ public abstract class MixinPlayer extends LivingEntity implements IParasite {
         var biomassCapability = this.getCapability(BiomassCapability.TYPE);
         if (!biomassCapability.isPresent()) return;
 
-        var packet = new BiomassPacket();
-        packet.type = BiomassPacket.BiomassPacketType.ServerToClient_UpdateBiomassValue;
         biomassCapability.ifPresent(capability -> {
+            var packet = new ParafactoryPacket();
+            packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_UpdateBiomass;
             capability.biomass += biomassGain;
-            packet.biomassValue = capability.biomass;
+            if (capability.biomass > capability.maxBiomass) capability.biomass = capability.maxBiomass;
+            packet.biomass = capability.biomass;
+
+            Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer)(Object)this), packet);
         });
-        Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer)(Object)this), packet);
     }
 }
