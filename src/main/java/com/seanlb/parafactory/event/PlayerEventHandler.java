@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -26,6 +27,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.PacketDistributor;
 import org.tdddd.epca.impl.data.EvolutionManager;
+import org.tdddd.epca.impl.effects.ModEffects;
 import org.tdddd.epca.impl.entity.IParasite;
 
 @Mod.EventBusSubscriber(modid = Parafactory.MODID)
@@ -85,6 +87,10 @@ public class PlayerEventHandler {
             event.cancel();
         }
         else {
+            // @note: we will spread the effect if the player is hitting with bare hands. Otherwise, don't spread. (Similar to Changed mod.)
+            if (handItem.isEmpty() && playerAttackTarget instanceof LivingEntity livingEntityTarget)
+                livingEntityTarget.addEffect(new MobEffectInstance(ModEffects.COTH.get(), 1200, 0, false, false, true));
+
             ((IParasite) player).onAttacked(playerAttackTargetLivingEntity);  // @hack: The player isn't really attacked, but this will go to the AttractionManager.
         }
     }
