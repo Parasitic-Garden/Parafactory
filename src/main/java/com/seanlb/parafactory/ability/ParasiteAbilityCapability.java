@@ -29,6 +29,7 @@ public class ParasiteAbilityCapability {
     public int biomass = 0;
     public int maxBiomass = 64;  // @todo: how to adjust max biomass? A command or consumable items?
     public Map<ResourceLocation, Float> damageAdaption = new HashMap<ResourceLocation, Float>();
+    public int adaptionPoints = 4;  // @todo: gate this ability in some way.
 
     public static class ParasiteAbilityCapabilityProvider implements ICapabilitySerializable<CompoundTag> {
         public final ParasiteAbilityCapability capability = new ParasiteAbilityCapability();
@@ -49,6 +50,8 @@ public class ParasiteAbilityCapability {
             for (var it : capability.damageAdaption.entrySet()) adaptionTag.putFloat(it.getKey().toString(), it.getValue());
             tag.put("parafactory_adaption", adaptionTag);
 
+            tag.putInt("parafactory_adaption_points", capability.maxBiomass);
+
             return tag;
         }
 
@@ -61,6 +64,8 @@ public class ParasiteAbilityCapability {
             for (var it : adaptionTag.getAllKeys()) {
                 this.capability.damageAdaption.put(ResourceLocation.parse(it), adaptionTag.getFloat(it));
             }
+
+            this.capability.adaptionPoints = nbt.getInt("parafactory_adaption_points");
         }
     }
 }
