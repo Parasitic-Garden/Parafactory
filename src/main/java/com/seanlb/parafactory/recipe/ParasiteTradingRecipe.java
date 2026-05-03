@@ -33,7 +33,7 @@ public class ParasiteTradingRecipe implements Recipe<SimpleContainer> {
         var inputStack = container.getItem(0);
         assert container.getContainerSize() > 0;
         assert level instanceof ServerLevel;
-        // @note: before you actually perform the trade, additional check on evolution stage & target parasite type is necessary.
+        // @warn: before you actually perform the trade, additional check on evolution stage & target parasite type is necessary.
         return inputStack.is(this.input.getItem()) && inputStack.getCount() >= this.input.getCount();
     }
 
