@@ -34,9 +34,9 @@ public class AdaptionConfigurationScreen extends Screen {
         var windowHeight = window.getGuiScaledHeight();
 
         var guiWidth = (int)(windowWidth * 0.8);
-        var guiHeight = (int)(windowHeight * 0.6);
+        var guiHeight = (int)(windowHeight * 0.8);
 
-        graphics.fill(windowWidth / 2 - guiWidth / 2, windowHeight / 2 - guiHeight / 2, windowWidth / 2 + guiWidth / 2, windowHeight / 2 + guiHeight / 2, 0x88350003);
+        graphics.fill(windowWidth / 2 - guiWidth / 2, windowHeight / 2 - guiHeight / 2, windowWidth / 2 + guiWidth / 2, windowHeight / 2 + guiHeight / 2, 0xBB150003);
         graphics.renderOutline(windowWidth / 2 - guiWidth / 2, windowHeight / 2 - guiHeight / 2, guiWidth, guiHeight, 0xFF000000);  // Fuck you. RenderOutline is (x, y, w, h)
 
         if (mouseX < windowWidth / 2 - guiWidth / 2 || mouseY < windowHeight / 2 - guiHeight / 2
