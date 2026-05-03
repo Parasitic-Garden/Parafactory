@@ -43,11 +43,7 @@ import org.tdddd.epca.impl.entity.IParasite;
 // why we don't adopt option (b).
 @Mixin(Player.class)
 public abstract class MixinPlayer extends LivingEntity implements IParasite {
-    @Shadow
-    protected FoodData foodData;
-
-    @Shadow
-    public abstract FoodData getFoodData();
+    @Shadow public abstract FoodData getFoodData();
 
     protected MixinPlayer(EntityType<? extends LivingEntity> entity, Level level) {
         super(entity, level);
