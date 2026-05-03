@@ -49,6 +49,7 @@ public class ParafactoryPacket {
                         capability.biomass = this.biomass;
                         capability.maxBiomass = this.maxBiomass;
                     });
+                    break;
                 }
 
                 case ServerToClient_UpdateBiomass: {
@@ -57,6 +58,7 @@ public class ParafactoryPacket {
                     assert player != null;
                     var capabilityOptional = player.getCapability(BiomassCapability.TYPE);
                     capabilityOptional.ifPresent(capability -> capability.biomass = this.biomass);
+                    break;
                 }
 
                 case ServerToClient_UpdateMaxBiomass: {
@@ -65,6 +67,7 @@ public class ParafactoryPacket {
                     assert player != null;
                     var capabilityOptional = player.getCapability(BiomassCapability.TYPE);
                     capabilityOptional.ifPresent(capability -> capability.maxBiomass = this.maxBiomass);
+                    break;
                 }
 
                 case Undefined: default: { assert false; }
