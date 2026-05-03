@@ -21,6 +21,6 @@ public class CapabilityEventHandler {
         var object = event.getObject();
         if (!(object instanceof Player)) return;
 
-        event.addCapability(ParasiteAbilityCapability.ID, new ParasiteAbilityCapability.BiomassCapabilityProvider());
+        event.addCapability(ParasiteAbilityCapability.ID, new ParasiteAbilityCapability.ParasiteAbilityCapabilityProvider());
     }
 }

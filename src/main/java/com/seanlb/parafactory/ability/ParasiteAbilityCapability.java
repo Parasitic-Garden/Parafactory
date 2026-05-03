@@ -23,7 +23,7 @@ public class ParasiteAbilityCapability {
     public int biomass = 0;
     public int maxBiomass = 64;  // @todo: how to adjust max biomass? A command or consumable items?
 
-    public static class BiomassCapabilityProvider implements ICapabilitySerializable<CompoundTag> {
+    public static class ParasiteAbilityCapabilityProvider implements ICapabilitySerializable<CompoundTag> {
         public final ParasiteAbilityCapability capability = new ParasiteAbilityCapability();
         public final LazyOptional<ParasiteAbilityCapability> optional = LazyOptional.of(() -> this.capability);
 
