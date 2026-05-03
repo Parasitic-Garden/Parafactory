@@ -1,9 +1,16 @@
 package com.seanlb.parafactory.mixin;
 
+import com.seanlb.parafactory.Parafactory;
+import com.seanlb.parafactory.ability.BiomassCapability;
+import com.seanlb.parafactory.ability.ParafactoryPacket;
 import com.seanlb.parafactory.mixinInterface.IParasitePlayerFoodData;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
+import net.minecraft.world.level.GameRules;
+import net.minecraftforge.network.PacketDistributor;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,8 +28,39 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 // Also look at MixinPlayer::parafactory$tick.
 @Mixin(FoodData.class)
 public abstract class MixinFoodData implements IParasitePlayerFoodData {
-    @Inject(method = "tick", at = @At("RETURN"))
-    public void parafactory$tick(Player player, CallbackInfo callbackInfo) { this.foodLevel = 19; }
+    /**
+     * @author seanlb
+     * @reason bad code
+     */
+    @Overwrite
+    public void tick(Player player) {
+        var level = player.level();
+        if (level.isClientSide()) return;  // @changed: we might want to early out for client side.
+        assert player instanceof ServerPlayer;
+
+        this.lastFoodLevel = this.foodLevel;
+        // @changed: we don't even need to do exhaustion.
+
+        boolean flag = player.level().getGameRules().getBoolean(GameRules.RULE_NATURAL_REGENERATION);
+        if (flag && player.isHurt()) {  // @changed: condition has been simplified
+            ++this.tickTimer;
+            if (this.tickTimer < 20) return;  /* @changed: 1 hp when biomass is available every 20 seconds. */
+
+            var capabilityOptional = player.getCapability(BiomassCapability.TYPE);
+            capabilityOptional.ifPresent(capability -> {
+                if (capability.biomass < 5) return;
+
+                player.heal(1.0F);
+                capability.biomass -= 5;
+
+                var packet = new ParafactoryPacket();
+                packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_UpdateBiomass;
+                packet.biomass = capability.biomass;
+                Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer)player), packet);
+            });
+        }
+        this.tickTimer = 0;
+    }
 
     @Inject(method = "eat(IF)V", at = @At("HEAD"), cancellable = true)
     public void parafactory$eat(int nutrition, float saturationModifier, CallbackInfo callbackInfo) {
@@ -31,6 +69,8 @@ public abstract class MixinFoodData implements IParasitePlayerFoodData {
     }
 
     @Shadow private int foodLevel;
+    @Shadow private int lastFoodLevel;
+    @Shadow private int tickTimer;
 
     // This is only because Java doesn't support public field interfaces (which, as a result, bloats code)
     @Unique
