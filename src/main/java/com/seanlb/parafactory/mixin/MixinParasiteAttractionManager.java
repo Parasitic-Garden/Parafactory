@@ -7,9 +7,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import org.spongepowered.asm.mixin.*;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.tdddd.epca.impl.data.EvolutionManager;
 import org.tdddd.epca.impl.entity.IParasite;
 import org.tdddd.epca.impl.entity.ai.ParasiteAttractionManager;
@@ -54,7 +51,7 @@ public abstract class MixinParasiteAttractionManager {
 
         var evolutionManager = EvolutionManager.forDimension(serverLevel);
         var stage = evolutionManager.getStage();
-        if (stage < Config.parasiteHelpPlayerEvolutionTier) return;
+        if (stage < Config.parasiteMutualHelpEvolutionStage) return;
 
         var attackerId = attacker.getUUID();
         var attractionData = (AttractionDataAccessor)ATTRACTION_MAP.computeIfAbsent(
@@ -63,13 +60,15 @@ public abstract class MixinParasiteAttractionManager {
         );
         attractionData.setStartTime(serverLevel.getGameTime());
 
-        // @todo: we might gate this ability later on in the modpack by adding a config check before this.
-        int radius = parasite instanceof Player ? Config.parasiteHelpPlayerRadius : evolutionManager.getAttractionRadius();
+        var radius = parasite instanceof Player ? Config.parasiteHelpPlayerRadius : evolutionManager.getAttractionRadius();
+
         var area = new AABB(attacker.blockPosition()).inflate(radius);
         var parasitesInRange = serverLevel.getEntitiesOfClass(Mob.class, area, (entity) -> entity instanceof IParasite && entity.isAlive());  // Player is never Mob. No need to check it.
         for (var it : parasitesInRange) {
             if (it instanceof IParasite && !attractionData.getAttractedParasites().contains(it.getUUID())) {
+                // Players are special and should be prioritized.
                 if (parasite instanceof Player) it.getNavigation().moveTo(attacker.position().x(), attacker.position().y(), attacker.position().z(), Config.parasiteHelpPlayerMoveSpeed);
+
                 attractParasite(it, attacker, getParasiteType(it));
                 attractionData.getAttractedParasites().add(it.getUUID());
             }

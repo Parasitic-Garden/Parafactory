@@ -12,10 +12,10 @@ public class Config
 {
     public static final ForgeConfigSpec.Builder BUILDER = new ForgeConfigSpec.Builder();
 
-    public static final ForgeConfigSpec.IntValue CONFIGURATION_SPEC_PARASITE_HELP_PLAYER_EVOLUTION_TIER = BUILDER
+    public static final ForgeConfigSpec.IntValue CONFIGURATION_PARASITE_MUTUAL_HEAL_EVOLUTION_STAGE = BUILDER
             .comment("At what evolution stage should parasites begin helping each other if one is hurt? (Inclusive)")
-            .defineInRange("epca-options.parasiteHelpPlayerEvolutionTier", -1, -114514, 114514);
-    public static int parasiteHelpPlayerEvolutionTier;
+            .defineInRange("epca-options.parasiteHelpPlayerEvolutionTier", 1, -114514, 114514);
+    public static int parasiteMutualHelpEvolutionStage;
 
     public static final ForgeConfigSpec.IntValue CONFIGURATION_SPEC_PARASITE_HELP_PLAYER_RADIUS = BUILDER
             .comment("Parasites from how far away should be called to help the player if the player is attacked / the player attacks a mob?")
@@ -38,7 +38,7 @@ public class Config
     @SubscribeEvent
     public static void onLoad(final ModConfigEvent event)
     {
-        parasiteHelpPlayerEvolutionTier = CONFIGURATION_SPEC_PARASITE_HELP_PLAYER_EVOLUTION_TIER.get();
+        parasiteMutualHelpEvolutionStage = configuration_parasite_mutual_heal_evolution_stage.get();
         parasiteHelpPlayerRadius = CONFIGURATION_SPEC_PARASITE_HELP_PLAYER_RADIUS.get();
         parasiteCommandStickPriority = CONFIGURATION_SPEC_PARASITE_COMMAND_STICK_PRIORITY.get();
         parasiteHelpPlayerMoveSpeed = CONFIGURATION_SPEC_PARASITE_HELP_MOVE_SPEED.get();
