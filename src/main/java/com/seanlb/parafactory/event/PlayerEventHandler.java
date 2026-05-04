@@ -1,7 +1,7 @@
 package com.seanlb.parafactory.event;
 
 import com.seanlb.parafactory.Config;
-import com.seanlb.parafactory.ParafactoryItems;
+import com.seanlb.parafactory.item.ParafactoryItems;
 import com.seanlb.parafactory.Parafactory;
 import com.seanlb.parafactory.ability.ParasiteAbilityCapability;
 import com.seanlb.parafactory.ability.ParafactoryPacket;
@@ -37,7 +37,7 @@ import org.tdddd.epca.impl.entity.IParasite;
 //
 // There are two ways to implement player adaption:
 // (a) somehow hack into the epca codebase and use mixin or datapack to make it think player is a parasite that needs adaption.
-// (b) implement the adaptation ourselves and putin PlayerEventHandler::onLivingDamage.
+// (b) implement the adaptation ourselves and put in PlayerEventHandler::onLivingDamage.
 //
 // Currently, we are implementing our own adaptation as it is more flexible and controllable (and more creative features).
 // Another important reason is that the epca codebase itself is very fucked up. They used C-style singleton AND public static singleton. wtf?

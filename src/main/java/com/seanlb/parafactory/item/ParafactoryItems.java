@@ -1,7 +1,6 @@
-package com.seanlb.parafactory;
+package com.seanlb.parafactory.item;
 
-import com.seanlb.parafactory.item.DebugProbeItem;
-import com.seanlb.parafactory.item.ParasiteCommandWand;
+import com.seanlb.parafactory.Parafactory;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;

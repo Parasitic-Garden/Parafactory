@@ -2,6 +2,7 @@ package com.seanlb.parafactory;
 
 import com.mojang.logging.LogUtils;
 import com.seanlb.parafactory.ability.ParafactoryPacket;
+import com.seanlb.parafactory.item.ParafactoryItems;
 import com.seanlb.parafactory.recipe.ParasiteTradingRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;

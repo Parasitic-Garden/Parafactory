@@ -1,6 +1,6 @@
 package com.seanlb.parafactory.recipe;
 
-import com.seanlb.parafactory.ParafactoryItems;
+import com.seanlb.parafactory.item.ParafactoryItems;
 import com.seanlb.parafactory.Parafactory;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
