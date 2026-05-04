@@ -43,7 +43,7 @@ public class AdaptionConfigurationScreen extends Screen {
     public int adaptionPointMessageWidth = 0;
     public Component adaptionPointMessage = Component.empty();
 
-    @Nullable public EditBox searchEditBox;
+//    @Nullable public EditBox searchEditBox;
 
     public AdaptionConfigurationScreen(Component title) {
         super(title);
@@ -112,7 +112,7 @@ public class AdaptionConfigurationScreen extends Screen {
 
                         var pair = this.damageAdaptions.get(ii + this.scrollOffsetIndex);  // This has to be inside the function because this.scrollOffsetIndex can change.
                         if (pair.getB() >= ParasiteAbilityCapability.MAX_ADAPTION_POINTS_PER_DAMAGE_TYPE) {
-                            player.displayClientMessage(Component.translatable("message.parafactory.adaption_configuration_screen.point_limit_reached"), false);
+                            player.displayClientMessage(Component.translatable("message.parafactory.adaption_configuration_screen.point_limit_reached", ParasiteAbilityCapability.MAX_ADAPTION_POINTS_PER_DAMAGE_TYPE), false);
                             return;
                         }
 
