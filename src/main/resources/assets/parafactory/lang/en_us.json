@@ -77,5 +77,10 @@
 
 
   "message.parafactory.jei.parasite_trading": "Parasite Trading",
-  "message.parafactory.jei.parasite_trading.evolution_stage_requirement": "Required stage: %s"
+  "message.parafactory.jei.parasite_trading.evolution_stage_requirement": "Required stage: %s",
+
+
+
+  "key.parafactory.open_adaption_configuration_screen": "Open adaption configuration screen",
+  "key.categories.parafactory": "Parafactory"
 }

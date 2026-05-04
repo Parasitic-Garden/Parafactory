@@ -1,15 +1,8 @@
 package com.seanlb.parafactory.item;
 
-import com.seanlb.parafactory.Config;
-import com.seanlb.parafactory.Parafactory;
-import com.seanlb.parafactory.ability.AdaptionConfigurationScreen;
-import com.seanlb.parafactory.mixinInterface.IParasitePlayerFoodData;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.phys.AABB;
@@ -24,11 +17,7 @@ public class DebugProbeItem extends Item {
     @Override
     public @NotNull InteractionResult useOn(UseOnContext useOnContext) {
         var level = useOnContext.getLevel();
-        if (level.isClientSide())
-        {
-            Minecraft.getInstance().setScreen(new AdaptionConfigurationScreen(Component.translatable("message.parafactory.adaption_configuration_screen.title")));
-            return InteractionResult.SUCCESS;
-        }
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
 
         var player = useOnContext.getPlayer();
         if (player instanceof IParasite) player.sendSystemMessage(Component.literal("You have succeeded in the Mixin industry."));
