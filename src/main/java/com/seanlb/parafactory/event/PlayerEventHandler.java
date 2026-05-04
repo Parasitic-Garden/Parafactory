@@ -7,11 +7,13 @@ import com.seanlb.parafactory.ability.ParasiteAbilityCapability;
 import com.seanlb.parafactory.ability.ParafactoryPacket;
 import com.seanlb.parafactory.item.ParasiteCommandWand;
 import com.seanlb.parafactory.recipe.ParasiteTradingRecipe;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -28,6 +30,7 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.registries.ForgeRegistries;
 import org.tdddd.epca.impl.data.EvolutionManager;
 import org.tdddd.epca.impl.effects.ModEffects;
 import org.tdddd.epca.impl.entity.IParasite;
@@ -46,24 +49,25 @@ public class PlayerEventHandler {
     @SubscribeEvent
     public static void onLivingDamage(LivingDamageEvent event) {
         if (!(event.getEntity() instanceof Player player)) return;
-        if (player.level().isClientSide()) return;
-        if (!(player instanceof IParasite parasite)) return;
+        var level = player.level();
+        if (level.isClientSide()) return;
+        if (!(player instanceof IParasite parasite)) return;  // Look at the end of this function.
 
         var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE).resolve();
-        if (capabilityOptional.isPresent()) {  // @todo: need fix
-            var capability = capabilityOptional.get();
-            for (var it : capability.damageAdaption.entrySet()) {
-                if (event.getSource().is(ResourceKey.create(Registries.DAMAGE_TYPE, it.getKey()))) {
-                    var amount = event.getAmount();
-                    amount *= it.getValue();
+        if (capabilityOptional.isEmpty()) return;
+        var capability = capabilityOptional.get();
 
-                    if (amount <= 0) event.cancel();
-                    else event.setAmount(amount);
+        var damageTypeRegistryOptional = level.registryAccess().lookup(Registries.DAMAGE_TYPE);
+        if (damageTypeRegistryOptional.isEmpty()) return;
 
-                    break;
-                }
-            }
-        }
+        var damageTypeResourceKeyOptional = event.getSource().typeHolder().unwrapKey();
+        if (damageTypeResourceKeyOptional.isEmpty()) return;
+
+        var damageTypeResourceLocation = damageTypeResourceKeyOptional.get().location();
+        if (!capability.damageAdaption.containsKey(damageTypeResourceLocation)) return;
+
+        var damageAdaptionProbability = ParasiteAbilityCapability.getAdaptionProbabilityFromPoints(capability.damageAdaption.get(damageTypeResourceLocation));
+        if (level.random.nextFloat() < damageAdaptionProbability) event.cancel();
         else parasite.handleParasiteDamage(event.getSource(), event.getAmount());  // This is only for rage effect. We may simply copy that function here later.
     }
 
