@@ -68,12 +68,12 @@ public abstract class MixinPlayer extends LivingEntity implements IParasite {
         }
     }
 
-    // @todo: I'm not 100% certain what each effect does, so currently I'll leave it here. If we need to do anything in the future, just add it here.
+    // @todo: We might want to be immune to some other effects. This can be postponed until playtest.
     @Override
     public boolean addEffect(@NotNull MobEffectInstance mobEffectInstance, @Nullable Entity sourceEntity) {
         if (this.level().isClientSide()) return false;
 
-        // I don't want to see the particles even though I'm a parasite. Guys, I'm trying to play DJ3 here. You can't passive things when you have 275 bubbles floating around.
+        // I don't want to see the particles even though I'm a parasite. Guys, I'm trying to play DJ3 here. You can't passive 20-layer machine casings when you have 275 bubbles floating around.
         if (mobEffectInstance.getEffect() instanceof CothEffect) {
             var accessor = ((IMobEffectInstanceAccessor)mobEffectInstance);
             accessor.parafactory$setVisible(false);
@@ -90,7 +90,7 @@ public abstract class MixinPlayer extends LivingEntity implements IParasite {
         assert this.getClass().isInstance(ServerPlayer.class);
 
         // COTH effect handling
-        // @todo: this will spawn a creature when the player dies, which might not be something desired for the modpack. Might change later.
+        // @note: this will spawn a creature when the player dies, which might not be something desired for the modpack. Might change later.
         var cothEffect = ModEffects.COTH.get();
         var cothEffectInstance = this.getEffect(cothEffect);
         if (cothEffectInstance == null) this.addEffect(new MobEffectInstance(cothEffect, Integer.MAX_VALUE, 3, false, false, false));

@@ -53,8 +53,8 @@ public class ParafactoryPacket {
             var direction = context.getDirection();
             var isDirectionServerToClient = direction.getReceptionSide().isClient();
 
-            // @todo: most of these should have some form of data validation, but considering that this mod is specially made for the modpack, it's not very necessary.
-            // @note: For future programmers who want to separate out some functions out of this mod, please remember to add data validation.
+            // most of these should have some form of data validation, but considering that this mod is specially made for the modpack, it's not very necessary.
+            // @warn: For future programmers who want to separate out some functions out of this mod, please remember to add data validation.
             switch (this.type) {
                 case ServerToClient_Initialize: {  // remember to edit PlayerEventHandler::onPlayerLoggedIn.
                     assert isDirectionServerToClient;
