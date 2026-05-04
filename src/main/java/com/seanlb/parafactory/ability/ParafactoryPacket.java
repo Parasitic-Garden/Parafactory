@@ -19,7 +19,7 @@ public class ParafactoryPacket {
     public ParafactoryPacketType type = ParafactoryPacketType.Undefined;
     public int biomass = -1;
     public int maxBiomass = 64;
-    public Map<ResourceLocation, Float> damageAdaption = new HashMap<ResourceLocation, Float>();
+    public Map<ResourceLocation, Integer> damageAdaption = new HashMap<>();
 
     public ParafactoryPacket() {}
 
@@ -29,7 +29,7 @@ public class ParafactoryPacket {
         this.maxBiomass = buffer.readInt();
 
         var damageAdaptionEntryCount = buffer.readInt();
-        for (int i = 0; i < damageAdaptionEntryCount; i++) this.damageAdaption.put(buffer.readResourceLocation(), buffer.readFloat());
+        for (int i = 0; i < damageAdaptionEntryCount; i++) this.damageAdaption.put(buffer.readResourceLocation(), buffer.readInt());
     }
 
     public void toBytes(FriendlyByteBuf buffer) {
@@ -40,7 +40,7 @@ public class ParafactoryPacket {
         buffer.writeInt(this.damageAdaption.size());
         for (var it : this.damageAdaption.entrySet()) {
             buffer.writeResourceLocation(it.getKey());
-            buffer.writeFloat(it.getValue());
+            buffer.writeInt(it.getValue());
         }
     }
 
@@ -50,6 +50,8 @@ public class ParafactoryPacket {
             var direction = context.getDirection();
             var isDirectionServerToClient = direction.getReceptionSide().isClient();
 
+            // @todo: most of these should have some form of data validation, but considering that this mod is specially made for the modpack, it's not very necessary.
+            // @note: For future programmers who want to separate out some functions out of this mod, please remember to add data validation.
             switch (this.type) {
                 case ServerToClient_Initialize: {  // remember to edit PlayerEventHandler::onPlayerLoggedIn.
                     assert isDirectionServerToClient;
@@ -83,6 +85,16 @@ public class ParafactoryPacket {
                     break;
                 }
 
+                case ClientToServer_ConfigureAdaption: {
+                    assert !isDirectionServerToClient;
+                    var player = Minecraft.getInstance().player;
+                    assert player != null;
+
+                    var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
+                    capabilityOptional.ifPresent(capability -> capability.damageAdaption = this.damageAdaption);
+                    break;
+                }
+
                 case Undefined: default: { assert false; }
             }
         });
@@ -96,5 +108,7 @@ public class ParafactoryPacket {
 
         ServerToClient_UpdateBiomass,
         ServerToClient_UpdateMaxBiomass,
+
+        ClientToServer_ConfigureAdaption,
     }
 }

@@ -24,12 +24,29 @@ import java.util.Map;
 // This is because evolution stage is dimension-specific, which will cause very big trouble when the player hops between them.
 public class ParasiteAbilityCapability {
     public static final ResourceLocation ID = ResourceLocation.parse("parafactory:capability");
-    public static final Capability<ParasiteAbilityCapability> TYPE = CapabilityManager.get(new CapabilityToken<ParasiteAbilityCapability>() {});
+    public static final Capability<ParasiteAbilityCapability> TYPE = CapabilityManager.get(new CapabilityToken<>() {});
+
+    public static final int MAX_ADAPTION_POINTS_PER_DAMAGE_TYPE = 8;
 
     public int biomass = 0;
     public int maxBiomass = 64;  // @todo: how to adjust max biomass? A command or consumable items?
-    public Map<ResourceLocation, Float> damageAdaption = new HashMap<ResourceLocation, Float>();
+    public Map<ResourceLocation, Integer> damageAdaption = new HashMap<>();  // The value is how many adaption points assigned.
     public int adaptionPoints = 4;  // @todo: gate this ability in some way.
+
+    public static float getAdaptionProbabilityFromPoints(int points) {
+        return switch (points) {
+            case 0 -> 0F;
+            case 1 -> 0.1F;
+            case 2 -> 0.2F;
+            case 3 -> 0.3F;
+            case 4 -> 0.5F;
+            case 5 -> 0.7F;
+            case 6 -> 0.9F;
+            case 7 -> 0.95F;
+            case 8 -> 0.98F;
+            default -> 0;
+        };
+    }
 
     public static class ParasiteAbilityCapabilityProvider implements ICapabilitySerializable<CompoundTag> {
         public final ParasiteAbilityCapability capability = new ParasiteAbilityCapability();
@@ -47,7 +64,7 @@ public class ParasiteAbilityCapability {
             tag.putInt("parafactory_max_biomass", capability.maxBiomass);
 
             var adaptionTag = new CompoundTag();
-            for (var it : capability.damageAdaption.entrySet()) adaptionTag.putFloat(it.getKey().toString(), it.getValue());
+            for (var it : capability.damageAdaption.entrySet()) adaptionTag.putInt(it.getKey().toString(), it.getValue());
             tag.put("parafactory_adaption", adaptionTag);
 
             tag.putInt("parafactory_adaption_points", capability.maxBiomass);
@@ -62,7 +79,7 @@ public class ParasiteAbilityCapability {
 
             var adaptionTag = nbt.getCompound("parafactory_adaption");
             for (var it : adaptionTag.getAllKeys()) {
-                this.capability.damageAdaption.put(ResourceLocation.parse(it), adaptionTag.getFloat(it));
+                this.capability.damageAdaption.put(ResourceLocation.parse(it), adaptionTag.getInt(it));
             }
 
             this.capability.adaptionPoints = nbt.getInt("parafactory_adaption_points");

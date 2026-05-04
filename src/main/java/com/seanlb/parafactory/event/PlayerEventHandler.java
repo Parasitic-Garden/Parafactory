@@ -77,7 +77,7 @@ public class PlayerEventHandler {
 
         var playerAttackTarget = event.getTarget();
         if (!(playerAttackTarget instanceof LivingEntity playerAttackTargetLivingEntity)) return;
-        if (playerAttackTarget instanceof IParasite) return;  // @note: see MixinPlayer comment.
+        if (playerAttackTarget instanceof IParasite) return;  // see MixinPlayer comment.
         assert player instanceof IParasite;
 
         var handItem = player.getItemInHand(InteractionHand.MAIN_HAND);
@@ -108,7 +108,7 @@ public class PlayerEventHandler {
             event.cancel();
         }
         else {
-            // @note: we will spread the effect if the player is hitting with bare hands. Otherwise, don't spread. (Similar to Changed mod.)
+            // we will spread the effect if the player is hitting with bare hands. Otherwise, don't spread. (Similar to Changed mod.)
             if (handItem.isEmpty() && playerAttackTarget instanceof LivingEntity livingEntityTarget)
                 livingEntityTarget.addEffect(new MobEffectInstance(ModEffects.COTH.get(), 1200, 0, false, false, true));
 
@@ -171,6 +171,11 @@ public class PlayerEventHandler {
             packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_Initialize;
             packet.biomass = capability.biomass;
             packet.maxBiomass = capability.maxBiomass;
+            // if the map is empty, initialize it.
+            for (var it : level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).registryKeySet()) {
+                var location = it.location();
+                if (!capability.damageAdaption.containsKey(location)) capability.damageAdaption.put(location, 0);
+            }
             packet.damageAdaption = capability.damageAdaption;
 
             Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer)player), packet);

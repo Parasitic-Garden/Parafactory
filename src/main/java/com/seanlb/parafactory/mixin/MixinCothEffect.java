@@ -26,7 +26,7 @@ public abstract class MixinCothEffect {
     @Overwrite
     public void applyEffectTick(@NotNull LivingEntity entity, int amplifier) {
         var level = entity.level();
-        if (level.isClientSide && !(entity instanceof Player) && level.getGameTime() % 10L == 0L) {  // @note: this is the only place where logic changes. Other places are cleanups.
+        if (level.isClientSide && !(entity instanceof Player) && level.getGameTime() % 10L == 0L) {  // @changed: this is the only place where logic changes. Other places are cleanups.
             this.spawnCothParticles(entity);
         }
         if (level.isClientSide()) return;

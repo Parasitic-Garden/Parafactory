@@ -31,14 +31,6 @@ public abstract class MixinParasiteAttractionManager {
         }
     }
 
-    // @note: the following thing will affect all parasite mutual help, but we might want to prioritize helping the player.
-    // Currently this method is hard-embedded in the onParasiteAttacked function.
-
-//    @Inject(method = "attractParasite", at = @At("HEAD"))
-//    private static void onAttractParasite(Mob parasite, LivingEntity target, String type, CallbackInfo callbackInfo) {
-//        parasite.getNavigation().moveTo(target.position().x(), target.position().y(), target.position().z(), Config.parasiteHelpPlayerMoveSpeed);
-//    }
-
     /**
      * @author seanlb
      * @reason bad code
