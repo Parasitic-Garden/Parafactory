@@ -90,8 +90,6 @@ public class AdaptionConfigurationScreen extends Screen {
             this.damageAdaptions.add(new Tuple<>(it.getKey(), it.getValue()));
             this.adaptionPointUsed += it.getValue();
         }
-        this.damageAdaptions.sort(Comparator.comparing(p -> p.getA().getNamespace() + "." + p.getA().getPath()));
-        this.damageTypeComponents.sort(Comparator.comparing(Component::getString));
 
         this.simultaneousAdaptionEntryDrawCount = this.guiHeight / this.ch / 2 - 4;
         if (this.simultaneousAdaptionEntryDrawCount > this.damageAdaptions.size()) this.simultaneousAdaptionEntryDrawCount = this.damageAdaptions.size();  // If the player wants a UI for ants.
