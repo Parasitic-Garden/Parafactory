@@ -22,6 +22,21 @@ public class ParafactoryCommands {
     //
     // This is the most terse and straightforward, smooth-brained code that I can come up with and I don't want a million wrappers around this.
     // Straightforward things are better.
+    //
+    //
+    //
+    // The command tree is drawn as follows:
+    /*
+     * /parafactory
+     *              -> adaption_points
+     *                                 -> set
+     *                                        -> <points> -> .executes
+     *                                                    -> <player> -> .executes
+     *                                 -> add
+     *                                        -> <points> -> .executes
+     *                                                    -> <player> -> .executes
+     */
+
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(

@@ -37,7 +37,7 @@ import org.tdddd.epca.impl.entity.IParasite;
 //
 // There are two ways to implement player adaption:
 // (a) somehow hack into the epca codebase and use mixin or datapack to make it think player is a parasite that needs adaption.
-// (b) implement the adaptation ourselves and put in PlayerEventHandler::onLivingDamage.
+// (b) implement the adaptation ourselves and put it in PlayerEventHandler::onLivingDamage.
 //
 // Currently, we are implementing our own adaptation as it is more flexible and controllable (and more creative features).
 // Another important reason is that the epca codebase itself is very fucked up. They used C-style singleton AND public static singleton. wtf?
@@ -50,7 +50,7 @@ public class PlayerEventHandler {
         if (!(player instanceof IParasite parasite)) return;
 
         var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE).resolve();
-        if (capabilityOptional.isPresent()) {
+        if (capabilityOptional.isPresent()) {  // @todo: need fix
             var capability = capabilityOptional.get();
             for (var it : capability.damageAdaption.entrySet()) {
                 if (event.getSource().is(ResourceKey.create(Registries.DAMAGE_TYPE, it.getKey()))) {
