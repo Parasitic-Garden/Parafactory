@@ -14,6 +14,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 
+// @todo: add a fucking search bar please
 @OnlyIn(Dist.CLIENT)
 public class AdaptionConfigurationScreen extends Screen {
     public ParasiteAbilityCapability capability;
