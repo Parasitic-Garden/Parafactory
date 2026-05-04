@@ -2,7 +2,6 @@ package com.seanlb.parafactory.ability;
 
 import com.seanlb.parafactory.Parafactory;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.PlainTextButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -11,13 +10,11 @@ import net.minecraft.util.Tuple;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 
-// @todo: Currently I have no idea how to do the search bar without creating buttons in render().
-// The current accessibility feature is that we at least sort all the damage types alphabetically.
+// @todo: WE MUST SORT THE ARRAYS, otherwise it's so annoying.
+// Since we are going to sort them, we might as well add a search function.
 @OnlyIn(Dist.CLIENT)
 public class AdaptionConfigurationScreen extends Screen {
     public ParasiteAbilityCapability capability;
