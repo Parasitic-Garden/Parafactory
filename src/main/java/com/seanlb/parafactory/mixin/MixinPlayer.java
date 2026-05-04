@@ -83,6 +83,7 @@ public abstract class MixinPlayer extends LivingEntity implements IParasite {
         return super.addEffect(mobEffectInstance, sourceEntity);
     }
 
+    public int parafactory$lastBiomassBurnTick = 0;
     @Inject(method = "tick", at = @At("HEAD"))
     public void parafactory$tick(CallbackInfo callbackInfo) {
         if (this.level().isClientSide()) return;
@@ -95,25 +96,42 @@ public abstract class MixinPlayer extends LivingEntity implements IParasite {
         if (cothEffectInstance == null) this.addEffect(new MobEffectInstance(cothEffect, Integer.MAX_VALUE, 3, false, false, false));
         else ((IMobEffectInstanceAccessor)cothEffectInstance).parafactory$setDuration(Integer.MAX_VALUE);
 
-        // biomass packet
+        var biomassCapabilityOptional = this.getCapability(ParasiteAbilityCapability.TYPE).resolve();
+        if (biomassCapabilityOptional.isEmpty()) return;
+        var biomassCapability = biomassCapabilityOptional.get();
+
+        /* -------- BIOMASS -------- */
+        var shouldSendBiomassPacket = false;
+        // Biomass burning
+        if (this.isOnFire() && biomassCapability.biomass != 0) {  // != is enough here because if it's negative by accident, we will catch it.
+            if (this.parafactory$lastBiomassBurnTick >= 5) {
+                this.parafactory$lastBiomassBurnTick = 0;
+                biomassCapability.biomass -= 5;
+                if (biomassCapability.biomass < 0) biomassCapability.biomass = 0;
+                shouldSendBiomassPacket = true;
+            }
+            else this.parafactory$lastBiomassBurnTick++;
+        }
+        else if (this.parafactory$lastBiomassBurnTick > 0) this.parafactory$lastBiomassBurnTick = 0;
+
+        // Biomass gain by eating
         var foodData = this.getFoodData();
         assert foodData instanceof IParasitePlayerFoodData;
         var parasiteFoodData = (IParasitePlayerFoodData)foodData;
         var biomassGain = parasiteFoodData.parafactory$getBiomassGain();
-        if (biomassGain == 0) return;
-        parasiteFoodData.parafactory$setBiomassGain(0);
+        if (biomassGain > 0) {
+            parasiteFoodData.parafactory$setBiomassGain(0);
+            shouldSendBiomassPacket = true;
+        }
 
-        var biomassCapability = this.getCapability(ParasiteAbilityCapability.TYPE);
-        if (!biomassCapability.isPresent()) return;
-
-        biomassCapability.ifPresent(capability -> {
+        if (shouldSendBiomassPacket) {
             var packet = new ParafactoryPacket();
             packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_UpdateBiomass;
-            capability.biomass += biomassGain;
-            if (capability.biomass > capability.maxBiomass) capability.biomass = capability.maxBiomass;
-            packet.biomass = capability.biomass;
+            biomassCapability.biomass += biomassGain;
+            if (biomassCapability.biomass > biomassCapability.maxBiomass) biomassCapability.biomass = biomassCapability.maxBiomass;
+            packet.biomass = biomassCapability.biomass;
 
             Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer)(Object)this), packet);
-        });
+        }
     }
 }
