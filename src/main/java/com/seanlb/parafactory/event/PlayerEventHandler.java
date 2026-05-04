@@ -170,6 +170,7 @@ public class PlayerEventHandler {
             packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_Initialize;
             packet.biomass = capability.biomass;
             packet.maxBiomass = capability.maxBiomass;
+            packet.adaptionPoints = capability.adaptionPoints;
             // if the map is empty, initialize it.
             for (var it : level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).registryKeySet()) {
                 var location = it.location();

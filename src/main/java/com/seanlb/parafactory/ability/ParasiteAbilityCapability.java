@@ -31,7 +31,7 @@ public class ParasiteAbilityCapability {
     public int biomass = 0;
     public int maxBiomass = 64;  // @todo: how to adjust max biomass? A command or consumable items?
     public Map<ResourceLocation, Integer> damageAdaption = new HashMap<>();  // The value is how many adaption points assigned.
-    public int adaptionPoints = 4;  // @todo: gate this ability in some way.
+    public int adaptionPoints = 0;  // @todo: gate this ability in some way.
 
     public static float getAdaptionProbabilityFromPoints(int points) {
         return switch (points) {

@@ -1,0 +1,105 @@
+package com.seanlb.parafactory.command;
+
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.seanlb.parafactory.Parafactory;
+import com.seanlb.parafactory.ability.ParafactoryPacket;
+import com.seanlb.parafactory.ability.ParasiteAbilityCapability;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.network.PacketDistributor;
+
+@Mod.EventBusSubscriber
+public class ParafactoryCommands {
+    @SubscribeEvent
+    public static void onRegisterCommands(RegisterCommandsEvent event) {
+        event.getDispatcher().register(
+                Commands.literal("parafactory")
+                        .then(Commands.literal("adaption_points")
+                                .then(Commands.literal("set")
+                                        .then(Commands.argument("points", IntegerArgumentType.integer(0, Integer.MAX_VALUE))
+                                                .executes(context -> {
+                                                    var player = context.getSource().getPlayer();
+                                                    if (player == null) return -1;
+
+                                                    var points = context.getArgument("points", Integer.class);
+                                                    var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
+                                                    if (capabilityOptional.resolve().isEmpty()) return 0;
+
+                                                    var capability = capabilityOptional.resolve().get();
+                                                    capability.adaptionPoints = points;
+
+                                                    var packet = new ParafactoryPacket();
+                                                    packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_UpdateAdaptionPoints;
+                                                    packet.adaptionPoints = capability.adaptionPoints;
+                                                    Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+
+                                                    return 1;
+                                                })
+                                                .then(Commands.argument("player", EntityArgument.player())
+                                                        .executes(context -> {
+                                                            var player = context.getArgument("player", ServerPlayer.class);
+
+                                                            var points = context.getArgument("points", Integer.class);  // @copypasta: same as above.
+                                                            var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
+                                                            if (capabilityOptional.resolve().isEmpty()) return 0;
+
+                                                            var capability = capabilityOptional.resolve().get();
+                                                            capability.adaptionPoints = points;
+
+                                                            var packet = new ParafactoryPacket();
+                                                            packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_UpdateAdaptionPoints;
+                                                            packet.adaptionPoints = capability.adaptionPoints;
+                                                            Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+
+                                                            return 1;
+                                                        }))
+                                        )
+                                )
+                                .then(Commands.literal("add")  // @copypasta: same as "set", except for += in place of =.
+                                        .then(Commands.argument("points", IntegerArgumentType.integer(0, Integer.MAX_VALUE))
+                                                .executes(context -> {
+                                                    var player = context.getSource().getPlayer();
+                                                    if (player == null) return -1;
+
+                                                    var points = context.getArgument("points", Integer.class);
+                                                    var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
+                                                    if (capabilityOptional.resolve().isEmpty()) return 0;
+
+                                                    var capability = capabilityOptional.resolve().get();
+                                                    capability.adaptionPoints += points;
+
+                                                    var packet = new ParafactoryPacket();
+                                                    packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_UpdateAdaptionPoints;
+                                                    packet.adaptionPoints = capability.adaptionPoints;
+                                                    Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+
+                                                    return 1;
+                                                })
+                                                .then(Commands.argument("player", EntityArgument.player())
+                                                        .executes(context -> {
+                                                            var player = context.getArgument("player", ServerPlayer.class);
+
+                                                            var points = context.getArgument("points", Integer.class);
+                                                            var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
+                                                            if (capabilityOptional.resolve().isEmpty()) return 0;
+
+                                                            var capability = capabilityOptional.resolve().get();
+                                                            capability.adaptionPoints += points;
+
+                                                            var packet = new ParafactoryPacket();
+                                                            packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_UpdateAdaptionPoints;
+                                                            packet.adaptionPoints = capability.adaptionPoints;
+                                                            Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+
+                                                            return 1;
+                                                        }))
+                                        )
+                                )
+                        )
+        );
+    }
+}

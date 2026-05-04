@@ -20,6 +20,7 @@ public class ParafactoryPacket {
     public int biomass = -1;
     public int maxBiomass = 64;
     public Map<ResourceLocation, Integer> damageAdaption = new HashMap<>();
+    public int adaptionPoints = 0;
 
     public ParafactoryPacket() {}
 
@@ -27,6 +28,7 @@ public class ParafactoryPacket {
         this.type = buffer.readEnum(ParafactoryPacketType.class);
         this.biomass = buffer.readInt();
         this.maxBiomass = buffer.readInt();
+        this.adaptionPoints = buffer.readInt();
 
         var damageAdaptionEntryCount = buffer.readInt();
         for (int i = 0; i < damageAdaptionEntryCount; i++) this.damageAdaption.put(buffer.readResourceLocation(), buffer.readInt());
@@ -36,6 +38,7 @@ public class ParafactoryPacket {
         buffer.writeEnum(this.type);
         buffer.writeInt(this.biomass);
         buffer.writeInt(this.maxBiomass);
+        buffer.writeInt(this.adaptionPoints);
 
         buffer.writeInt(this.damageAdaption.size());
         for (var it : this.damageAdaption.entrySet()) {
@@ -63,6 +66,7 @@ public class ParafactoryPacket {
                         capability.biomass = this.biomass;
                         capability.maxBiomass = this.maxBiomass;
                         capability.damageAdaption = this.damageAdaption;
+                        capability.adaptionPoints = this.adaptionPoints;
                     });
                     break;
                 }
@@ -82,6 +86,15 @@ public class ParafactoryPacket {
                     assert player != null;
                     var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
                     capabilityOptional.ifPresent(capability -> capability.maxBiomass = this.maxBiomass);
+                    break;
+                }
+
+                case ServerToClient_UpdateAdaptionPoints: {
+                    assert isDirectionServerToClient;
+                    var player = Minecraft.getInstance().player;
+                    assert player != null;
+                    var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
+                    capabilityOptional.ifPresent(capability -> capability.adaptionPoints = this.adaptionPoints);
                     break;
                 }
 
@@ -108,6 +121,7 @@ public class ParafactoryPacket {
 
         ServerToClient_UpdateBiomass,
         ServerToClient_UpdateMaxBiomass,
+        ServerToClient_UpdateAdaptionPoints,
 
         ClientToServer_ConfigureAdaption,
     }
