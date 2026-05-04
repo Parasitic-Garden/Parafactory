@@ -35,9 +35,9 @@ public class Parafactory
 
     public static final RegistryObject<CreativeModeTab> PARAFACTORY_TAB = CREATIVE_MODE_TABS.register("parafactory", () -> CreativeModeTab.builder()
             .withTabsBefore(CreativeModeTabs.COMBAT)
-            .icon(ModItems.DEBUG_PROBE.get()::getDefaultInstance)
+            .icon(ParafactoryItems.DEBUG_PROBE.get()::getDefaultInstance)
             .displayItems((parameters, output) -> {
-                for (var it : ModItems.ITEMS.getEntries()) output.accept(it.get());
+                for (var it : ParafactoryItems.ITEMS.getEntries()) output.accept(it.get());
             })
             .title(Component.literal("Parafactory"))
             .build());
@@ -49,7 +49,7 @@ public class Parafactory
         IEventBus modEventBus = context.getModEventBus();
 
         BLOCKS.register(modEventBus);
-        ModItems.ITEMS.register(modEventBus);
+        ParafactoryItems.ITEMS.register(modEventBus);
         CREATIVE_MODE_TABS.register(modEventBus);
         RECIPE_SERIALIZERS.register(modEventBus);
 

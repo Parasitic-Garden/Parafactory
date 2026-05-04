@@ -1,4 +1,4 @@
-package com.seanlb.parafactory.mixinInterface;
+package com.seanlb.parafactory.mixininterface;
 
 public interface IMobEffectInstanceAccessor {
     public void parafactory$setVisible(boolean value);

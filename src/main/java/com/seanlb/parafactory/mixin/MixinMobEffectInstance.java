@@ -1,6 +1,6 @@
 package com.seanlb.parafactory.mixin;
 
-import com.seanlb.parafactory.mixinInterface.IMobEffectInstanceAccessor;
+import com.seanlb.parafactory.mixininterface.IMobEffectInstanceAccessor;
 import net.minecraft.world.effect.MobEffectInstance;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;

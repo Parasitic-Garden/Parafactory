@@ -1,4 +1,4 @@
-package com.seanlb.parafactory.mixinInterface;
+package com.seanlb.parafactory.mixininterface;
 
 public interface IParasitePlayerFoodData {
     public int parafactory$getBiomassGain();

@@ -1,4 +1,4 @@
-package com.seanlb.parafactory.event;
+package com.seanlb.parafactory.keybind;
 
 import com.seanlb.parafactory.Parafactory;
 import com.seanlb.parafactory.ability.AdaptionConfigurationScreen;

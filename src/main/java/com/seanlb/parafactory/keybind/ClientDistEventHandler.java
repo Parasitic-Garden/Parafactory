@@ -1,4 +1,4 @@
-package com.seanlb.parafactory.event;
+package com.seanlb.parafactory.keybind;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.seanlb.parafactory.Parafactory;

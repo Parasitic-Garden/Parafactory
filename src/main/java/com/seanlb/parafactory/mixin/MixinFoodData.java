@@ -3,7 +3,7 @@ package com.seanlb.parafactory.mixin;
 import com.seanlb.parafactory.Parafactory;
 import com.seanlb.parafactory.ability.ParasiteAbilityCapability;
 import com.seanlb.parafactory.ability.ParafactoryPacket;
-import com.seanlb.parafactory.mixinInterface.IParasitePlayerFoodData;
+import com.seanlb.parafactory.mixininterface.IParasitePlayerFoodData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;

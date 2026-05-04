@@ -1,10 +1,6 @@
 package com.seanlb.parafactory.recipe;
 
-import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
-import com.seanlb.parafactory.ModItems;
+import com.seanlb.parafactory.ParafactoryItems;
 import com.seanlb.parafactory.Parafactory;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
@@ -64,7 +60,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
 
         public ParasiteTradingRecipeCategory(IGuiHelper guiHelper) {
             this.title = Component.translatable("message.parafactory.jei.parasite_trading");
-            this.icon = guiHelper.createDrawableItemLike(ModItems.PARASITE_COMMAND_STICK.get());
+            this.icon = guiHelper.createDrawableItemLike(ParafactoryItems.PARASITE_COMMAND_STICK.get());
         }
 
         @Override public @NotNull RecipeType<ParasiteTradingRecipe> getRecipeType() { return PARASITE_TRADING_TYPE; }
