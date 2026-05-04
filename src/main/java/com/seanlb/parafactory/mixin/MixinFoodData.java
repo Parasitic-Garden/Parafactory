@@ -38,10 +38,11 @@ public abstract class MixinFoodData implements IParasitePlayerFoodData {
         if (level.isClientSide()) return;  // @changed: we might want to early out for client side.
         assert player instanceof ServerPlayer;
 
+        this.foodLevel = 19;  // lol why did we lose this line
         this.lastFoodLevel = this.foodLevel;
         // @changed: we don't even need to do exhaustion.
 
-        boolean flag = player.level().getGameRules().getBoolean(GameRules.RULE_NATURAL_REGENERATION);
+        boolean flag = level.getGameRules().getBoolean(GameRules.RULE_NATURAL_REGENERATION);
         if (flag && player.isHurt()) {  // @changed: condition has been simplified
             ++this.tickTimer;
             if (this.tickTimer < 20) return;  /* @changed: 1 hp when biomass is available every 20 seconds. */
