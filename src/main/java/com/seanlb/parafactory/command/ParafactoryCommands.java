@@ -14,6 +14,14 @@ import net.minecraftforge.network.PacketDistributor;
 
 @Mod.EventBusSubscriber
 public class ParafactoryCommands {
+    // It's very obvious that a command is a tree: every node represent an argument, and the command may branch and in the end reaches a leaf node.
+    // The leaf node is the "executes" part.
+    //
+    // Here, every indentation represents one layer deeper into the tree.
+    // Functions that are on the same level of indentation is parallel to each other; i.e., they are branches of the tree.
+    //
+    // This is the most terse and straightforward, smooth-brained code that I can come up with and I don't want a million wrappers around this.
+    // Straightforward things are better.
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(
