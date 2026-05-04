@@ -65,7 +65,7 @@ public class ParafactoryPacket {
                     {
                         capability.biomass = this.biomass;
                         capability.maxBiomass = this.maxBiomass;
-                        capability.damageAdaption = this.damageAdaption;
+                        capability.damageAdaption.putAll(this.damageAdaption);
                         capability.adaptionPoints = this.adaptionPoints;
                     });
                     break;
@@ -100,11 +100,11 @@ public class ParafactoryPacket {
 
                 case ClientToServer_ConfigureAdaption: {
                     assert !isDirectionServerToClient;
-                    var player = Minecraft.getInstance().player;
+                    var player = context.getSender();
                     assert player != null;
 
                     var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
-                    capabilityOptional.ifPresent(capability -> capability.damageAdaption = this.damageAdaption);
+                    capabilityOptional.ifPresent(capability -> capability.damageAdaption.putAll(this.damageAdaption));
                     break;
                 }
 
