@@ -2,6 +2,7 @@ package com.seanlb.parafactory.ability;
 
 import com.seanlb.parafactory.Parafactory;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.PlainTextButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -13,13 +14,13 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 
-// @todo: add a fucking search bar please
+// @todo: Currently I have no idea how to do the search bar without creating buttons in render().
+// The current accessibility feature is that we at least sort all the damage types alphabetically.
 @OnlyIn(Dist.CLIENT)
 public class AdaptionConfigurationScreen extends Screen {
     public ParasiteAbilityCapability capability;
-    public ArrayList<Component> damageTypeComponents;
-    public int scrollOffsetIndex = 0;
 
     public int guiWidth = 0;
     public int guiHeight = 0;
@@ -31,16 +32,18 @@ public class AdaptionConfigurationScreen extends Screen {
     public int simultaneousAdaptionEntryDrawCount = 0;
     public int damageTypeListAlignX = 0;
 
+    public ArrayList<Component> damageTypeComponents;
+    public int scrollOffsetIndex = 0;
     // These two fields are cached values. We don't want to aggregate through the map every single frame.
-    public ArrayList<Tuple<ResourceLocation, Integer>> damageAdaptions;
+    public ArrayList<Tuple<ResourceLocation, Integer>> damageAdaptions;  // This is here because the one in capability is a map and we cannot array subscript it.
     public int adaptionPointUsed = 0;
     // @warn: They will be out of sync with this.capability.
     // Use these cached values in render. Data will be sent to this.capability when the screen is closed.
 
-    public int assignPointMessageWidth = 0;
-    public Component assignPointMessage = Component.empty();
     public int adaptionPointMessageWidth = 0;
     public Component adaptionPointMessage = Component.empty();
+
+    @Nullable public EditBox searchEditBox;
 
     public AdaptionConfigurationScreen(Component title) {
         super(title);
@@ -76,7 +79,6 @@ public class AdaptionConfigurationScreen extends Screen {
         this.guiHeight = (int)(this.windowHeight * 0.8);
         this.guiBeginX = this.windowWidth / 2 - this.guiWidth / 2;
         this.guiBeginY = this.windowHeight / 2 - this.guiHeight / 2;
-        this.simultaneousAdaptionEntryDrawCount = this.guiHeight / this.ch / 2 - 2;
         this.damageTypeListAlignX = this.guiBeginX + this.guiWidth * 2 / 3;;
 
         /* -------- DAMAGE TYPES -------- */
@@ -88,11 +90,13 @@ public class AdaptionConfigurationScreen extends Screen {
             this.damageAdaptions.add(new Tuple<>(it.getKey(), it.getValue()));
             this.adaptionPointUsed += it.getValue();
         }
-        super.init();
+        this.damageAdaptions.sort(Comparator.comparing(p -> p.getA().getNamespace() + "." + p.getA().getPath()));
+        this.damageTypeComponents.sort(Comparator.comparing(Component::getString));
+
+        this.simultaneousAdaptionEntryDrawCount = this.guiHeight / this.ch / 2 - 4;
+        if (this.simultaneousAdaptionEntryDrawCount > this.damageAdaptions.size()) this.simultaneousAdaptionEntryDrawCount = this.damageAdaptions.size();  // If the player wants a UI for ants.
 
         /* -------- STRINGS -------- */
-        this.assignPointMessage = Component.translatable("message.parafactory.adaption_configuration_screen.assign.single");
-        this.assignPointMessageWidth = this.font.width(this.assignPointMessage);
         this.adaptionPointMessage = Component.translatable("message.parafactory.adaption_configuration_screen.available_points", this.capability.adaptionPoints - this.adaptionPointUsed);
         this.adaptionPointMessageWidth = this.font.width(this.adaptionPointMessage);
 
@@ -100,7 +104,7 @@ public class AdaptionConfigurationScreen extends Screen {
         for (int i = 0; i < this.simultaneousAdaptionEntryDrawCount; i++) {
             final var ii = i;
             this.addRenderableWidget(
-                    new PlainTextButton(this.guiBeginX + this.guiWidth - this.ch * 2, this.guiBeginY + 2 * this.ch + 2 * this.ch * i, this.ch, this.ch, Component.literal("+"), button -> {
+                    new PlainTextButton(this.guiBeginX + this.guiWidth - this.ch * 2, this.guiBeginY + 4 * this.ch + 2 * this.ch * i, this.ch, this.ch, Component.literal("+"), button -> {
                         if (this.adaptionPointUsed >= this.capability.adaptionPoints) {
                             player.displayClientMessage(Component.translatable("message.parafactory.adaption_configuration_screen.not_enough_points"), false);
                             return;
@@ -121,7 +125,7 @@ public class AdaptionConfigurationScreen extends Screen {
                         pair.setB(pair.getB() + 1);
                     }, this.font));
             this.addRenderableWidget(
-                    new PlainTextButton(this.guiBeginX + this.guiWidth - this.ch * 6, this.guiBeginY + 2 * this.ch + 2 * this.ch * i, this.ch, this.ch, Component.literal("-"), button -> {
+                    new PlainTextButton(this.guiBeginX + this.guiWidth - this.ch * 6, this.guiBeginY + 4 * this.ch + 2 * this.ch * i, this.ch, this.ch, Component.literal("-"), button -> {
                         var pair = this.damageAdaptions.get(ii + this.scrollOffsetIndex);  // @copypasta
                         if (pair.getB() <= 0) {
                             player.displayClientMessage(Component.translatable("message.parafactory.adaption_configuration_screen.already_zero"), false);
@@ -133,6 +137,14 @@ public class AdaptionConfigurationScreen extends Screen {
                         this.adaptionPointMessageWidth = this.font.width(this.adaptionPointMessage);
                         pair.setB(pair.getB() - 1);
                     }, this.font));
+
+            /* -------- SEARCH BAR -------- */
+//            this.searchEditBox = new EditBox(this.font, this.guiBeginX + 2 * this.ch, this.guiBeginY + 2 * this.ch, this.guiWidth - 4 * this.ch, this.ch, Component.empty());
+//            this.addRenderableWidget(this.searchEditBox);
+
+
+
+            super.init();
         }
     }
 
@@ -177,7 +189,7 @@ public class AdaptionConfigurationScreen extends Screen {
             var damageAdaptionTuple = this.damageAdaptions.get(arrayIndex);
             var damageTypeComponentWidth = this.font.width(damageTypeComponent);
 
-            var drawY = this.guiBeginY + 2 * this.ch + 2 * this.ch * i;
+            var drawY = this.guiBeginY + 4 * this.ch + 2 * this.ch * i;
 
             graphics.drawString(this.font, Component.literal(String.format("%.0f%%", 100 * ParasiteAbilityCapability.getAdaptionProbabilityFromPoints(damageAdaptionTuple.getB()))), this.damageTypeListAlignX + this.ch * 2, drawY, 0xFFFFFFFF);
             graphics.drawString(this.font, Component.literal(damageAdaptionTuple.getB().toString()), this.guiBeginX + this.guiWidth - this.ch * 4, drawY, 0xFFFFFFFF);
@@ -190,7 +202,7 @@ public class AdaptionConfigurationScreen extends Screen {
         /* -------- CURSOR MESSAGE -------- */
         var shouldDisplayCursorMessage = false;
         Component cursorMessage = Component.empty();
-        if (mouseX > this.damageTypeListAlignX && mouseX < this.damageTypeListAlignX + 4 * this.ch && mouseY > this.guiBeginY && mouseY < this.guiBeginY + this.height) {
+        if (mouseX > this.damageTypeListAlignX && mouseX < this.damageTypeListAlignX + 4 * this.ch && mouseY > this.guiBeginY + 4 * this.ch && mouseY < this.guiBeginY + this.height) {
             shouldDisplayCursorMessage = true;
             cursorMessage = Component.translatable("message.parafactory.adaption_configuration_screen.adaption_probability");
         }
