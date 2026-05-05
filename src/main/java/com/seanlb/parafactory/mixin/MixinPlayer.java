@@ -19,6 +19,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -83,6 +84,7 @@ public abstract class MixinPlayer extends LivingEntity implements IParasite {
         return super.addEffect(mobEffectInstance, sourceEntity);
     }
 
+    @Unique
     public int parafactory$lastBiomassBurnTick = 0;
     @Inject(method = "tick", at = @At("HEAD"))
     public void parafactory$tick(CallbackInfo callbackInfo) {
@@ -131,6 +133,7 @@ public abstract class MixinPlayer extends LivingEntity implements IParasite {
             if (biomassCapability.biomass > biomassCapability.maxBiomass) biomassCapability.biomass = biomassCapability.maxBiomass;
             packet.biomass = biomassCapability.biomass;
 
+            assert (Object)this instanceof ServerPlayer;
             Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer)(Object)this), packet);
         }
     }
