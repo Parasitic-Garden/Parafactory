@@ -17,7 +17,7 @@ import java.util.function.Supplier;
 // to let them send / receive different fields based on the ParafactoryPacket::Type.
 public class ParafactoryPacket {
     public ParafactoryPacketType type = ParafactoryPacketType.Undefined;
-    public int biomass = -1;
+    public int biomass = 0;
     public int maxBiomass = 64;
     public Map<ResourceLocation, Integer> damageAdaption = new HashMap<>();
     public int adaptionPoints = 0;
