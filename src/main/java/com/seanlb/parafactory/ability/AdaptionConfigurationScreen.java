@@ -14,9 +14,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 
-// @todo: WE MUST SORT THE ARRAYS, otherwise it's so annoying.
-// Since we are going to sort them, we might as well add a search function.
-
 @OnlyIn(Dist.CLIENT)
 public class AdaptionConfigurationScreen extends Screen {
     public ParasiteAbilityCapability capability;
