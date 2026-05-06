@@ -33,29 +33,29 @@ public class ParafactoryCommands {
      *                                                  -> <points> -> .executes
      *                                                              -> <player> -> .executes
      *                                           -> add
-     *                                                     -> <points> -> .executes
-     *                                                                 -> <player> -> .executes
+     *                                                  -> <points> -> .executes
+     *                                                              -> <player> -> .executes
      *              -> biomass
      *                                           -> set
      *                                                  -> <points> -> .executes
      *                                                              -> <player> -> .executes
      *                                           -> add
-     *                                                     -> <points> -> .executes
-     *                                                                 -> <player> -> .executes
+     *                                                  -> <points> -> .executes
+     *                                                              -> <player> -> .executes
      *              -> max_biomass
      *                                           -> set
      *                                                  -> <points> -> .executes
      *                                                              -> <player> -> .executes
      *                                           -> add
-     *                                                     -> <points> -> .executes
-     *                                                                 -> <player> -> .executes
+     *                                                  -> <points> -> .executes
+     *                                                              -> <player> -> .executes
      *              -> max_hivemind_target_range
      *                                           -> set
      *                                                  -> <points> -> .executes
      *                                                              -> <player> -> .executes
      *                                           -> add
-     *                                                     -> <points> -> .executes
-     *                                                                 -> <player> -> .executes
+     *                                                  -> <points> -> .executes
+     *                                                              -> <player> -> .executes
      */
 
     @SubscribeEvent
