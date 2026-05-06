@@ -38,7 +38,7 @@ public class ParasiteTradingRecipe implements Recipe<SimpleContainer> {
     }
 
     @Override public @NotNull ItemStack assemble(@NotNull SimpleContainer container, @NotNull RegistryAccess registryAccess) { return this.output.copy(); }
-    @Override public boolean canCraftInDimensions(int width, int height) { return true; }
+    @Override public boolean canCraftInDimensions(int width, int height) { return false; }
     @Override public @NotNull ItemStack getResultItem(@NotNull RegistryAccess registryAccess) { return this.output; }
     @Override public @NotNull ResourceLocation getId() { return this.id; }
     @Override public @NotNull RecipeSerializer<?> getSerializer() { return Parafactory.PARASITE_TRADING_RECIPE_SERIALIZER.get(); }
