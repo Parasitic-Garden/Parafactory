@@ -83,5 +83,6 @@
 
   "key.categories.parafactory": "Parafactory",
   "key.parafactory.open_adaption_configuration_screen": "Open adaption configuration screen",
-  "key.parafactory.hivemind_target": "Alert nearby parasites to target"
+  "key.parafactory.hivemind_target": "Alert nearby parasites to target",
+  "key.parafactory.consume_entity": "Consume entity"
 }

@@ -30,10 +30,18 @@ public class ClientDistEventHandler {
             GLFW.GLFW_KEY_G,
             "key.categories.parafactory"
     ));
+    public static final Lazy<KeyMapping> KEYMAPPING_CONSUME_ENTITY = Lazy.of(() -> new KeyMapping(
+            "key.parafactory.consume_entity",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_C,
+            "key.categories.parafactory"
+    ));
 
     @SubscribeEvent
     public static void registerBindings(RegisterKeyMappingsEvent event) {
         event.register(KEYMAPPING_OPEN_ADAPTION_CONFIGURATION.get());
         event.register(KEYMAPPING_HIVEMIND_TARGET.get());
+        event.register(KEYMAPPING_CONSUME_ENTITY.get());
     }
 }

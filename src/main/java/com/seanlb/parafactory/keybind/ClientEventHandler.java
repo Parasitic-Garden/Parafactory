@@ -35,6 +35,16 @@ public class ClientEventHandler {
                 packet.hivemindTargetEntityUuid = targetEntity.getUUID();
                 Parafactory.NETWORK_CHANNEL.sendToServer(packet);
             }
+            while (ClientDistEventHandler.KEYMAPPING_CONSUME_ENTITY.get().consumeClick()) {
+                var hitResult = Minecraft.getInstance().hitResult;  // @copypasta: from above
+                if (!(hitResult instanceof EntityHitResult entityHitResult)) break;
+                var targetEntity = entityHitResult.getEntity();
+
+                var packet = new ParafactoryPacket();
+                packet.type = ParafactoryPacket.ParafactoryPacketType.ClientToServer_ConsumeEntity;
+                packet.consumeEntityTarget = targetEntity.getUUID();
+                Parafactory.NETWORK_CHANNEL.sendToServer(packet);
+            }
         }
     }
 }

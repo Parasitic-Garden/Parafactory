@@ -1,5 +1,7 @@
 package com.seanlb.parafactory.ability;
 
+import com.seanlb.parafactory.recipe.EntityConsumingRecipe;
+import com.seanlb.parafactory.recipe.EntityContainer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -27,6 +29,7 @@ public class ParafactoryPacket {
     public int adaptionPoints = -1;
     public UUID hivemindTargetEntityUuid = UUID.randomUUID();
     public int maxHivemindTargetRange = -1;
+    public UUID consumeEntityTarget = UUID.randomUUID();
 
     public ParafactoryPacket() {}
 
@@ -37,6 +40,7 @@ public class ParafactoryPacket {
         this.adaptionPoints = buffer.readInt();
         this.hivemindTargetEntityUuid = buffer.readUUID();
         this.maxHivemindTargetRange = buffer.readInt();
+        this.consumeEntityTarget = buffer.readUUID();
 
         var damageAdaptionEntryCount = buffer.readInt();
         for (int i = 0; i < damageAdaptionEntryCount; i++) this.damageAdaption.put(buffer.readResourceLocation(), buffer.readInt());
@@ -49,6 +53,7 @@ public class ParafactoryPacket {
         buffer.writeInt(this.adaptionPoints);
         buffer.writeUUID(this.hivemindTargetEntityUuid);
         buffer.writeInt(this.maxHivemindTargetRange);
+        buffer.writeUUID(this.consumeEntityTarget);
 
         buffer.writeInt(this.damageAdaption.size());
         for (var it : this.damageAdaption.entrySet()) {
@@ -147,6 +152,28 @@ public class ParafactoryPacket {
                     break;
                 }
 
+                case ClientToServer_ConsumeEntity: {
+                    assert !isDirectionServerToClient;
+                    var player = context.getSender();
+                    assert player != null;
+                    var level = player.level();
+                    var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
+                    capabilityOptional.ifPresent(capability -> {
+                        var targetSearchArea = new AABB(player.blockPosition()).inflate(3);  // @todo: might be an upgradeable ability???
+                        var matchedEntities = level.getEntities(player, targetSearchArea, entity -> entity.getUUID().equals(this.consumeEntityTarget));
+                        if (matchedEntities.isEmpty()) return;
+                        var targetEntity = matchedEntities.get(0);
+
+                        var entityContainer = new EntityContainer();
+                        entityContainer.entities.add(targetEntity);
+                        var recipe = level.getRecipeManager().getRecipeFor(EntityConsumingRecipe.TYPE, entityContainer, level);
+                        if (recipe.isEmpty()) return;
+                        // @todo: logic impl
+                    });
+
+                    break;
+                }
+
                 case Undefined: default: { assert false; }
             }
         });
@@ -165,5 +192,6 @@ public class ParafactoryPacket {
 
         ClientToServer_ConfigureAdaption,
         ClientToServer_HivemindTarget,
+        ClientToServer_ConsumeEntity,
     }
 }
