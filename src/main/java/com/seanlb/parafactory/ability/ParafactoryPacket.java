@@ -26,6 +26,7 @@ public class ParafactoryPacket {
     public Map<ResourceLocation, Integer> damageAdaption = new HashMap<>();
     public int adaptionPoints = -1;
     public UUID hivemindTargetEntityUuid = UUID.randomUUID();
+    public int maxHivemindTargetRange = -1;
 
     public ParafactoryPacket() {}
 
@@ -35,6 +36,7 @@ public class ParafactoryPacket {
         this.maxBiomass = buffer.readInt();
         this.adaptionPoints = buffer.readInt();
         this.hivemindTargetEntityUuid = buffer.readUUID();
+        this.maxHivemindTargetRange = buffer.readInt();
 
         var damageAdaptionEntryCount = buffer.readInt();
         for (int i = 0; i < damageAdaptionEntryCount; i++) this.damageAdaption.put(buffer.readResourceLocation(), buffer.readInt());
@@ -46,6 +48,7 @@ public class ParafactoryPacket {
         buffer.writeInt(this.maxBiomass);
         buffer.writeInt(this.adaptionPoints);
         buffer.writeUUID(this.hivemindTargetEntityUuid);
+        buffer.writeInt(this.maxHivemindTargetRange);
 
         buffer.writeInt(this.damageAdaption.size());
         for (var it : this.damageAdaption.entrySet()) {
@@ -74,6 +77,7 @@ public class ParafactoryPacket {
                         capability.maxBiomass = this.maxBiomass;
                         capability.damageAdaption.putAll(this.damageAdaption);
                         capability.adaptionPoints = this.adaptionPoints;
+                        capability.maxHivemindTargetRange = this.maxHivemindTargetRange;
                     });
                     break;
                 }
@@ -105,11 +109,19 @@ public class ParafactoryPacket {
                     break;
                 }
 
+                case ServerToClient_UpdateMaxHivemindTargetRange: {
+                    assert isDirectionServerToClient;
+                    var player = Minecraft.getInstance().player;
+                    assert player != null;
+                    var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
+                    capabilityOptional.ifPresent(capability -> capability.maxHivemindTargetRange = this.maxHivemindTargetRange);
+                    break;
+                }
+
                 case ClientToServer_ConfigureAdaption: {
                     assert !isDirectionServerToClient;
                     var player = context.getSender();
                     assert player != null;
-
                     var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
                     capabilityOptional.ifPresent(capability -> capability.damageAdaption.putAll(this.damageAdaption));
                     break;
@@ -120,15 +132,17 @@ public class ParafactoryPacket {
                     var player = context.getSender();
                     assert player != null;
                     var level = player.level();
+                    var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
+                    capabilityOptional.ifPresent(capability -> {
+                        var targetSearchArea = new AABB(player.blockPosition()).inflate(capability.maxHivemindTargetRange);
+                        var matchedEntities = level.getEntities(player, targetSearchArea, entity -> entity.getUUID().equals(this.hivemindTargetEntityUuid));
+                        if (matchedEntities.isEmpty()) return;
+                        var targetEntity = matchedEntities.get(0);
+                        if (!(targetEntity instanceof LivingEntity targetLivingEntity)) return;
 
-                    var targetSearchArea = new AABB(player.blockPosition()).inflate(64);  // @todo: can be a player upgrade.
-                    var matchedEntities = level.getEntities(player, targetSearchArea, entity -> entity.getUUID().equals(this.hivemindTargetEntityUuid));
-                    if (matchedEntities.isEmpty()) break;
-                    var targetEntity = matchedEntities.get(0);
-                    if (!(targetEntity instanceof LivingEntity targetLivingEntity)) break;
-
-                    // @todo: playtest. Remember to adjust the evolution stage!!!
-                    ((IParasite)player).onAttacked(targetLivingEntity);  // @hack
+                        // @todo: playtest. Remember to adjust the evolution stage!!!
+                        ((IParasite)player).onAttacked(targetLivingEntity);  // @hack
+                    });
 
                     break;
                 }
@@ -147,6 +161,7 @@ public class ParafactoryPacket {
         ServerToClient_UpdateBiomass,
         ServerToClient_UpdateMaxBiomass,
         ServerToClient_UpdateAdaptionPoints,
+        ServerToClient_UpdateMaxHivemindTargetRange,
 
         ClientToServer_ConfigureAdaption,
         ClientToServer_HivemindTarget,

@@ -175,6 +175,7 @@ public class PlayerEventHandler {
             packet.biomass = capability.biomass;
             packet.maxBiomass = capability.maxBiomass;
             packet.adaptionPoints = capability.adaptionPoints;
+            packet.maxHivemindTargetRange = capability.maxHivemindTargetRange;
             // if the map is empty, initialize it.
             for (var it : level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).registryKeySet()) {
                 var location = it.location();

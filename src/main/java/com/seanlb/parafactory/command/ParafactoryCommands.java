@@ -29,26 +29,33 @@ public class ParafactoryCommands {
     /*
      * /parafactory
      *              -> adaption_points
-     *                                 -> set
-     *                                        -> <points> -> .executes
-     *                                                    -> <player> -> .executes
-     *                                 -> add
-     *                                        -> <points> -> .executes
-     *                                                    -> <player> -> .executes
+     *                                           -> set
+     *                                                  -> <points> -> .executes
+     *                                                              -> <player> -> .executes
+     *                                           -> add
+     *                                                     -> <points> -> .executes
+     *                                                                 -> <player> -> .executes
      *              -> biomass
-     *                                 -> set
-     *                                        -> <points> -> .executes
-     *                                                    -> <player> -> .executes
-     *                                 -> add
-     *                                        -> <points> -> .executes
-     *                                                    -> <player> -> .executes
+     *                                           -> set
+     *                                                  -> <points> -> .executes
+     *                                                              -> <player> -> .executes
+     *                                           -> add
+     *                                                     -> <points> -> .executes
+     *                                                                 -> <player> -> .executes
      *              -> max_biomass
-     *                                 -> set
-     *                                        -> <points> -> .executes
-     *                                                    -> <player> -> .executes
-     *                                 -> add
-     *                                        -> <points> -> .executes
-     *                                                    -> <player> -> .executes
+     *                                           -> set
+     *                                                  -> <points> -> .executes
+     *                                                              -> <player> -> .executes
+     *                                           -> add
+     *                                                     -> <points> -> .executes
+     *                                                                 -> <player> -> .executes
+     *              -> max_hivemind_target_range
+     *                                           -> set
+     *                                                  -> <points> -> .executes
+     *                                                              -> <player> -> .executes
+     *                                           -> add
+     *                                                     -> <points> -> .executes
+     *                                                                 -> <player> -> .executes
      */
 
     @SubscribeEvent
@@ -296,6 +303,89 @@ public class ParafactoryCommands {
                                                             var packet = new ParafactoryPacket();
                                                             packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_UpdateMaxBiomass;
                                                             packet.maxBiomass = capability.maxBiomass;
+                                                            Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+
+                                                            return 1;
+                                                        }))
+                                        )
+                                )
+                        )
+
+                        .then(Commands.literal("max_hivemind_target_range")  // @copypasta: same as adaption_points.
+                                .then(Commands.literal("set")
+                                        .then(Commands.argument("max_hivemind_target_range", IntegerArgumentType.integer(0, Integer.MAX_VALUE))
+                                                .executes(context -> {
+                                                    var player = context.getSource().getPlayer();
+                                                    if (player == null) return -1;
+
+                                                    var maxHivemindTargetRange = context.getArgument("max_hivemind_target_range", Integer.class);
+                                                    var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
+                                                    if (capabilityOptional.resolve().isEmpty()) return 0;
+
+                                                    var capability = capabilityOptional.resolve().get();
+                                                    capability.maxHivemindTargetRange = maxHivemindTargetRange;
+
+                                                    var packet = new ParafactoryPacket();
+                                                    packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_UpdateMaxHivemindTargetRange;
+                                                    packet.maxHivemindTargetRange = capability.maxHivemindTargetRange;
+                                                    Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+
+                                                    return 1;
+                                                })
+                                                .then(Commands.argument("player", EntityArgument.player())
+                                                        .executes(context -> {
+                                                            var player = context.getArgument("player", ServerPlayer.class);
+
+                                                            var maxHivemindTargetRange = context.getArgument("max_hivemind_target_range", Integer.class);
+                                                            var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
+                                                            if (capabilityOptional.resolve().isEmpty()) return 0;
+
+                                                            var capability = capabilityOptional.resolve().get();
+                                                            capability.maxHivemindTargetRange = maxHivemindTargetRange;
+
+                                                            var packet = new ParafactoryPacket();
+                                                            packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_UpdateMaxHivemindTargetRange;
+                                                            packet.maxHivemindTargetRange = capability.maxHivemindTargetRange;
+                                                            Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+
+                                                            return 1;
+                                                        }))
+                                        )
+                                )
+                                .then(Commands.literal("add")
+                                        .then(Commands.argument("max_hivemind_target_range", IntegerArgumentType.integer(0, Integer.MAX_VALUE))
+                                                .executes(context -> {
+                                                    var player = context.getSource().getPlayer();
+                                                    if (player == null) return -1;
+
+                                                    var maxHivemindTargetRange = context.getArgument("max_hivemind_target_range", Integer.class);
+                                                    var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
+                                                    if (capabilityOptional.resolve().isEmpty()) return 0;
+
+                                                    var capability = capabilityOptional.resolve().get();
+                                                    capability.maxHivemindTargetRange += maxHivemindTargetRange;
+
+                                                    var packet = new ParafactoryPacket();
+                                                    packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_UpdateMaxHivemindTargetRange;
+                                                    packet.maxHivemindTargetRange = capability.maxHivemindTargetRange;
+                                                    Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+
+                                                    return 1;
+                                                })
+                                                .then(Commands.argument("player", EntityArgument.player())
+                                                        .executes(context -> {
+                                                            var player = context.getArgument("player", ServerPlayer.class);
+
+                                                            var maxHivemindTargetRange = context.getArgument("max_hivemind_target_range", Integer.class);
+                                                            var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
+                                                            if (capabilityOptional.resolve().isEmpty()) return 0;
+
+                                                            var capability = capabilityOptional.resolve().get();
+                                                            capability.maxHivemindTargetRange += maxHivemindTargetRange;
+
+                                                            var packet = new ParafactoryPacket();
+                                                            packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_UpdateMaxHivemindTargetRange;
+                                                            packet.maxHivemindTargetRange = capability.maxHivemindTargetRange;
                                                             Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
 
                                                             return 1;
