@@ -214,7 +214,7 @@ public class AdaptionConfigurationScreen extends Screen {
                 return;
             }
 
-            var item = this.displayedAdaptionItems.get(i / 2 + this.scrollOffsetIndex);  // This has to be inside the function because this.scrollOffsetIndex can change.
+            var item = this.displayedAdaptionItems.get(i / 2 + this.scrollOffsetIndex);
             if (item.assignedPoints >= ParasiteAbilityCapability.MAX_ADAPTION_POINTS_PER_DAMAGE_TYPE) {
                 player.displayClientMessage(Component.translatable("message.parafactory.adaption_configuration_screen.point_limit_reached", ParasiteAbilityCapability.MAX_ADAPTION_POINTS_PER_DAMAGE_TYPE), false);
                 return;
@@ -223,7 +223,7 @@ public class AdaptionConfigurationScreen extends Screen {
             this.capability.damageAdaption.put(item.damageType, item.assignedPoints + 1);
         }
         else {             // This is the - button.
-            var item = this.displayedAdaptionItems.get(i / 2 + this.scrollOffsetIndex);  // This has to be inside the function because this.scrollOffsetIndex can change.
+            var item = this.displayedAdaptionItems.get(i / 2 + this.scrollOffsetIndex);
             if (item.assignedPoints <= 0) {
                 player.displayClientMessage(Component.translatable("message.parafactory.adaption_configuration_screen.already_zero"), false);
                 return;
