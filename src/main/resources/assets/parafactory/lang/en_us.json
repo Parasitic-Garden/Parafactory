@@ -81,6 +81,7 @@
 
 
 
+  "key.categories.parafactory": "Parafactory",
   "key.parafactory.open_adaption_configuration_screen": "Open adaption configuration screen",
-  "key.categories.parafactory": "Parafactory"
+  "key.parafactory.hivemind_target": "Alert nearby parasites to target"
 }

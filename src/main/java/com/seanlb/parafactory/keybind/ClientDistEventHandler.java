@@ -3,6 +3,7 @@ package com.seanlb.parafactory.keybind;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.seanlb.parafactory.Parafactory;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
@@ -22,9 +23,17 @@ public class ClientDistEventHandler {
             GLFW.GLFW_KEY_BACKSLASH,
             "key.categories.parafactory"
     ));
+    public static final Lazy<KeyMapping> KEYMAPPING_HIVEMIND_TARGET = Lazy.of(() -> new KeyMapping(
+            "key.parafactory.hivemind_target",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_G,
+            "key.categories.parafactory"
+    ));
 
     @SubscribeEvent
     public static void registerBindings(RegisterKeyMappingsEvent event) {
         event.register(KEYMAPPING_OPEN_ADAPTION_CONFIGURATION.get());
+        event.register(KEYMAPPING_HIVEMIND_TARGET.get());
     }
 }

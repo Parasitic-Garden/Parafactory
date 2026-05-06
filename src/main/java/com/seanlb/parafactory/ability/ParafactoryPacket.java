@@ -3,10 +3,14 @@ package com.seanlb.parafactory.ability;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraftforge.network.NetworkEvent;
+import org.tdddd.epca.impl.entity.IParasite;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Supplier;
 
 // This is the only packet in this mod.
@@ -17,10 +21,11 @@ import java.util.function.Supplier;
 // to let them send / receive different fields based on the ParafactoryPacket::Type.
 public class ParafactoryPacket {
     public ParafactoryPacketType type = ParafactoryPacketType.Undefined;
-    public int biomass = 0;
-    public int maxBiomass = 64;
+    public int biomass = -1;
+    public int maxBiomass = -1;
     public Map<ResourceLocation, Integer> damageAdaption = new HashMap<>();
-    public int adaptionPoints = 0;
+    public int adaptionPoints = -1;
+    public UUID hivemindTargetEntityUuid = UUID.randomUUID();
 
     public ParafactoryPacket() {}
 
@@ -29,6 +34,7 @@ public class ParafactoryPacket {
         this.biomass = buffer.readInt();
         this.maxBiomass = buffer.readInt();
         this.adaptionPoints = buffer.readInt();
+        this.hivemindTargetEntityUuid = buffer.readUUID();
 
         var damageAdaptionEntryCount = buffer.readInt();
         for (int i = 0; i < damageAdaptionEntryCount; i++) this.damageAdaption.put(buffer.readResourceLocation(), buffer.readInt());
@@ -39,6 +45,7 @@ public class ParafactoryPacket {
         buffer.writeInt(this.biomass);
         buffer.writeInt(this.maxBiomass);
         buffer.writeInt(this.adaptionPoints);
+        buffer.writeUUID(this.hivemindTargetEntityUuid);
 
         buffer.writeInt(this.damageAdaption.size());
         for (var it : this.damageAdaption.entrySet()) {
@@ -108,6 +115,24 @@ public class ParafactoryPacket {
                     break;
                 }
 
+                case ClientToServer_HivemindTarget: {
+                    assert !isDirectionServerToClient;
+                    var player = context.getSender();
+                    assert player != null;
+                    var level = player.level();
+
+                    var targetSearchArea = new AABB(player.blockPosition()).inflate(64);  // @todo: can be a player upgrade.
+                    var matchedEntities = level.getEntities(player, targetSearchArea, entity -> entity.getUUID().equals(this.hivemindTargetEntityUuid));
+                    if (matchedEntities.isEmpty()) break;
+                    var targetEntity = matchedEntities.get(0);
+                    if (!(targetEntity instanceof LivingEntity targetLivingEntity)) break;
+
+                    // @todo: playtest. Remember to adjust the evolution stage!!!
+                    ((IParasite)player).onAttacked(targetLivingEntity);  // @hack
+
+                    break;
+                }
+
                 case Undefined: default: { assert false; }
             }
         });
@@ -124,5 +149,6 @@ public class ParafactoryPacket {
         ServerToClient_UpdateAdaptionPoints,
 
         ClientToServer_ConfigureAdaption,
+        ClientToServer_HivemindTarget,
     }
 }

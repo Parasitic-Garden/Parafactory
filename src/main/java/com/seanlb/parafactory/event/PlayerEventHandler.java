@@ -185,4 +185,6 @@ public class PlayerEventHandler {
             Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer)player), packet);
         });
     }
+
+    // @todo: should we listen to player::onClone???
 }

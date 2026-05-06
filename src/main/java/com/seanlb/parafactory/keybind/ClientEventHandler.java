@@ -1,23 +1,39 @@
 package com.seanlb.parafactory.keybind;
 
+import com.google.common.graph.Network;
 import com.seanlb.parafactory.Parafactory;
 import com.seanlb.parafactory.ability.AdaptionConfigurationScreen;
+import com.seanlb.parafactory.ability.ParafactoryPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.tdddd.epca.impl.entity.IParasite;
 
 @OnlyIn(Dist.CLIENT)
 @Mod.EventBusSubscriber(modid = Parafactory.MODID, value = Dist.CLIENT)
 public class ClientEventHandler {
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase == TickEvent.Phase.END) { // Only call code once as the tick event is called twice every tick
-            while (ClientDistEventHandler.KEYMAPPING_OPEN_ADAPTION_CONFIGURATION.get().consumeClick()) {  // This is copied from Forge documentation. Why don't I use if here? https://docs.minecraftforge.net/en/latest/misc/keymappings/#within-the-game
+        if (event.phase == TickEvent.Phase.END) {
+            // This is copied from Forge documentation. Why don't I use if here? https://docs.minecraftforge.net/en/latest/misc/keymappings/#within-the-game
+            while (ClientDistEventHandler.KEYMAPPING_OPEN_ADAPTION_CONFIGURATION.get().consumeClick())
                 Minecraft.getInstance().setScreen(new AdaptionConfigurationScreen(Component.translatable("message.parafactory.adaption_configuration_screen.title")));
+            while (ClientDistEventHandler.KEYMAPPING_HIVEMIND_TARGET.get().consumeClick()) {
+                var hitResult = Minecraft.getInstance().hitResult;
+                if (!(hitResult instanceof EntityHitResult entityHitResult)) break;
+                var targetEntity = entityHitResult.getEntity();
+
+                // Technically, we can check for whether the target is a parasite and early exit, but since we'll send it to the server, we don't check it.
+                // If the performance is bad, then we might implement the check before we send the packet.
+                var packet = new ParafactoryPacket();
+                packet.type = ParafactoryPacket.ParafactoryPacketType.ClientToServer_HivemindTarget;
+                packet.hivemindTargetEntityUuid = targetEntity.getUUID();
+                Parafactory.NETWORK_CHANNEL.sendToServer(packet);
             }
         }
     }
