@@ -38,6 +38,7 @@ public abstract class MixinParasiteAttractionManager {
     @Overwrite
     public static void onParasiteAttacked(LivingEntity parasite, LivingEntity attacker) {
         if (parasite.level().isClientSide()) return;
+        if (attacker instanceof IParasite) return;
         if (!(parasite instanceof IParasite)) return;
         var serverLevel = (ServerLevel)parasite.level();
 
