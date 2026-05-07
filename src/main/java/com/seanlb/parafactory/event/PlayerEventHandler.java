@@ -100,7 +100,7 @@ public class PlayerEventHandler {
                 assert parasite instanceof IParasite;
                 assert parasite instanceof Mob;
                 var parasiteMob = (Mob)parasite;
-                // @cleanup: this does not go through the ParasiteAttractionManager, which may be problematic? But we'll leave it here for now.
+                // @hack: this does not go through the ParasiteAttractionManager, which may be problematic? But we'll leave it here for now.
                 parasiteMob.getNavigation().moveTo(playerAttackTarget.position().x(), playerAttackTarget.position().y(), playerAttackTarget.position().z(), Config.parasiteHelpPlayerMoveSpeed);
                 parasiteMob.setTarget(playerAttackTargetLivingEntity);
                 parasiteGatherCount++;

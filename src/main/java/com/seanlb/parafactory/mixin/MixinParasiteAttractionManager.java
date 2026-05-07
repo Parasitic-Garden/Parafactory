@@ -55,6 +55,8 @@ public abstract class MixinParasiteAttractionManager {
 
         var radius = parasite instanceof Player ? Config.parasiteHelpPlayerRadius : evolutionManager.getAttractionRadius();
 
+        // @copypasta: There are two places where this function gets copypasta.
+        // ParafactoryPacket->ServerToClient_HivemindTarget & PlayerEventHandler::onAttackEntity.
         var area = new AABB(attacker.blockPosition()).inflate(radius);
         var parasitesInRange = serverLevel.getEntitiesOfClass(Mob.class, area, (entity) -> entity instanceof IParasite && entity.isAlive());  // Player is never Mob. No need to check it.
         for (var it : parasitesInRange) {

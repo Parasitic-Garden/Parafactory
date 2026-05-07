@@ -4,6 +4,10 @@
 
 
 
+  "message.parafactory.hivemind_target.out_of_range": "The target is too far (maximum range: %s blocks).",
+  "message.parafactory.hivemind_target.cannot_target": "You cannot target this entity.",
+  "message.parafactory.hivemind_target.gather_success": "Called for %s parasites to attack %s.",
+
   "message.parafactory.adaption_configuration_screen.title": "Adaption Configuration",
   "message.parafactory.adaption_configuration_screen.not_enough_points": "No adaption points available.",
   "message.parafactory.adaption_configuration_screen.already_zero": "No adaption points is assigned to this damage type.",

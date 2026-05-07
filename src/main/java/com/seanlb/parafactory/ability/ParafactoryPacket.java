@@ -1,11 +1,14 @@
 package com.seanlb.parafactory.ability;
 
+import com.seanlb.parafactory.Config;
 import com.seanlb.parafactory.recipe.EntityConsumingRecipe;
 import com.seanlb.parafactory.recipe.EntityContainer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.network.NetworkEvent;
 import org.tdddd.epca.impl.entity.IParasite;
@@ -141,12 +144,29 @@ public class ParafactoryPacket {
                     capabilityOptional.ifPresent(capability -> {
                         var targetSearchArea = new AABB(player.blockPosition()).inflate(capability.maxHivemindTargetRange);
                         var matchedEntities = level.getEntities(player, targetSearchArea, entity -> entity.getUUID().equals(this.hivemindTargetEntityUuid));
-                        if (matchedEntities.isEmpty()) return;
+                        if (matchedEntities.isEmpty()) {
+                            player.displayClientMessage(Component.translatable("message.parafactory.hivemind_target.out_of_range", capability.maxHivemindTargetRange), true);
+                            return;
+                        }
                         var targetEntity = matchedEntities.get(0);
-                        if (!(targetEntity instanceof LivingEntity targetLivingEntity)) return;
+                        if (!(targetEntity instanceof LivingEntity targetLivingEntity)) {
+                            player.displayClientMessage(Component.translatable("message.parafactory.hivemind_target.cannot_target"), true);
+                            return;
+                        }
 
-                        // @todo: playtest. Remember to adjust the evolution stage!!!
-                        ((IParasite)player).onAttacked(targetLivingEntity);  // @hack
+                        // @copypasta: from MixinParasiteAttractionManager.
+                        var radius = Config.parasiteHelpPlayerRadius;
+                        var area = new AABB(player.blockPosition()).inflate(radius);
+                        var parasitesInRange = level.getEntitiesOfClass(Mob.class, area, (entity) -> entity instanceof IParasite && entity.isAlive());
+                        var gatherCount = 0;
+                        for (var it : parasitesInRange) {
+                            if (!(it instanceof IParasite)) continue;
+
+                            it.getNavigation().moveTo(targetEntity.getX(), targetEntity.getY(), targetEntity.getZ(), Config.parasiteHelpPlayerMoveSpeed);
+                            it.setTarget(targetLivingEntity);
+                            gatherCount++;
+                        }
+                        player.displayClientMessage(Component.translatable("message.parafactory.hivemind_target.gather_success", gatherCount, targetEntity.getDisplayName()), true);
                     });
 
                     break;
