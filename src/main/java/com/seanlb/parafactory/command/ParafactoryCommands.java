@@ -235,12 +235,12 @@ public class ParafactoryCommands {
                                                     var player = context.getSource().getPlayer();
                                                     if (player == null) return -1;
 
-                                                    var max_biomass = context.getArgument("max_biomass", Integer.class);
+                                                    var maxBiomass = context.getArgument("max_biomass", Integer.class);
                                                     var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
                                                     if (capabilityOptional.resolve().isEmpty()) return 0;
 
                                                     var capability = capabilityOptional.resolve().get();
-                                                    capability.maxBiomass = max_biomass;
+                                                    capability.maxBiomass = maxBiomass;
 
                                                     var packet = new ParafactoryPacket();
                                                     packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_UpdateMaxBiomass;
@@ -253,12 +253,12 @@ public class ParafactoryCommands {
                                                         .executes(context -> {
                                                             var player = context.getArgument("player", ServerPlayer.class);
 
-                                                            var max_biomass = context.getArgument("max_biomass", Integer.class);
+                                                            var maxBiomass = context.getArgument("max_biomass", Integer.class);
                                                             var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
                                                             if (capabilityOptional.resolve().isEmpty()) return 0;
 
                                                             var capability = capabilityOptional.resolve().get();
-                                                            capability.maxBiomass = max_biomass;
+                                                            capability.maxBiomass = maxBiomass;
 
                                                             var packet = new ParafactoryPacket();
                                                             packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_UpdateMaxBiomass;
@@ -275,12 +275,12 @@ public class ParafactoryCommands {
                                                     var player = context.getSource().getPlayer();
                                                     if (player == null) return -1;
 
-                                                    var max_biomass = context.getArgument("max_biomass", Integer.class);
+                                                    var maxBiomass = context.getArgument("max_biomass", Integer.class);
                                                     var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
                                                     if (capabilityOptional.resolve().isEmpty()) return 0;
 
                                                     var capability = capabilityOptional.resolve().get();
-                                                    capability.maxBiomass += max_biomass;
+                                                    capability.maxBiomass += maxBiomass;
 
                                                     var packet = new ParafactoryPacket();
                                                     packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_UpdateMaxBiomass;
@@ -293,12 +293,12 @@ public class ParafactoryCommands {
                                                         .executes(context -> {
                                                             var player = context.getArgument("player", ServerPlayer.class);
 
-                                                            var max_biomass = context.getArgument("max_biomass", Integer.class);
+                                                            var maxBiomass = context.getArgument("max_biomass", Integer.class);
                                                             var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
                                                             if (capabilityOptional.resolve().isEmpty()) return 0;
 
                                                             var capability = capabilityOptional.resolve().get();
-                                                            capability.maxBiomass += max_biomass;
+                                                            capability.maxBiomass += maxBiomass;
 
                                                             var packet = new ParafactoryPacket();
                                                             packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_UpdateMaxBiomass;
