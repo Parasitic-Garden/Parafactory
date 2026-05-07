@@ -85,7 +85,7 @@ public class ParasiteAbilityCapability {
             }
 
             this.capability.adaptionPoints = nbt.getInt("parafactory_adaption_points");
-            this.capability.maxBiomass = nbt.getInt("parafactory_max_hivemind_target_range");
+            this.capability.maxHivemindTargetRange = nbt.getInt("parafactory_max_hivemind_target_range");
         }
     }
 }
