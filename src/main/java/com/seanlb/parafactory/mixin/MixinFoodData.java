@@ -44,8 +44,8 @@ public abstract class MixinFoodData implements IParasitePlayerFoodData {
 
         boolean flag = level.getGameRules().getBoolean(GameRules.RULE_NATURAL_REGENERATION);
         if (flag && player.isHurt()) {  // @changed: condition has been simplified
-            ++this.tickTimer;
-            if (this.tickTimer < 20) return;  /* @changed: 1 hp when biomass is available every 20 seconds. */
+            this.tickTimer++;
+            if (this.tickTimer < 40) return;  /* @changed: 1 hp when biomass is available every 2 seconds. */
 
             var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
             capabilityOptional.ifPresent(capability -> {
@@ -65,7 +65,7 @@ public abstract class MixinFoodData implements IParasitePlayerFoodData {
 
     @Inject(method = "eat(IF)V", at = @At("HEAD"), cancellable = true)
     public void parafactory$eat(int nutrition, float saturationModifier, CallbackInfo callbackInfo) {
-        this.parafactory$setBiomassGain(this.parafactory$getBiomassGain() + (int)(nutrition + nutrition * saturationModifier * 2));
+        this.parafactory$addBiomassGain(this.parafactory$getBiomassGain() + (int)(nutrition + nutrition * saturationModifier * 2));
         callbackInfo.cancel();
     }
 
@@ -80,8 +80,6 @@ public abstract class MixinFoodData implements IParasitePlayerFoodData {
     public int parafactory$getBiomassGain() {
         return parafactory$biomassGain;
     }
-    @Override
-    public void parafactory$setBiomassGain(int biomassGain) {
-        this.parafactory$biomassGain = biomassGain;
-    }
+    @Override public void parafactory$setBiomassGain(int biomassGain) { this.parafactory$biomassGain = biomassGain; }
+    @Override public void parafactory$addBiomassGain(int biomassGain) { this.parafactory$biomassGain += biomassGain; }
 }

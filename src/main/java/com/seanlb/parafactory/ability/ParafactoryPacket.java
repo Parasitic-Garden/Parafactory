@@ -1,6 +1,7 @@
 package com.seanlb.parafactory.ability;
 
 import com.seanlb.parafactory.Config;
+import com.seanlb.parafactory.mixininterface.IParasitePlayerFoodData;
 import com.seanlb.parafactory.recipe.EntityConsumingRecipe;
 import com.seanlb.parafactory.recipe.EntityContainer;
 import net.minecraft.client.Minecraft;
@@ -186,9 +187,14 @@ public class ParafactoryPacket {
 
                         var entityContainer = new EntityContainer();
                         entityContainer.entities.add(targetEntity);
-                        var recipe = level.getRecipeManager().getRecipeFor(EntityConsumingRecipe.TYPE, entityContainer, level);
-                        if (recipe.isEmpty()) return;
-                        // @todo: logic impl
+                        var recipeOptional = level.getRecipeManager().getRecipeFor(EntityConsumingRecipe.TYPE, entityContainer, level);
+                        if (recipeOptional.isEmpty()) return;
+                        var recipe = recipeOptional.get();
+
+                        var foodData = player.getFoodData();
+                        assert foodData instanceof IParasitePlayerFoodData;
+                        ((IParasitePlayerFoodData)foodData).parafactory$addBiomassGain(recipe.biomass);  // No need to send packet. It will be handled in Player::tick.
+                        targetEntity.discard();
                     });
 
                     break;
