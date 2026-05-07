@@ -81,7 +81,9 @@
 
 
   "message.parafactory.jei.parasite_trading": "Parasite Trading",
-  "message.parafactory.jei.parasite_trading.evolution_stage_requirement": "Required stage: %s",
+  "message.parafactory.jei.entity_consuming": "Entity Consuming",
+  "message.parafactory.jei.entity_consuming.biomass_gain": "Biomass: %s",
+  "message.parafactory.jei.evolution_stage_requirement": "Required stage: %s",
 
 
 
