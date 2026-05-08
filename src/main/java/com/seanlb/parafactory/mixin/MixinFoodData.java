@@ -47,18 +47,19 @@ public abstract class MixinFoodData implements IParasitePlayerFoodData {
             this.tickTimer++;
             if (this.tickTimer < 40) return;  /* @changed: 1 hp when biomass is available every 2 seconds. */
 
-            var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
-            capabilityOptional.ifPresent(capability -> {
-                if (capability.biomass < 5) return;
+            var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE).resolve();
+            if (capabilityOptional.isEmpty()) return;
+            var capability = capabilityOptional.get();
 
-                player.heal(1.0F);
-                capability.biomass -= 5;
+            if (capability.biomass < 5) return;
 
-                var packet = new ParafactoryPacket();
-                packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_UpdateBiomass;
-                packet.biomass = capability.biomass;
-                Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer)player), packet);
-            });
+            player.heal(1.0F);
+            capability.biomass -= 5;
+
+            var packet = new ParafactoryPacket();
+            packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_UpdateBiomass;
+            packet.biomass = capability.biomass;
+            Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer)player), packet);
         }
         this.tickTimer = 0;
     }

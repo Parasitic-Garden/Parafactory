@@ -76,23 +76,24 @@ public class ParafactoryPacket {
         var level = player.level();
         if (level.isClientSide()) return;
 
-        var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
-        capabilityOptional.ifPresent(capability -> {
-            var packet = new ParafactoryPacket();
-            packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_Initialize;
-            packet.biomass = capability.biomass;
-            packet.maxBiomass = capability.maxBiomass;
-            packet.adaptionPoints = capability.adaptionPoints;
-            packet.maxHivemindTargetRange = capability.maxHivemindTargetRange;
-            // if the map is empty, initialize it.
-            for (var it : level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).registryKeySet()) {
-                var location = it.location();
-                if (!capability.damageAdaption.containsKey(location)) capability.damageAdaption.put(location, 0);
-            }
-            packet.damageAdaption = capability.damageAdaption;
+        var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE).resolve();
+        if (capabilityOptional.isEmpty()) return;
+        var capability = capabilityOptional.get();
 
-            Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer) player), packet);
-        });
+        var packet = new ParafactoryPacket();
+        packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_Initialize;
+        packet.biomass = capability.biomass;
+        packet.maxBiomass = capability.maxBiomass;
+        packet.adaptionPoints = capability.adaptionPoints;
+        packet.maxHivemindTargetRange = capability.maxHivemindTargetRange;
+        // if the map is empty, initialize it.
+        for (var it : level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).registryKeySet()) {
+            var location = it.location();
+            if (!capability.damageAdaption.containsKey(location)) capability.damageAdaption.put(location, 0);
+        }
+        packet.damageAdaption = capability.damageAdaption;
+
+        Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer) player), packet);
     }
 
     public void handle(Supplier<NetworkEvent.Context> contextSupplier) {
@@ -108,15 +109,15 @@ public class ParafactoryPacket {
                     assert isDirectionServerToClient;
                     var player = Minecraft.getInstance().player;
                     assert player != null;
-                    var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
-                    capabilityOptional.ifPresent(capability ->
-                    {
-                        capability.biomass = this.biomass;
-                        capability.maxBiomass = this.maxBiomass;
-                        capability.damageAdaption.putAll(this.damageAdaption);
-                        capability.adaptionPoints = this.adaptionPoints;
-                        capability.maxHivemindTargetRange = this.maxHivemindTargetRange;
-                    });
+                    var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE).resolve();
+                    if (capabilityOptional.isEmpty()) break;
+                    var capability = capabilityOptional.get();
+
+                    capability.biomass = this.biomass;
+                    capability.maxBiomass = this.maxBiomass;
+                    capability.damageAdaption.putAll(this.damageAdaption);
+                    capability.adaptionPoints = this.adaptionPoints;
+                    capability.maxHivemindTargetRange = this.maxHivemindTargetRange;
                     break;
                 }
 
@@ -170,34 +171,35 @@ public class ParafactoryPacket {
                     var player = context.getSender();
                     assert player != null;
                     var level = player.level();
-                    var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
-                    capabilityOptional.ifPresent(capability -> {
-                        var targetSearchArea = new AABB(player.blockPosition()).inflate(capability.maxHivemindTargetRange);
-                        var matchedEntities = level.getEntities(player, targetSearchArea, entity -> entity.getUUID().equals(this.hivemindTargetEntityUuid));
-                        if (matchedEntities.isEmpty()) {
-                            player.displayClientMessage(Component.translatable("message.parafactory.hivemind_target.out_of_range", capability.maxHivemindTargetRange), true);
-                            return;
-                        }
-                        var targetEntity = matchedEntities.get(0);
-                        if (!(targetEntity instanceof LivingEntity targetLivingEntity)) {
-                            player.displayClientMessage(Component.translatable("message.parafactory.hivemind_target.cannot_target"), true);
-                            return;
-                        }
+                    var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE).resolve();
+                    if (capabilityOptional.isEmpty()) break;
+                    var capability = capabilityOptional.get();
 
-                        // @copypasta: from MixinParasiteAttractionManager.
-                        var radius = Config.parasiteHelpPlayerRadius;
-                        var area = new AABB(player.blockPosition()).inflate(radius);
-                        var parasitesInRange = level.getEntitiesOfClass(Mob.class, area, (entity) -> entity instanceof IParasite && entity.isAlive());
-                        var gatherCount = 0;
-                        for (var it : parasitesInRange) {
-                            if (!(it instanceof IParasite)) continue;
+                    var targetSearchArea = new AABB(player.blockPosition()).inflate(capability.maxHivemindTargetRange);
+                    var matchedEntities = level.getEntities(player, targetSearchArea, entity -> entity.getUUID().equals(this.hivemindTargetEntityUuid));
+                    if (matchedEntities.isEmpty()) {
+                        player.displayClientMessage(Component.translatable("message.parafactory.hivemind_target.out_of_range", capability.maxHivemindTargetRange), true);
+                        break;
+                    }
+                    var targetEntity = matchedEntities.get(0);
+                    if (!(targetEntity instanceof LivingEntity targetLivingEntity)) {
+                        player.displayClientMessage(Component.translatable("message.parafactory.hivemind_target.cannot_target"), true);
+                        break;
+                    }
 
-                            it.getNavigation().moveTo(targetEntity.getX(), targetEntity.getY(), targetEntity.getZ(), Config.parasiteHelpPlayerMoveSpeed);
-                            it.setTarget(targetLivingEntity);
-                            gatherCount++;
-                        }
-                        player.displayClientMessage(Component.translatable("message.parafactory.hivemind_target.gather_success", gatherCount, targetEntity.getDisplayName()), true);
-                    });
+                    // @copypasta: from MixinParasiteAttractionManager.
+                    var radius = Config.parasiteHelpPlayerRadius;
+                    var area = new AABB(player.blockPosition()).inflate(radius);
+                    var parasitesInRange = level.getEntitiesOfClass(Mob.class, area, (entity) -> entity instanceof IParasite && entity.isAlive());
+                    var gatherCount = 0;
+                    for (var it : parasitesInRange) {
+                        if (!(it instanceof IParasite)) continue;
+
+                        it.getNavigation().moveTo(targetEntity.getX(), targetEntity.getY(), targetEntity.getZ(), Config.parasiteHelpPlayerMoveSpeed);
+                        it.setTarget(targetLivingEntity);
+                        gatherCount++;
+                    }
+                    player.displayClientMessage(Component.translatable("message.parafactory.hivemind_target.gather_success", gatherCount, targetEntity.getDisplayName()), true);
 
                     break;
                 }
@@ -207,24 +209,26 @@ public class ParafactoryPacket {
                     var player = context.getSender();
                     assert player != null;
                     var level = player.level();
-                    var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
-                    capabilityOptional.ifPresent(capability -> {
-                        var targetSearchArea = new AABB(player.blockPosition()).inflate(3);  // @todo: might be an upgradeable ability???
-                        var matchedEntities = level.getEntities(player, targetSearchArea, entity -> entity.getUUID().equals(this.consumeEntityTarget));
-                        if (matchedEntities.isEmpty()) return;
-                        var targetEntity = matchedEntities.get(0);
+//                    var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE).resolve();
+//                    if (capabilityOptional.isEmpty()) break;
+//                    var capability = capabilityOptional.get();
 
-                        var entityContainer = new EntityContainer();
-                        entityContainer.entities.add(targetEntity);
-                        var recipeOptional = level.getRecipeManager().getRecipeFor(EntityConsumingRecipe.TYPE, entityContainer, level);
-                        if (recipeOptional.isEmpty()) return;
-                        var recipe = recipeOptional.get();
+                    // lol this place doesn't even use capability
+                    var targetSearchArea = new AABB(player.blockPosition()).inflate(3);  // @todo: might be an upgradeable ability???
+                    var matchedEntities = level.getEntities(player, targetSearchArea, entity -> entity.getUUID().equals(this.consumeEntityTarget));
+                    if (matchedEntities.isEmpty()) break;
+                    var targetEntity = matchedEntities.get(0);
 
-                        var foodData = player.getFoodData();
-                        assert foodData instanceof IParasitePlayerFoodData;
-                        ((IParasitePlayerFoodData)foodData).parafactory$addBiomassGain(recipe.biomass);  // No need to send packet. It will be handled in Player::tick.
-                        targetEntity.discard();
-                    });
+                    var entityContainer = new EntityContainer();
+                    entityContainer.entities.add(targetEntity);
+                    var recipeOptional = level.getRecipeManager().getRecipeFor(EntityConsumingRecipe.TYPE, entityContainer, level);
+                    if (recipeOptional.isEmpty()) break;
+                    var recipe = recipeOptional.get();
+
+                    var foodData = player.getFoodData();
+                    assert foodData instanceof IParasitePlayerFoodData;
+                    ((IParasitePlayerFoodData)foodData).parafactory$addBiomassGain(recipe.biomass);  // No need to send packet. It will be handled in Player::tick.
+                    targetEntity.discard();
 
                     break;
                 }
