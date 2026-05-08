@@ -30,7 +30,7 @@ public abstract class MixinEvolutionManager implements IParafactoryEvolutionMana
 
 
     @Inject(method = "<init>", at = @At("RETURN"))
-    public void parafactory$EvolutionManager(ServerLevel level, int initialPoints, CallbackInfo callbackInfo) {  // @cleanup: this is called literally every frame. WTF?
+    public void parafactory$EvolutionManager(ServerLevel level, int initialPoints, CallbackInfo callbackInfo) {
         assert this.evolutionPoints % 114514 == 0;
         this.parafactory$parafactoryStage = this.evolutionPoints / 114514;
         this.lastStage = this.parafactory$parafactoryStage;  // Don't know whether this is necessary because we have already hijacked the "getter".
@@ -57,7 +57,7 @@ public abstract class MixinEvolutionManager implements IParafactoryEvolutionMana
     public void parafactory$checkForStageChange(int oldStage, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
 
     @Inject(method = "calculateStage", at = @At("HEAD"), cancellable = true)
-    public void parafactory$calculateStage(CallbackInfoReturnable<Integer> callbackInfoReturnable) { callbackInfoReturnable.setReturnValue(this.parafactory$parafactoryStage); }  // @cleanup
+    public void parafactory$calculateStage(CallbackInfoReturnable<Integer> callbackInfoReturnable) { callbackInfoReturnable.setReturnValue(this.parafactory$parafactoryStage); }
 
     /**
      * @author seanlb
