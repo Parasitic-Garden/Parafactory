@@ -21,6 +21,7 @@ import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.PacketDistributor;
 import org.tdddd.epca.impl.data.EvolutionManager;
 import org.tdddd.epca.impl.entity.IParasite;
+import org.tdddd.epca.impl.sounds.ModSoundEvents;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -203,6 +204,8 @@ public class ParafactoryPacket {
                     }
                     player.displayClientMessage(Component.translatable("message.parafactory.hivemind_target.gather_success", gatherCount, targetEntity.getDisplayName()), true);
 
+                    player.playSound(ModSoundEvents.RIPPER_HUNT1.get());  // @todo: adjust this sound
+
                     break;
                 }
 
@@ -242,6 +245,7 @@ public class ParafactoryPacket {
                     ((IParasitePlayerFoodData)foodData).parafactory$addBiomassGain(recipe.biomass);  // No need to send packet. It will be handled in Player::tick.
                     targetEntity.discard();
 
+                    player.playSound(ModSoundEvents.RIPPER_HUNT1.get());  // @todo: adjust this sound
                     break;
                 }
 

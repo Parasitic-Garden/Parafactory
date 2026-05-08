@@ -17,6 +17,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.tdddd.epca.impl.entity.IParasite;
+import org.tdddd.epca.impl.sounds.ModSoundEvents;
 
 // Used for precise coordination of parasites. Parasite helping player code belong to Mixin and event handlers.
 public class ParasiteCommandWand extends Item {
@@ -58,6 +59,8 @@ public class ParasiteCommandWand extends Item {
         if (parasiteGatherCount == 0) player.displayClientMessage(Component.translatable("message.parafactory.parasite_command_stick.gather_failure"), true);
         else player.displayClientMessage(Component.translatable("message.parafactory.parasite_command_stick.gather_success", parasiteGatherCount), true);
 
+        player.playSound(ModSoundEvents.RIPPER_HUNT1.get());  // @todo: adjust this sound
+
         return InteractionResult.SUCCESS;
     }
 
@@ -77,6 +80,7 @@ public class ParasiteCommandWand extends Item {
         }
         assert tag.contains(TAG_BOUND_PARASITES_LIST, Tag.TAG_LIST);
 
+        // @todo: might need some sounds as well.
         var boundParasiteUuidTagList = tag.getList(TAG_BOUND_PARASITES_LIST, Tag.TAG_COMPOUND);
         if (entity instanceof IParasite) {
             var parasiteUuid = entity.getUUID();

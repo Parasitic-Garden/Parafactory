@@ -35,6 +35,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import org.tdddd.epca.impl.data.EvolutionManager;
 import org.tdddd.epca.impl.effects.ModEffects;
 import org.tdddd.epca.impl.entity.IParasite;
+import org.tdddd.epca.impl.sounds.ModSoundEvents;
 
 // The parasite damage and adaptation is handled in DamageAdaptation::onLivingHurt
 // Currently, the player will not be affected because getEntityConfig(entity) will return null.
@@ -108,6 +109,8 @@ public class PlayerEventHandler {
             }
             if (parasiteGatherCount == 0) player.displayClientMessage(Component.translatable("message.parafactory.parasite_command_stick.gather_failure"), true);
             else player.displayClientMessage(Component.translatable("message.parafactory.parasite_command_stick.gather_success", parasiteGatherCount), true);
+
+            player.playSound(ModSoundEvents.RIPPER_HUNT1.get());  // @todo: adjust this sound
 
             event.cancel();
         }
