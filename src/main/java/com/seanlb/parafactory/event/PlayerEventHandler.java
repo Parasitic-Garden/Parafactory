@@ -23,6 +23,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -168,24 +169,32 @@ public class PlayerEventHandler {
         if (level.isClientSide()) return;
         assert player instanceof ServerPlayer;
 
-        var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
-        capabilityOptional.ifPresent(capability -> {
-            var packet = new ParafactoryPacket();
-            packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_Initialize;
-            packet.biomass = capability.biomass;
-            packet.maxBiomass = capability.maxBiomass;
-            packet.adaptionPoints = capability.adaptionPoints;
-            packet.maxHivemindTargetRange = capability.maxHivemindTargetRange;
-            // if the map is empty, initialize it.
-            for (var it : level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).registryKeySet()) {
-                var location = it.location();
-                if (!capability.damageAdaption.containsKey(location)) capability.damageAdaption.put(location, 0);
-            }
-            packet.damageAdaption = capability.damageAdaption;
-
-            Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer)player), packet);
-        });
+        ParafactoryPacket.sendInitPacketToPlayer(player);
     }
 
-    // @todo: should we listen to player::onClone???
+    @SubscribeEvent
+    public static void onClone(PlayerEvent.Clone event) {
+        if (!event.isWasDeath()) return;  // Returning from end will not annihilate the player's capability. No need to copy. https://docs.minecraftforge.net/en/1.21.x/datastorage/capabilities/#persisting-across-player-deaths
+
+        var original = event.getOriginal();
+        var clone = event.getEntity();
+        original.reviveCaps();  // WTF?
+
+        var originalCapabilityOptional = original.getCapability(ParasiteAbilityCapability.TYPE).resolve();
+        if (originalCapabilityOptional.isEmpty()) return;
+        var cloneCapabilityOptional = clone.getCapability(ParasiteAbilityCapability.TYPE).resolve();
+        if (cloneCapabilityOptional.isEmpty()) return;
+
+        var oldCapability = originalCapabilityOptional.get();
+        var newCapability = cloneCapabilityOptional.get();
+        // We are not copying over the biomass intentionally. Might copy over if (keepInventory)?
+        newCapability.maxBiomass = oldCapability.maxBiomass;
+        newCapability.damageAdaption.putAll(oldCapability.damageAdaption);
+        newCapability.adaptionPoints = oldCapability.adaptionPoints;
+        newCapability.maxHivemindTargetRange = oldCapability.maxHivemindTargetRange;
+
+        original.invalidateCaps();  // WTF?
+
+        ParafactoryPacket.sendInitPacketToPlayer(clone);
+    }
 }

@@ -1,17 +1,23 @@
 package com.seanlb.parafactory.ability;
 
 import com.seanlb.parafactory.Config;
+import com.seanlb.parafactory.Parafactory;
 import com.seanlb.parafactory.mixininterface.IParasitePlayerFoodData;
 import com.seanlb.parafactory.recipe.EntityConsumingRecipe;
 import com.seanlb.parafactory.recipe.EntityContainer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.network.NetworkEvent;
+import net.minecraftforge.network.PacketDistributor;
 import org.tdddd.epca.impl.entity.IParasite;
 
 import java.util.HashMap;
@@ -64,6 +70,29 @@ public class ParafactoryPacket {
             buffer.writeResourceLocation(it.getKey());
             buffer.writeInt(it.getValue());
         }
+    }
+
+    public static void sendInitPacketToPlayer(Player player) {
+        var level = player.level();
+        if (level.isClientSide()) return;
+
+        var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
+        capabilityOptional.ifPresent(capability -> {
+            var packet = new ParafactoryPacket();
+            packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_Initialize;
+            packet.biomass = capability.biomass;
+            packet.maxBiomass = capability.maxBiomass;
+            packet.adaptionPoints = capability.adaptionPoints;
+            packet.maxHivemindTargetRange = capability.maxHivemindTargetRange;
+            // if the map is empty, initialize it.
+            for (var it : level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).registryKeySet()) {
+                var location = it.location();
+                if (!capability.damageAdaption.containsKey(location)) capability.damageAdaption.put(location, 0);
+            }
+            packet.damageAdaption = capability.damageAdaption;
+
+            Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer) player), packet);
+        });
     }
 
     public void handle(Supplier<NetworkEvent.Context> contextSupplier) {
