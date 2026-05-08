@@ -4,6 +4,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.seanlb.parafactory.Parafactory;
 import com.seanlb.parafactory.ability.ParafactoryPacket;
 import com.seanlb.parafactory.ability.ParasiteAbilityCapability;
+import com.seanlb.parafactory.mixininterface.IParafactoryEvolutionManager;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.server.level.ServerPlayer;
@@ -11,6 +12,7 @@ import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.PacketDistributor;
+import org.tdddd.epca.impl.data.EvolutionManager;
 
 @Mod.EventBusSubscriber
 public class ParafactoryCommands {
@@ -56,6 +58,9 @@ public class ParafactoryCommands {
      *                                           -> add
      *                                                  -> <points> -> .executes
      *                                                              -> <player> -> .executes
+     *              -> parafactory_stage
+     *                                           -> set
+     *                                                  -> <points> -> .executes
      */
 
     @SubscribeEvent
@@ -390,6 +395,25 @@ public class ParafactoryCommands {
 
                                                             return 1;
                                                         }))
+                                        )
+                                )
+                        )
+
+                        // @nocheckin: need testing
+                        .then(Commands.literal("parafacotry_stage")  // @copypasta: slightly different.
+                                .then(Commands.literal("set")
+                                        .then(Commands.argument("parafactory_stage", IntegerArgumentType.integer(0, Integer.MAX_VALUE))
+                                                .executes(context -> {
+                                                    var level = context.getSource().getLevel();
+
+                                                    var parafactoryStage = context.getArgument("parafactory_stage", Integer.class);
+                                                    var evolutionManager = EvolutionManager.forDimension(level);
+                                                    // stage is purely server-side, so we don't need to send any packets.
+
+                                                    ((IParafactoryEvolutionManager)evolutionManager).parafactory$setParafactoryStage(parafactoryStage);
+
+                                                    return 1;
+                                                })
                                         )
                                 )
                         )
