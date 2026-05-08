@@ -10,6 +10,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -18,6 +19,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.PacketDistributor;
+import org.tdddd.epca.impl.data.EvolutionManager;
 import org.tdddd.epca.impl.entity.IParasite;
 
 import java.util.HashMap;
@@ -214,16 +216,26 @@ public class ParafactoryPacket {
 //                    var capability = capabilityOptional.get();
 
                     // lol this place doesn't even use capability
-                    var targetSearchArea = new AABB(player.blockPosition()).inflate(3);  // @todo: might be an upgradeable ability???
+                    var targetSearchArea = new AABB(player.blockPosition()).inflate(3);
                     var matchedEntities = level.getEntities(player, targetSearchArea, entity -> entity.getUUID().equals(this.consumeEntityTarget));
-                    if (matchedEntities.isEmpty()) break;
+                    if (matchedEntities.isEmpty()) break;  // Technically this should not happen.
                     var targetEntity = matchedEntities.get(0);
 
                     var entityContainer = new EntityContainer();
                     entityContainer.entities.add(targetEntity);
                     var recipeOptional = level.getRecipeManager().getRecipeFor(EntityConsumingRecipe.TYPE, entityContainer, level);
-                    if (recipeOptional.isEmpty()) break;
+                    if (recipeOptional.isEmpty()) {
+                        player.displayClientMessage(Component.translatable("message.parafactory.entity_consuming.recipe_not_found", targetEntity.getDisplayName()), true);
+                        break;
+                    }
                     var recipe = recipeOptional.get();
+
+                    assert level instanceof ServerLevel;
+                    var evolutionManager = EvolutionManager.forDimension((ServerLevel)level);
+                    if (evolutionManager.getStage() < recipe.evolutionStageRequirement) {
+                        player.displayClientMessage(Component.translatable("message.parafactory.entity_consuming.insufficient_evolution_stage", targetEntity.getDisplayName(), recipe.evolutionStageRequirement), true);
+                        break;
+                    }
 
                     var foodData = player.getFoodData();
                     assert foodData instanceof IParasitePlayerFoodData;
