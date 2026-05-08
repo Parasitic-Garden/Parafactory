@@ -26,8 +26,9 @@ public class ParasiteAbilityCapability {
     public static final ResourceLocation ID = ResourceLocation.parse("parafactory:capability");
     public static final Capability<ParasiteAbilityCapability> TYPE = CapabilityManager.get(new CapabilityToken<>() {});
 
-    public static final int MAX_ADAPTION_POINTS_PER_DAMAGE_TYPE = 8;
+    public static final int MAX_ADAPTION_POINTS_PER_DAMAGE_TYPE = 12;
 
+    // Remember to update PlayerEventHandler::onClone.
     public int biomass = 0;
     public int maxBiomass = 64;
     public Map<ResourceLocation, Integer> damageAdaption = new HashMap<>();  // The value is how many adaption points assigned.
@@ -40,11 +41,15 @@ public class ParasiteAbilityCapability {
             case 1 -> 0.1F;
             case 2 -> 0.2F;
             case 3 -> 0.3F;
-            case 4 -> 0.5F;
-            case 5 -> 0.7F;
-            case 6 -> 0.9F;
-            case 7 -> 0.95F;
-            case 8 -> 0.98F;
+            case 4 -> 0.4F;
+            case 5 -> 0.5F;
+            case 6 -> 0.6F;
+            case 7 -> 0.7F;
+            case 8 -> 0.8F;
+            case 9 -> 0.9F;
+            case 10 -> 0.95F;
+            case 11 -> 0.98F;
+            case 12 -> 1F;
             default -> 0;
         };
     }
