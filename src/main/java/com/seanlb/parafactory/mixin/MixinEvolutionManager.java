@@ -42,7 +42,7 @@ public abstract class MixinEvolutionManager implements IParafactoryEvolutionMana
     }
 
     @Inject(method = "getStage", at = @At("HEAD"), cancellable = true)
-    public void parafactory$getStage(CallbackInfoReturnable<Integer> callbackInfoReturnable) {  // @cleanup: this is synonymous with this::getParafactoryStage.
+    public void parafactory$getStage(CallbackInfoReturnable<Integer> callbackInfoReturnable) {  // This is synonymous with this::getParafactoryStage.
         callbackInfoReturnable.setReturnValue(this.parafactory$parafactoryStage);
     }
 

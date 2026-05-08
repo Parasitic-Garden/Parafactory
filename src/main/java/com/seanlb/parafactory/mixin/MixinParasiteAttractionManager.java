@@ -14,7 +14,8 @@ import org.tdddd.epca.impl.entity.ai.ParasiteAttractionManager;
 import java.lang.reflect.Constructor;
 import java.util.*;
 
-// @cleanup: The following code is ugly as fuck because the inner class/record a private one.
+// The following code is ugly as fuck because the inner class/record a private one.
+// There is nothing we can do to unfuck the mess.
 @Mixin(value = ParasiteAttractionManager.class, remap = false)
 public abstract class MixinParasiteAttractionManager {
     @Shadow @Final
