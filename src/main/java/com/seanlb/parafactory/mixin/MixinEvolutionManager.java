@@ -93,7 +93,15 @@ public abstract class MixinEvolutionManager implements IParafactoryEvolutionMana
         callbackInfoReturnable.setReturnValue(radius);
     }
 
-    @Shadow public static EvolutionManager forOverworld(ServerLevel level) { throw new AssertionError(); }
+    /**
+     * @author seanlb
+     * @reason bad code
+     */
+    @Overwrite
+    public static EvolutionManager forOverworld(ServerLevel level) {
+        return new EvolutionManager(level.getServer().overworld(), 0);
+    }
+
     @Shadow public int getStage() { throw new AssertionError(); }
     @Shadow @Final private EvolutionDataStorage dataStorage;
     @Shadow @Final private ServerLevel level;
