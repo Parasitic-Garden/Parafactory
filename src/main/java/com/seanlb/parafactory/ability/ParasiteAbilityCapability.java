@@ -73,7 +73,7 @@ public class ParasiteAbilityCapability {
             for (var it : capability.damageAdaption.entrySet()) adaptionTag.putInt(it.getKey().toString(), it.getValue());
             tag.put("parafactory_adaption", adaptionTag);
 
-            tag.putInt("parafactory_adaption_points", capability.maxBiomass);
+            tag.putInt("parafactory_adaption_points", capability.adaptionPoints);
             tag.putInt("parafactory_max_hivemind_target_range", capability.maxHivemindTargetRange);
 
             return tag;
