@@ -14,6 +14,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 
+// @cleanup: this works but this is ugly.
 @OnlyIn(Dist.CLIENT)
 public class AdaptionConfigurationScreen extends Screen {
     public ParasiteAbilityCapability capability;
@@ -46,7 +47,7 @@ public class AdaptionConfigurationScreen extends Screen {
     // The displayed items are tracked by the array of DamageTypeDisplayItem.
 
     // If the search bar has changed, this array will get changed.
-    public ArrayList<DamageTypeDisplayItem> displayedAdaptionItems;
+    public ArrayList<DamageTypeDisplayItem> displayedAdaptionItems = new ArrayList<>();
     public static class DamageTypeDisplayItem {
         public ResourceLocation damageType;
         public int assignedPoints;
@@ -105,6 +106,7 @@ public class AdaptionConfigurationScreen extends Screen {
         this.searchEditBox = new EditBox(this.font, this.guiBeginX + 2 * this.ch, this.guiBeginY + 2 * this.ch, this.guiWidth - 4 * this.ch, 2 * this.ch, Component.empty());
         this.addRenderableWidget(this.searchEditBox);
 
+        this.buttons.clear();
         for (int i = 0; i < this.maxSimultaneousItemCount; i++) {
             final var ii = i;
             var buttonIncrease = new PlainTextButton(this.guiBeginX + this.guiWidth - this.ch * 2, this.guiBeginY + 5 * this.ch + 2 * this.ch * i, this.ch, this.ch, Component.literal("+"), button -> this.onClickNthButton(2 * ii), this.font);
@@ -125,7 +127,8 @@ public class AdaptionConfigurationScreen extends Screen {
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (this.minecraft == null) return super.keyPressed(keyCode, scanCode, modifiers);
-        if (this.minecraft.options.keyInventory.matches(keyCode, scanCode)) {
+        assert this.searchEditBox != null;
+        if (!this.searchEditBox.isFocused() && this.minecraft.options.keyInventory.matches(keyCode, scanCode)) {
             onClose();
             return true;
         }
@@ -136,7 +139,7 @@ public class AdaptionConfigurationScreen extends Screen {
     public boolean mouseScrolled(double mouseX, double mouseY, double deltaScroll) {
         if (this.minecraft == null) return super.mouseScrolled(mouseX, mouseY, deltaScroll);
 
-        if (this.displayedItemCount <= this.maxSimultaneousItemCount) return super.mouseScrolled(mouseX, mouseY, deltaScroll);
+        if (this.displayedItemCount < this.maxSimultaneousItemCount) return super.mouseScrolled(mouseX, mouseY, deltaScroll);
 
         if (deltaScroll > 0) {
             this.scrollOffsetIndex--;
@@ -149,6 +152,16 @@ public class AdaptionConfigurationScreen extends Screen {
         }
 
         return super.mouseScrolled(mouseX, mouseY, deltaScroll);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int key) {
+        var isClickedOnEditBox = mouseX > this.guiBeginX + 2 * this.ch && mouseX <= this.guiBeginX + this.guiWidth - 2 * this.ch
+                && mouseY > this.guiBeginY + 2 * this.ch && mouseY < this.guiBeginY + 4 * this.ch;
+        assert this.searchEditBox != null;
+        if (!isClickedOnEditBox) this.searchEditBox.setFocused(false);
+
+        return super.mouseClicked(mouseX, mouseY, key);
     }
 
     @Override
@@ -238,7 +251,7 @@ public class AdaptionConfigurationScreen extends Screen {
     }
 
     public void refreshDisplayItems() {
-        this.displayedAdaptionItems = new ArrayList<>();
+        this.displayedAdaptionItems.clear();
         this.adaptionPointUsedCache = 0;
         for (var it : this.capability.damageAdaption.entrySet()) {
             this.adaptionPointUsedCache += it.getValue();  // we need to calculate this point usage even if the player didn't search for it.
@@ -257,6 +270,7 @@ public class AdaptionConfigurationScreen extends Screen {
         this.adaptionPointMessage = Component.translatable("message.parafactory.adaption_configuration_screen.available_points", this.capability.adaptionPoints - this.adaptionPointUsedCache);
         this.adaptionPointMessageWidth = this.font.width(this.adaptionPointMessage);
 
+        this.buttons.forEach(button -> button.visible = true);
         if (this.displayedAdaptionItems.size() < this.maxSimultaneousItemCount) {
             this.displayedItemCount = this.displayedAdaptionItems.size();
             for (int i = this.maxSimultaneousItemCount - 1; i >= this.displayedItemCount; i--) {
