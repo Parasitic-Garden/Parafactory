@@ -157,7 +157,6 @@ public class PlayerEventHandler {
         assert itemInHand.getCount() >= recipe.input.getCount();
         itemInHand.shrink(recipe.input.getCount());
         level.addFreshEntity(new ItemEntity(level, target.getX(), target.getY(), target.getZ(), recipe.output.copy()));
-        player.getInventory().add(recipe.output.copy());
     }
 
     @SubscribeEvent
