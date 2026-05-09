@@ -9,6 +9,7 @@
     "MixinEvolutionManager",
     "MixinEvolutionStageEvents",
     "MixinFoodData",
+    "MixinIInfested",
     "MixinMobEffectInstance",
     "MixinParasiteAttractionManager",
     "MixinPlayer"
