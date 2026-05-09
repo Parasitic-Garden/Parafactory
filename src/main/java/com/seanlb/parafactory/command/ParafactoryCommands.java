@@ -400,7 +400,7 @@ public class ParafactoryCommands {
                         )
 
                         // @nocheckin: need testing
-                        .then(Commands.literal("parafacotry_stage")  // @copypasta: slightly different.
+                        .then(Commands.literal("parafactory_stage")  // @copypasta: slightly different.
                                 .then(Commands.literal("set")
                                         .then(Commands.argument("parafactory_stage", IntegerArgumentType.integer(0, Integer.MAX_VALUE))
                                                 .executes(context -> {
