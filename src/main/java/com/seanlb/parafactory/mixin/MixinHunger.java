@@ -138,8 +138,8 @@ public abstract class MixinHunger extends BarOverlayImpl {
 //        }
     }
 
-    @Inject(method = "getPrimaryBarColor", at = @At("HEAD"), cancellable = true)
-    public void getPrimaryBarColor(int index, Player player, CallbackInfoReturnable<Color> callbackInfoReturnable) {
+    @Inject(method = "getSecondaryBarColor", at = @At("HEAD"), cancellable = true)
+    public void parafactory$getSecondaryBarColor(int index, Player player, CallbackInfoReturnable<Color> callbackInfoReturnable) {
         if (player.isOnFire()) callbackInfoReturnable.setReturnValue(ConfigCache.hungerDebuff);
     }
 
