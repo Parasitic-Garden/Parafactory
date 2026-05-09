@@ -1,6 +1,6 @@
 {
   "type": "parafactory:entity_consuming",
-  "stage": 0,
+  "stage": 1,
   "entity": "minecraft:chicken",
   "biomass": 30
 }

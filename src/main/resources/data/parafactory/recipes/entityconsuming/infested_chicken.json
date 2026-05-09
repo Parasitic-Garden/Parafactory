@@ -1,0 +1,6 @@
+{
+  "type": "parafactory:entity_consuming",
+  "stage": 0,
+  "entity": "epca:infested_chicken",
+  "biomass": 45
+}
