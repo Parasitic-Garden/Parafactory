@@ -3,6 +3,7 @@
   "minVersion": "0.8",
   "package": "com.seanlb.parafactory.mixin",
   "compatibilityLevel": "JAVA_17",
+  "refmap": "parafactory.refmap.json",
   "mixins": [
     "AttractionDataAccessor",
     "MixinCothEffect",

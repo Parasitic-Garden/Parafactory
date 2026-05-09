@@ -11,20 +11,21 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.tdddd.epca.impl.ModConfig;
 import org.tdddd.epca.impl.effects.ModEffects;
 import org.tdddd.epca.impl.effects.debuff.CothEffect;
 
 import static org.tdddd.epca.impl.effects.debuff.CothEffect.tryConvertEntity;
 
-@Mixin(value = CothEffect.class, remap = false)
+@Mixin(CothEffect.class)
 public abstract class MixinCothEffect {
-    /**
-     * @author seanlb
-     * @reason bad code
-     */
-    @Overwrite
-    public void applyEffectTick(@NotNull LivingEntity entity, int amplifier) {
+    @Inject(method = "applyEffectTick", at = @At("HEAD"), cancellable = true)
+    public void parafactory$applyEffectTick(@NotNull LivingEntity entity, int amplifier, CallbackInfo callbackInfo) {
+        callbackInfo.cancel();
+
         var level = entity.level();
         if (level.isClientSide && !(entity instanceof Player) && level.getGameTime() % 10L == 0L) {  // @changed: this is the only place where logic changes. Other places are cleanups.
             this.spawnCothParticles(entity);
@@ -66,12 +67,12 @@ public abstract class MixinCothEffect {
         }
     }
 
-    @Shadow
+    @Shadow(remap = false)
     private void spawnCothParticles(LivingEntity entity) {}
-    @Shadow
+    @Shadow(remap = false)
     private void handleUpgrade(LivingEntity entity, int currentAmplifier) {}
-    @Shadow
+    @Shadow(remap = false)
     private void spreadEffect(LivingEntity source, int amplifier) {}
-    @Shadow
+    @Shadow(remap = false)
     private void applyEffectInArea(Level level, double x, double y, double z, double radius, int duration, int amplifier) {}
 }
