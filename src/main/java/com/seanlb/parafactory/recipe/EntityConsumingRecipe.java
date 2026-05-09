@@ -39,7 +39,7 @@ public class EntityConsumingRecipe implements Recipe<EntityContainer> {
     @Override public boolean canCraftInDimensions(int width, int height) { return false; }
     @Override public @NotNull ItemStack getResultItem(@NotNull RegistryAccess registryAccess) { return ItemStack.EMPTY; }
     @Override public @NotNull ResourceLocation getId() { return this.id; }
-    @Override public @NotNull RecipeSerializer<?> getSerializer() { return Parafactory.PARASITE_TRADING_RECIPE_SERIALIZER.get(); }
+    @Override public @NotNull RecipeSerializer<?> getSerializer() { return Parafactory.ENTITY_CONSUMING_RECIPE_SERIALIZER.get(); }
     @Override public @NotNull RecipeType<?> getType() { return TYPE; }
 
     public static class EntityConsumingRecipeType implements RecipeType<EntityConsumingRecipe> { }
