@@ -8,6 +8,7 @@ import com.seanlb.parafactory.mixininterface.IParasitePlayerFoodData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -25,7 +26,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.tdddd.epca.impl.effects.ModEffects;
-import org.tdddd.epca.impl.effects.debuff.CothEffect;
+import org.tdddd.epca.impl.effects.debuff.*;
 import org.tdddd.epca.impl.entity.IParasite;
 
 // @hack: We are directly modifying the player to be IParasite.
@@ -74,8 +75,20 @@ public abstract class MixinPlayer extends LivingEntity implements IParasite {
     public boolean addEffect(@NotNull MobEffectInstance mobEffectInstance, @Nullable Entity sourceEntity) {
         if (this.level().isClientSide()) return false;
 
+        var effect = mobEffectInstance.getEffect();
+        if (effect instanceof BleedingEffect  // This is in order with ModEffects of epca.
+                || effect instanceof ViralEffect
+                || effect instanceof FearEffect
+                || effect instanceof CorrosiveEffect
+                || effect instanceof NeedlerEffect
+                || effect instanceof SolidifyEffect
+                || effect instanceof EnderErosionEffect
+                || effect.equals(MobEffects.POISON)
+                || effect.equals(MobEffects.MOVEMENT_SLOWDOWN)
+                || effect.equals(MobEffects.HUNGER)) return false;
+
         // I don't want to see the particles even though I'm a parasite. Guys, I'm trying to play DJ3 here. You can't passive 20-layer machine casings when you have 275 bubbles floating around.
-        if (mobEffectInstance.getEffect() instanceof CothEffect) {
+        if (effect instanceof CothEffect) {
             var accessor = ((IMobEffectInstanceAccessor)mobEffectInstance);
             accessor.parafactory$setVisible(false);
             accessor.parafactory$setShowIcon(false);
