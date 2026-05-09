@@ -5,6 +5,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -59,7 +61,7 @@ public class ParasiteCommandWand extends Item {
         if (parasiteGatherCount == 0) player.displayClientMessage(Component.translatable("message.parafactory.parasite_command_stick.gather_failure"), true);
         else player.displayClientMessage(Component.translatable("message.parafactory.parasite_command_stick.gather_success", parasiteGatherCount), true);
 
-        player.playSound(ModSoundEvents.RIPPER_HUNT1.get());  // @todo: adjust this sound
+        serverLevel.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS);
 
         return InteractionResult.SUCCESS;
     }
@@ -104,6 +106,7 @@ public class ParasiteCommandWand extends Item {
                     player.displayClientMessage(Component.translatable("message.parafactory.parasite_command_stick.add_bound_success", entity.getName().getString(), boundParasiteUuidTagList.size()), true);
                 }
             }
+            level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS);
 
             tag.put(TAG_BOUND_PARASITES_LIST, boundParasiteUuidTagList);  // tag is not a pointer. It's a deep copy.
         }
@@ -123,6 +126,8 @@ public class ParasiteCommandWand extends Item {
             var tag = itemStack.getTag();
             if (tag != null) tag.remove(TAG_BOUND_PARASITES_LIST);
             player.displayClientMessage(Component.translatable("message.parafactory.parasite_command_stick.clear_bound_all"), true);
+            level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS);
+
             return InteractionResultHolder.consume(itemStack);
         }
 

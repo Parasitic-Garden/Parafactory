@@ -12,6 +12,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -204,7 +206,7 @@ public class ParafactoryPacket {
                     }
                     player.displayClientMessage(Component.translatable("message.parafactory.hivemind_target.gather_success", gatherCount, targetEntity.getDisplayName()), true);
 
-                    player.playSound(ModSoundEvents.RIPPER_HUNT1.get());  // @todo: adjust this sound
+                    level.playSound(null, player.blockPosition(), ModSoundEvents.INFESTED_ENDERMAN_SCREAM.get(), SoundSource.PLAYERS);
 
                     break;
                 }
@@ -245,7 +247,7 @@ public class ParafactoryPacket {
                     ((IParasitePlayerFoodData)foodData).parafactory$addBiomassGain(recipe.biomass);  // No need to send packet. It will be handled in Player::tick.
                     targetEntity.discard();
 
-                    player.playSound(ModSoundEvents.RIPPER_HUNT1.get());  // @todo: adjust this sound
+                    level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_BURP, SoundSource.PLAYERS);
                     break;
                 }
 
