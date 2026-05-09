@@ -7,13 +7,10 @@ import com.seanlb.parafactory.ability.ParasiteAbilityCapability;
 import com.seanlb.parafactory.ability.ParafactoryPacket;
 import com.seanlb.parafactory.item.ParasiteCommandWand;
 import com.seanlb.parafactory.recipe.ParasiteTradingRecipe;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -24,15 +21,12 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.tdddd.epca.impl.data.EvolutionManager;
 import org.tdddd.epca.impl.effects.ModEffects;
 import org.tdddd.epca.impl.entity.IParasite;
@@ -198,7 +192,13 @@ public class PlayerEventHandler {
         newCapability.maxHivemindTargetRange = oldCapability.maxHivemindTargetRange;
 
         original.invalidateCaps();  // WTF?
+    }
 
-        ParafactoryPacket.sendInitPacketToPlayer(clone);
+    @SubscribeEvent
+    public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        var player = event.getEntity();
+        if (player.level().isClientSide()) return;
+
+        ParafactoryPacket.sendInitPacketToPlayer(player);
     }
 }
