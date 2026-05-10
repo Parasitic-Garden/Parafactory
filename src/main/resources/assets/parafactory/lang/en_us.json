@@ -81,6 +81,7 @@
   "message.parafactory.entity_consuming.recipe_not_found": "You cannot consume this entity %s.",
   "message.parafactory.entity_consuming.insufficient_evolution_stage": "You can only consume this entity %s after evolution stage %s.",
 
+  "message.parafactory.interop.totemic_knife_cut": "You don't have enough biomass to cut off! (Minimum: 20)",
 
   "message.parafactory.jei.parasite_trading": "Parasite Trading",
   "message.parafactory.jei.entity_consuming": "Entity Consuming",
