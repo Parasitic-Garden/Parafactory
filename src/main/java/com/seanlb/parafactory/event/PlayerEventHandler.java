@@ -16,6 +16,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -64,11 +66,23 @@ public class PlayerEventHandler {
         if (damageTypeResourceKeyOptional.isEmpty()) return;
 
         var damageTypeResourceLocation = damageTypeResourceKeyOptional.get().location();
+
         if (!capability.damageAdaption.containsKey(damageTypeResourceLocation)) return;
 
         var damageAdaptionProbability = ParasiteAbilityCapability.getAdaptionProbabilityFromPoints(capability.damageAdaption.get(damageTypeResourceLocation));
         if (level.random.nextFloat() < damageAdaptionProbability) event.cancel();
-        else parasite.handleParasiteDamage(event.getSource(), event.getAmount());  // This is only for rage effect. We may simply copy that function here later.
+        else {
+            parasite.handleParasiteDamage(event.getSource(), event.getAmount());  // This is only for rage effect. We may simply copy that function here later.
+
+            // @balance: Currently the player can adapt to fire-related damages.
+            // This might not be what we want, so I'm leaving this comment here to remind myself.
+            // We might change to "cannot adapt to fire-related damages at all".
+            // Nevertheless, fire will cause triple damage
+            if (damageTypeResourceLocation == DamageTypes.ON_FIRE.location()  // @todo: add more types here. We might even extract this to a json for modpack impl.
+                    || damageTypeResourceLocation == DamageTypes.IN_FIRE.location()
+                    || damageTypeResourceLocation == DamageTypes.LAVA.location())
+                event.setAmount(event.getAmount() * 3);
+        }
     }
 
     @SubscribeEvent
