@@ -90,7 +90,7 @@ public class ParafactoryCommands {
                                                 })
                                                 .then(Commands.argument("player", EntityArgument.player())
                                                         .executes(context -> {
-                                                            var player = context.getArgument("player", ServerPlayer.class);
+                                                            var player = EntityArgument.getPlayer(context, "player");
 
                                                             var points = context.getArgument("points", Integer.class);  // @copypasta: same as above.
                                                             var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
@@ -130,7 +130,7 @@ public class ParafactoryCommands {
                                                 })
                                                 .then(Commands.argument("player", EntityArgument.player())
                                                         .executes(context -> {
-                                                            var player = context.getArgument("player", ServerPlayer.class);
+                                                            var player = EntityArgument.getPlayer(context, "player");
 
                                                             var points = context.getArgument("points", Integer.class);
                                                             var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
@@ -173,7 +173,7 @@ public class ParafactoryCommands {
                                                 })
                                                 .then(Commands.argument("player", EntityArgument.player())
                                                         .executes(context -> {
-                                                            var player = context.getArgument("player", ServerPlayer.class);
+                                                            var player = EntityArgument.getPlayer(context, "player");
 
                                                             var biomass = context.getArgument("biomass", Integer.class);
                                                             var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
@@ -213,7 +213,7 @@ public class ParafactoryCommands {
                                                 })
                                                 .then(Commands.argument("player", EntityArgument.player())
                                                         .executes(context -> {
-                                                            var player = context.getArgument("player", ServerPlayer.class);
+                                                            var player = EntityArgument.getPlayer(context, "player");
 
                                                             var biomass = context.getArgument("biomass", Integer.class);
                                                             var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
@@ -256,7 +256,7 @@ public class ParafactoryCommands {
                                                 })
                                                 .then(Commands.argument("player", EntityArgument.player())
                                                         .executes(context -> {
-                                                            var player = context.getArgument("player", ServerPlayer.class);
+                                                            var player = EntityArgument.getPlayer(context, "player");
 
                                                             var maxBiomass = context.getArgument("max_biomass", Integer.class);
                                                             var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
@@ -296,7 +296,7 @@ public class ParafactoryCommands {
                                                 })
                                                 .then(Commands.argument("player", EntityArgument.player())
                                                         .executes(context -> {
-                                                            var player = context.getArgument("player", ServerPlayer.class);
+                                                            var player = EntityArgument.getPlayer(context, "player");
 
                                                             var maxBiomass = context.getArgument("max_biomass", Integer.class);
                                                             var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
@@ -339,7 +339,7 @@ public class ParafactoryCommands {
                                                 })
                                                 .then(Commands.argument("player", EntityArgument.player())
                                                         .executes(context -> {
-                                                            var player = context.getArgument("player", ServerPlayer.class);
+                                                            var player = EntityArgument.getPlayer(context, "player");
 
                                                             var maxHivemindTargetRange = context.getArgument("max_hivemind_target_range", Integer.class);
                                                             var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
@@ -379,7 +379,7 @@ public class ParafactoryCommands {
                                                 })
                                                 .then(Commands.argument("player", EntityArgument.player())
                                                         .executes(context -> {
-                                                            var player = context.getArgument("player", ServerPlayer.class);
+                                                            var player = EntityArgument.getPlayer(context, "player");
 
                                                             var maxHivemindTargetRange = context.getArgument("max_hivemind_target_range", Integer.class);
                                                             var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
