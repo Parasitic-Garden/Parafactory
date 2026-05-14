@@ -7,6 +7,7 @@
   "mixins": [
     "AttractionDataAccessor",
     "MixinCothEffect",
+    "MixinEpcaPlayerDeathEventHandler",
     "MixinEvolutionManager",
     "MixinEvolutionStageEvents",
     "MixinFoodData",
