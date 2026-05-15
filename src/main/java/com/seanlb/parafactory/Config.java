@@ -32,6 +32,10 @@ public class Config
             .defineInRange("epca-options.commandStickPriority", 2, Integer.MIN_VALUE, Integer.MAX_VALUE);
     public static int parasiteCommandStickPriority;
 
+    public static final ForgeConfigSpec.IntValue CONFIGURATION_SPEC_PLAYER_COTH_SPREAD_EVOLUTION_STAGE = BUILDER
+            .comment("How much priority should be given to the parasites when the parasite command stick is used?")
+            .defineInRange("epca-options.playerCothSpreadEvolutionStage", 1, -114514, 114514);
+    public static int playerCothSpreadEvolutionStage;
 
 
 
@@ -42,6 +46,7 @@ public class Config
         parasiteHelpPlayerRadius = CONFIGURATION_SPEC_PARASITE_HELP_PLAYER_RADIUS.get();
         parasiteCommandStickPriority = CONFIGURATION_SPEC_PARASITE_COMMAND_STICK_PRIORITY.get();
         parasiteHelpPlayerMoveSpeed = CONFIGURATION_SPEC_PARASITE_HELP_MOVE_SPEED.get();
+        playerCothSpreadEvolutionStage = CONFIGURATION_SPEC_PLAYER_COTH_SPREAD_EVOLUTION_STAGE.get();
     }
 
 

@@ -6,6 +6,7 @@ import com.seanlb.parafactory.Parafactory;
 import com.seanlb.parafactory.ability.ParasiteAbilityCapability;
 import com.seanlb.parafactory.ability.ParafactoryPacket;
 import com.seanlb.parafactory.item.ParasiteCommandWand;
+import com.seanlb.parafactory.mixininterface.IParafactoryEvolutionManager;
 import com.seanlb.parafactory.recipe.ParasiteTradingRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -127,8 +128,12 @@ public class PlayerEventHandler {
             event.cancel();
         }
         else {
+            assert level instanceof ServerLevel;
+            var evolutionStageManager = EvolutionManager.forDimension((ServerLevel)level);
+            var stage = ((IParafactoryEvolutionManager)evolutionStageManager).parafactory$getParafactoryStage();
+
             // we will spread the effect if the player is hitting with bare hands. Otherwise, don't spread. (Similar to Changed mod.)
-            if (handItem.isEmpty() && playerAttackTarget instanceof LivingEntity livingEntityTarget)
+            if (stage >= Config.playerCothSpreadEvolutionStage && handItem.isEmpty() && playerAttackTarget instanceof LivingEntity livingEntityTarget)
                 livingEntityTarget.addEffect(new MobEffectInstance(ModEffects.COTH.get(), 1200, 0, false, false, true));
 
             ((IParasite) player).onAttacked(playerAttackTargetLivingEntity);  // @hack: The player isn't really attacked, but this will go to the AttractionManager.
