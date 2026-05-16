@@ -17,6 +17,18 @@ public class Config
             .defineInRange("epca-options.parasiteMutualHelpEvolutionStage", 1, -114514, 114514);
     public static int parasiteMutualHelpEvolutionStage;
 
+    public static final ForgeConfigSpec.IntValue CONFIGURATION_SPEC_ATTRACT_PARASITES_EVOLUTION_STAGE = BUILDER
+            .comment("At what evolution stage are parasites able to follow player? (Inclusive)")
+            .defineInRange("epca-options.attractParasitesEvolutionStage", 2, -114514, 114514);
+    public static int attractParasitesEvolutionStage;
+
+    public static final ForgeConfigSpec.IntValue CONFIGURATION_SPEC_PLAYER_COTH_SPREAD_EVOLUTION_STAGE = BUILDER
+            .comment("At what evolution stage can the player spread Call of the Hive effect?")
+            .defineInRange("epca-options.playerCothSpreadEvolutionStage", 1, -114514, 114514);
+    public static int playerCothSpreadEvolutionStage;
+
+
+
     public static final ForgeConfigSpec.IntValue CONFIGURATION_SPEC_PARASITE_HELP_PLAYER_RADIUS = BUILDER
             .comment("Parasites from how far away should be called to help the player if the player is attacked / the player attacks a mob?")
             .defineInRange("epca-options.parasiteHelpPlayerRadius", 32, 0, Integer.MAX_VALUE);
@@ -32,21 +44,18 @@ public class Config
             .defineInRange("epca-options.commandStickPriority", 2, Integer.MIN_VALUE, Integer.MAX_VALUE);
     public static int parasiteCommandStickPriority;
 
-    public static final ForgeConfigSpec.IntValue CONFIGURATION_SPEC_PLAYER_COTH_SPREAD_EVOLUTION_STAGE = BUILDER
-            .comment("How much priority should be given to the parasites when the parasite command stick is used?")
-            .defineInRange("epca-options.playerCothSpreadEvolutionStage", 1, -114514, 114514);
-    public static int playerCothSpreadEvolutionStage;
-
 
 
     @SubscribeEvent
     public static void onLoad(final ModConfigEvent event)
     {
         parasiteMutualHelpEvolutionStage = PARASITE_MUTUAL_HELP_EVOLUTION_STAGE.get();
+        attractParasitesEvolutionStage = CONFIGURATION_SPEC_ATTRACT_PARASITES_EVOLUTION_STAGE.get();
+        playerCothSpreadEvolutionStage = CONFIGURATION_SPEC_PLAYER_COTH_SPREAD_EVOLUTION_STAGE.get();
+
         parasiteHelpPlayerRadius = CONFIGURATION_SPEC_PARASITE_HELP_PLAYER_RADIUS.get();
         parasiteCommandStickPriority = CONFIGURATION_SPEC_PARASITE_COMMAND_STICK_PRIORITY.get();
         parasiteHelpPlayerMoveSpeed = CONFIGURATION_SPEC_PARASITE_HELP_MOVE_SPEED.get();
-        playerCothSpreadEvolutionStage = CONFIGURATION_SPEC_PLAYER_COTH_SPREAD_EVOLUTION_STAGE.get();
     }
 
 

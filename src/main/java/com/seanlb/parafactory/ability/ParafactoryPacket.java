@@ -2,6 +2,7 @@ package com.seanlb.parafactory.ability;
 
 import com.seanlb.parafactory.Config;
 import com.seanlb.parafactory.Parafactory;
+import com.seanlb.parafactory.mixininterface.IParafactoryEvolutionManager;
 import com.seanlb.parafactory.mixininterface.IParasitePlayerFoodData;
 import com.seanlb.parafactory.recipe.EntityConsumingRecipe;
 import com.seanlb.parafactory.recipe.EntityContainer;
@@ -45,6 +46,7 @@ public class ParafactoryPacket {
     public UUID hivemindTargetEntityUuid = UUID.randomUUID();
     public int maxHivemindTargetRange = -1;
     public UUID consumeEntityTarget = UUID.randomUUID();
+    public boolean attractParasiteToggle = false;
 
     public ParafactoryPacket() {}
 
@@ -56,6 +58,7 @@ public class ParafactoryPacket {
         this.hivemindTargetEntityUuid = buffer.readUUID();
         this.maxHivemindTargetRange = buffer.readInt();
         this.consumeEntityTarget = buffer.readUUID();
+        this.attractParasiteToggle = buffer.readBoolean();
 
         var damageAdaptionEntryCount = buffer.readInt();
         for (int i = 0; i < damageAdaptionEntryCount; i++) this.damageAdaption.put(buffer.readResourceLocation(), buffer.readInt());
@@ -69,6 +72,7 @@ public class ParafactoryPacket {
         buffer.writeUUID(this.hivemindTargetEntityUuid);
         buffer.writeInt(this.maxHivemindTargetRange);
         buffer.writeUUID(this.consumeEntityTarget);
+        buffer.writeBoolean(this.attractParasiteToggle);
 
         buffer.writeInt(this.damageAdaption.size());
         for (var it : this.damageAdaption.entrySet()) {
@@ -91,6 +95,7 @@ public class ParafactoryPacket {
         packet.maxBiomass = capability.maxBiomass;
         packet.adaptionPoints = capability.adaptionPoints;
         packet.maxHivemindTargetRange = capability.maxHivemindTargetRange;
+        packet.attractParasiteToggle = capability.attractParasitesToggle;
         // if the map is empty, initialize it.
         for (var it : level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).registryKeySet()) {
             var location = it.location();
@@ -162,6 +167,17 @@ public class ParafactoryPacket {
                     break;
                 }
 
+                case ServerToClient_UpdateAttractParasitesToggle: {
+                    assert isDirectionServerToClient;
+                    var player = Minecraft.getInstance().player;
+                    assert player != null;
+                    var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
+                    capabilityOptional.ifPresent(capability -> capability.attractParasitesToggle = this.attractParasiteToggle);
+                    break;
+                }
+
+
+
                 case ClientToServer_ConfigureAdaption: {
                     assert !isDirectionServerToClient;
                     var player = context.getSender();
@@ -207,6 +223,42 @@ public class ParafactoryPacket {
                     player.displayClientMessage(Component.translatable("message.parafactory.hivemind_target.gather_success", gatherCount, targetEntity.getDisplayName()), true);
 
                     level.playSound(null, player.blockPosition(), ModSoundEvents.INFESTED_ENDERMAN_SCREAM.get(), SoundSource.PLAYERS);
+
+                    break;
+                }
+
+                case ClientToServer_SetAttractParasitesToggle: {
+                    assert !isDirectionServerToClient;
+                    var player = context.getSender();
+                    assert player != null;
+                    var level = player.level();
+
+                    var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE).resolve();
+                    if (capabilityOptional.isEmpty()) break;
+                    var capability = capabilityOptional.get();
+
+                    assert level instanceof ServerLevel;
+                    var evolutionManager = EvolutionManager.forDimension((ServerLevel)level);
+
+                    var newToggleValue = !capability.attractParasitesToggle;
+                    // We are not doing an early out here because we want to send the sync packet with player REGARDLESS OF whether the player can toggle.
+                    // This will ensure that the server and the client will 100% agree upon the state of toggle.
+                    if (((IParafactoryEvolutionManager)evolutionManager).parafactory$getParafactoryStage() < Config.attractParasitesEvolutionStage)
+                        player.displayClientMessage(Component.translatable("message.parafactory.attract_parasites.insufficient_evolution_stage", Config.attractParasitesEvolutionStage), true);
+                    else {
+                        if (newToggleValue) {
+                            player.displayClientMessage(Component.translatable("message.parafactory.attract_parasites.enabled"), true);
+                            level.playSound(null, player.blockPosition(), ModSoundEvents.INFESTED_ENDERMAN_SCREAM.get(), SoundSource.PLAYERS);
+                        } else
+                            player.displayClientMessage(Component.translatable("message.parafactory.attract_parasites.disabled"), true);
+                    }
+
+                    capability.attractParasitesToggle = newToggleValue;
+
+                    var packet = new ParafactoryPacket();
+                    packet.type = ParafactoryPacketType.ServerToClient_UpdateAttractParasitesToggle;
+                    packet.attractParasiteToggle = newToggleValue;
+                    Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
 
                     break;
                 }
@@ -266,9 +318,11 @@ public class ParafactoryPacket {
         ServerToClient_UpdateMaxBiomass,
         ServerToClient_UpdateAdaptionPoints,
         ServerToClient_UpdateMaxHivemindTargetRange,
+        ServerToClient_UpdateAttractParasitesToggle,
 
         ClientToServer_ConfigureAdaption,
         ClientToServer_HivemindTarget,
+        ClientToServer_SetAttractParasitesToggle,
         ClientToServer_ConsumeEntity,
     }
 }

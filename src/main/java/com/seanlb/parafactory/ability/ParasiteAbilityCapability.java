@@ -34,6 +34,7 @@ public class ParasiteAbilityCapability {
     public Map<ResourceLocation, Integer> damageAdaption = new HashMap<>();  // The value is how many adaption points assigned.
     public int adaptionPoints = 0;
     public int maxHivemindTargetRange = 16;
+    public boolean attractParasitesToggle = false;
 
     public static float getAdaptionProbabilityFromPoints(int points) {
         return switch (points) {
@@ -75,6 +76,7 @@ public class ParasiteAbilityCapability {
 
             tag.putInt("parafactory_adaption_points", capability.adaptionPoints);
             tag.putInt("parafactory_max_hivemind_target_range", capability.maxHivemindTargetRange);
+            tag.putBoolean("parafactory_attract_parasites_toggle", capability.attractParasitesToggle);
 
             return tag;
         }
@@ -91,6 +93,7 @@ public class ParasiteAbilityCapability {
 
             this.capability.adaptionPoints = nbt.getInt("parafactory_adaption_points");
             this.capability.maxHivemindTargetRange = nbt.getInt("parafactory_max_hivemind_target_range");
+            this.capability.attractParasitesToggle = nbt.getBoolean("parafactory_attract_parasites_toggle");
         }
     }
 }

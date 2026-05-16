@@ -23,6 +23,7 @@ public class ClientEventHandler {
             // This is copied from Forge documentation. Why don't I use if here? https://docs.minecraftforge.net/en/latest/misc/keymappings/#within-the-game
             while (ClientDistEventHandler.KEYMAPPING_OPEN_ADAPTION_CONFIGURATION.get().consumeClick())
                 Minecraft.getInstance().setScreen(new AdaptionConfigurationScreen(Component.translatable("message.parafactory.adaption_configuration_screen.title")));
+
             while (ClientDistEventHandler.KEYMAPPING_HIVEMIND_TARGET.get().consumeClick()) {
                 var hitResult = Minecraft.getInstance().hitResult;
                 if (!(hitResult instanceof EntityHitResult entityHitResult)) break;
@@ -35,6 +36,13 @@ public class ClientEventHandler {
                 packet.hivemindTargetEntityUuid = targetEntity.getUUID();
                 Parafactory.NETWORK_CHANNEL.sendToServer(packet);
             }
+
+            while (ClientDistEventHandler.KEYMAPPING_ATTRACT_PARASITES.get().consumeClick()) {
+                var packet = new ParafactoryPacket();
+                packet.type = ParafactoryPacket.ParafactoryPacketType.ClientToServer_SetAttractParasitesToggle;
+                Parafactory.NETWORK_CHANNEL.sendToServer(packet);
+            }
+
             while (ClientDistEventHandler.KEYMAPPING_CONSUME_ENTITY.get().consumeClick()) {
                 var hitResult = Minecraft.getInstance().hitResult;  // @copypasta: from above
                 if (!(hitResult instanceof EntityHitResult entityHitResult)) break;
