@@ -7,12 +7,19 @@ import com.seanlb.parafactory.ability.ParasiteAbilityCapability;
 import com.seanlb.parafactory.mixininterface.IParafactoryEvolutionManager;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.registries.RegistryObject;
 import org.tdddd.epca.impl.data.EvolutionManager;
+import org.tdddd.epca.impl.sounds.ModSoundEvents;
 
 @Mod.EventBusSubscriber
 public class ParafactoryCommands {
@@ -399,10 +406,9 @@ public class ParafactoryCommands {
                                 )
                         )
 
-                        // @nocheckin: need testing
                         .then(Commands.literal("parafactory_stage")  // @copypasta: slightly different.
                                 .then(Commands.literal("set")
-                                        .then(Commands.argument("parafactory_stage", IntegerArgumentType.integer(0, Integer.MAX_VALUE))
+                                        .then(Commands.argument("parafactory_stage", IntegerArgumentType.integer(-2, 10))
                                                 .executes(context -> {
                                                     var level = context.getSource().getLevel();
 
@@ -411,6 +417,25 @@ public class ParafactoryCommands {
                                                     // stage is purely server-side, so we don't need to send any packets.
 
                                                     ((IParafactoryEvolutionManager)evolutionManager).parafactory$setParafactoryStage(parafactoryStage);
+
+                                                    for (var it : level.players()) {  // @copypasta: from EvolutionManager::notifyStageChange
+                                                        it.sendSystemMessage(Component.translatable("epca.stage." + parafactoryStage), false);
+
+                                                        switch (parafactoryStage) {
+                                                            case 0: { level.playSound(null, it.getX(), it.getY(), it.getZ(), ModSoundEvents.PHASE0.get(), SoundSource.VOICE, 1.0F, 1.0F); break; }
+                                                            case 1: { level.playSound(null, it.getX(), it.getY(), it.getZ(), ModSoundEvents.PHASE1.get(), SoundSource.VOICE, 1.0F, 1.0F); break; }
+                                                            case 2: { level.playSound(null, it.getX(), it.getY(), it.getZ(), ModSoundEvents.PHASE2.get(), SoundSource.VOICE, 1.0F, 1.0F); break; }
+                                                            case 3: { level.playSound(null, it.getX(), it.getY(), it.getZ(), ModSoundEvents.PHASE3.get(), SoundSource.VOICE, 1.0F, 1.0F); break; }
+                                                            case 4: { level.playSound(null, it.getX(), it.getY(), it.getZ(), ModSoundEvents.PHASE4.get(), SoundSource.VOICE, 1.0F, 1.0F); break; }
+                                                            case 5: { level.playSound(null, it.getX(), it.getY(), it.getZ(), ModSoundEvents.PHASE5.get(), SoundSource.VOICE, 1.0F, 1.0F); break; }
+                                                            case 6: { level.playSound(null, it.getX(), it.getY(), it.getZ(), ModSoundEvents.PHASE6.get(), SoundSource.VOICE, 1.0F, 1.0F); break; }
+                                                            case 7: { level.playSound(null, it.getX(), it.getY(), it.getZ(), ModSoundEvents.PHASE7.get(), SoundSource.VOICE, 1.0F, 1.0F); break; }
+                                                            case 8: { level.playSound(null, it.getX(), it.getY(), it.getZ(), ModSoundEvents.PHASE8.get(), SoundSource.VOICE, 1.0F, 1.0F); break; }
+                                                            case 9: { level.playSound(null, it.getX(), it.getY(), it.getZ(), ModSoundEvents.PHASE9.get(), SoundSource.VOICE, 1.0F, 1.0F); break; }
+                                                            case 10: { level.playSound(null, it.getX(), it.getY(), it.getZ(), ModSoundEvents.PHASE10.get(), SoundSource.VOICE, 1.0F, 1.0F); break; }
+                                                            default: {}
+                                                        }
+                                                    }
 
                                                     return 1;
                                                 })
