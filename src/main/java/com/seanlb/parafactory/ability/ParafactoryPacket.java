@@ -240,12 +240,13 @@ public class ParafactoryPacket {
                     assert level instanceof ServerLevel;
                     var evolutionManager = EvolutionManager.forDimension((ServerLevel)level);
 
-                    var newToggleValue = !capability.attractParasitesToggle;
+                    var newToggleValue = capability.attractParasitesToggle;
                     // We are not doing an early out here because we want to send the sync packet with player REGARDLESS OF whether the player can toggle.
                     // This will ensure that the server and the client will 100% agree upon the state of toggle.
                     if (((IParafactoryEvolutionManager)evolutionManager).parafactory$getParafactoryStage() < Config.attractParasitesEvolutionStage)
                         player.displayClientMessage(Component.translatable("message.parafactory.attract_parasites.insufficient_evolution_stage", Config.attractParasitesEvolutionStage), true);
                     else {
+                        newToggleValue = !newToggleValue;
                         if (newToggleValue) {
                             player.displayClientMessage(Component.translatable("message.parafactory.attract_parasites.enabled"), true);
                             level.playSound(null, player.blockPosition(), ModSoundEvents.INFESTED_ENDERMAN_SCREAM.get(), SoundSource.PLAYERS);
