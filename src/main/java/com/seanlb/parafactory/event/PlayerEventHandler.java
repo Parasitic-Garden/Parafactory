@@ -22,7 +22,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.entity.ai.goal.FollowMobGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -139,7 +138,7 @@ public class PlayerEventHandler {
 
             // we will spread the effect if the player is hitting with bare hands. Otherwise, don't spread. (Similar to Changed mod.)
             if (stage >= Config.playerCothSpreadEvolutionStage && handItem.isEmpty() && playerAttackTarget instanceof LivingEntity livingEntityTarget)
-                livingEntityTarget.addEffect(new MobEffectInstance(ModEffects.COTH.get(), 1200, 0, false, false, true));
+                livingEntityTarget.addEffect(new MobEffectInstance(ModEffects.COTH.get(), 1200, 3, false, false, true));
 
             ((IParasite) player).onAttacked(playerAttackTargetLivingEntity);  // @hack: The player isn't really attacked, but this will go to the AttractionManager.
         }
