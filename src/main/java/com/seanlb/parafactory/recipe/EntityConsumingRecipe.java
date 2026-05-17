@@ -27,7 +27,7 @@ public class EntityConsumingRecipe implements Recipe<EntityContainer> {
     public boolean matches(@NotNull EntityContainer container, @NotNull Level level) {
         if (level.isClientSide()) return false;
 
-        assert !container.entities.isEmpty();
+        if (container.entities.isEmpty()) return false;
         var targetEntity = container.entities.get(0);
 
         assert level instanceof ServerLevel;
