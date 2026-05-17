@@ -3,6 +3,7 @@ package com.seanlb.parafactory;
 import com.mojang.logging.LogUtils;
 import com.seanlb.parafactory.ability.ParafactoryPacket;
 import com.seanlb.parafactory.item.ParafactoryItems;
+import com.seanlb.parafactory.recipe.BeckonBlockConversionRecipe;
 import com.seanlb.parafactory.recipe.EntityConsumingRecipe;
 import com.seanlb.parafactory.recipe.ParasiteTradingRecipe;
 import net.minecraft.core.registries.Registries;
@@ -35,6 +36,7 @@ public class Parafactory
 
     public static final RegistryObject<ParasiteTradingRecipe.ParasiteTradingRecipeSerializer> PARASITE_TRADING_RECIPE_SERIALIZER = RECIPE_SERIALIZERS.register("parasite_trading", ParasiteTradingRecipe.ParasiteTradingRecipeSerializer::new);
     public static final RegistryObject<EntityConsumingRecipe.EntityConsumingRecipeSerializer> ENTITY_CONSUMING_RECIPE_SERIALIZER = RECIPE_SERIALIZERS.register("entity_consuming", EntityConsumingRecipe.EntityConsumingRecipeSerializer::new);
+    public static final RegistryObject<BeckonBlockConversionRecipe.BeckonBlockConversionRecipeSerializer> BECKON_BLOCK_CONVERSION_RECIPE_SERIALIZER = RECIPE_SERIALIZERS.register("beckon_block_conversion", BeckonBlockConversionRecipe.BeckonBlockConversionRecipeSerializer::new);
 
     public static final RegistryObject<CreativeModeTab> PARAFACTORY_TAB = CREATIVE_MODE_TABS.register("parafactory", () -> CreativeModeTab.builder()
             .withTabsBefore(CreativeModeTabs.COMBAT)

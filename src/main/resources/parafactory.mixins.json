@@ -6,6 +6,7 @@
   "refmap": "parafactory.refmap.json",
   "mixins": [
     "AttractionDataAccessor",
+    "MixinBlockConversionManager",
     "MixinCothEffect",
     "MixinEpcaPlayerDeathEventHandler",
     "MixinEvolutionManager",

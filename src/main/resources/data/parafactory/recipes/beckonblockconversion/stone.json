@@ -1,0 +1,6 @@
+{
+  "type": "parafactory:beckon_block_conversion",
+  "stage": 4,
+  "inputBlockId": "minecraft:stone",
+  "outputBlockId": "epca:infested_stone"
+}
