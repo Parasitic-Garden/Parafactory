@@ -11,6 +11,7 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
+import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.client.Minecraft;
@@ -21,6 +22,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -36,6 +39,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
 
     public ParasiteTradingRecipeCategory parasiteTradingRecipeCategory;
     public EntityConsumingRecipeCategory entityConsumingRecipeCategory;
+    public BeckonBlockConversionRecipeCategory beckonBlockConversionRecipeCategory;
 
     @Override
     public void registerRecipes(@NotNull IRecipeRegistration registration) {
@@ -46,6 +50,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
 
         registration.addRecipes(ParasiteTradingRecipeCategory.TYPE, recipeManager.getAllRecipesFor(ParasiteTradingRecipe.TYPE));
         registration.addRecipes(EntityConsumingRecipeCategory.TYPE, recipeManager.getAllRecipesFor(EntityConsumingRecipe.TYPE));
+        registration.addRecipes(BeckonBlockConversionRecipeCategory.TYPE, recipeManager.getAllRecipesFor(BeckonBlockConversionRecipe.TYPE));
     }
 
     @Override
@@ -54,6 +59,13 @@ public class ParafactoryJeiPlugin implements IModPlugin {
         var guiHelper = jeiHelpers.getGuiHelper();
         registration.addRecipeCategories(this.parasiteTradingRecipeCategory = new ParasiteTradingRecipeCategory(guiHelper));
         registration.addRecipeCategories(this.entityConsumingRecipeCategory = new EntityConsumingRecipeCategory(guiHelper));
+        registration.addRecipeCategories(this.beckonBlockConversionRecipeCategory = new BeckonBlockConversionRecipeCategory(guiHelper));
+    }
+
+    @Override
+    public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
+        registration.addRecipeCatalyst(new ItemStack(ParafactoryItems.PARASITE_COMMAND_STICK.get()),
+                ParasiteTradingRecipeCategory.TYPE, EntityConsumingRecipeCategory.TYPE, BeckonBlockConversionRecipeCategory.TYPE);
     }
 
     public static class ParasiteTradingRecipeCategory implements IRecipeCategory<ParasiteTradingRecipe> {
@@ -148,6 +160,40 @@ public class ParafactoryJeiPlugin implements IModPlugin {
             var biomassGain = Component.translatable("message.parafactory.jei.entity_consuming.biomass_gain", recipe.biomass);
             var biomassGainWidth = font.width(biomassGain);
             graphics.drawString(font, biomassGain, 135 - biomassGainWidth, 20, 0xFFFFFF);
+        }
+    }
+
+    public static class BeckonBlockConversionRecipeCategory implements IRecipeCategory<BeckonBlockConversionRecipe> {
+        public static final RecipeType<BeckonBlockConversionRecipe> TYPE = RecipeType.create(Parafactory.MODID, "beckon_block_conversion", BeckonBlockConversionRecipe.class);
+        public Component title;
+        public IDrawable icon;
+
+        public BeckonBlockConversionRecipeCategory(IGuiHelper guiHelper) {
+            this.title = Component.translatable("message.parafactory.jei.beckon_block_conversion");
+            this.icon = guiHelper.createDrawableItemLike(ParafactoryItems.PARASITE_COMMAND_STICK.get());
+        }
+
+        @Override public @NotNull RecipeType<BeckonBlockConversionRecipe> getRecipeType() { return TYPE; }
+        @Override public @NotNull Component getTitle() { return this.title; }
+        @Override public @Nullable IDrawable getIcon() { return this.icon; }
+        @Override public int getWidth() { return 140; }
+        @Override public int getHeight() { return 35; }
+
+        @Override
+        public void setRecipe(@NotNull IRecipeLayoutBuilder builder, @NotNull BeckonBlockConversionRecipe recipe, @NotNull IFocusGroup focuses) {
+            var inputBlock = ForgeRegistries.BLOCKS.getValue(recipe.inputBlockId); if (inputBlock == null) return;
+            var outputBlock = ForgeRegistries.BLOCKS.getValue(recipe.outputBlockId); if (outputBlock == null) return;
+
+            builder.addInputSlot(5, 5).addItemStack(new ItemStack(inputBlock.asItem()));
+            builder.addOutputSlot(115, 5).addItemStack(new ItemStack(outputBlock.asItem()));
+        }
+
+        @Override
+        public void draw(@NotNull BeckonBlockConversionRecipe recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphics graphics, double mouseX, double mouseY) {
+            var font = Minecraft.getInstance().font;
+            var evolutionStageRequirement = Component.translatable("message.parafactory.jei.evolution_stage_requirement", recipe.evolutionStageRequirement);
+            var evolutionStageRequirementWidth = font.width(evolutionStageRequirement);
+            graphics.drawString(font, evolutionStageRequirement, 135 - evolutionStageRequirementWidth, 25, 0xFFFFFF);
         }
     }
 }
