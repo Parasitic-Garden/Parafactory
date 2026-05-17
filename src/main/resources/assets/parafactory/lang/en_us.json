@@ -80,6 +80,7 @@
 
   "message.parafactory.entity_consuming.recipe_not_found": "You cannot consume this entity %s.",
   "message.parafactory.entity_consuming.insufficient_evolution_stage": "You can only consume this entity %s after evolution stage %s.",
+  "message.parafactory.entity_consuming.biomass_full": "You cannot store all consumed biomass.",
 
   "message.parafactory.attract_parasites.enabled": "Parasites will follow you.",
   "message.parafactory.attract_parasites.disabled": "Parasites will not follow you.",
