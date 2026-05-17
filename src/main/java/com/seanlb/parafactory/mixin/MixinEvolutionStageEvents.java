@@ -104,7 +104,7 @@ public abstract class MixinEvolutionStageEvents {
         var level = event.getLevel();
         if (level.isClientSide()) return;
 
-        if (isSpawnerSpawn(livingEntity)) event.setCanceled(true);
+        if (isSpawnerSpawn(livingEntity) && livingEntity instanceof IParasite) event.setCanceled(true);
         // @balance: The original function also add cofh to entities. I'm not sure whether this will work out in the design.
     }
 
