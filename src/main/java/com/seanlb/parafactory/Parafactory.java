@@ -62,6 +62,7 @@ public class Parafactory
             .icon(DEBUG_PROBE.get()::getDefaultInstance)
             .displayItems((parameters, output) -> {
                 for (var it : ITEMS.getEntries()) output.accept(it.get());
+                for (var it : BLOCKS.getEntries()) output.accept(it.get());
             })
             .title(Component.literal("Parafactory"))
             .build());
