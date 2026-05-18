@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import com.seanlb.parafactory.ability.ParafactoryPacket;
 import com.seanlb.parafactory.blockentity.BiomassDissolverBlock;
 import com.seanlb.parafactory.blockentity.BiomassDissolverBlockEntity;
+import com.seanlb.parafactory.blockentity.BiomassDissolverMenu;
 import com.seanlb.parafactory.item.DebugProbeItem;
 import com.seanlb.parafactory.item.ParasiteCommandWand;
 import com.seanlb.parafactory.recipe.BeckonBlockConversionRecipe;
@@ -12,6 +13,8 @@ import com.seanlb.parafactory.recipe.ParasiteTradingRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.block.Block;
@@ -39,6 +42,7 @@ public class Parafactory
     public static final DeferredRegister<Item>                ITEMS              = DeferredRegister.create(ForgeRegistries.ITEMS,              MODID);
     public static final DeferredRegister<Block>               BLOCKS             = DeferredRegister.create(Registries.BLOCK,                   MODID);
     public static final DeferredRegister<BlockEntityType<?>>  BLOCK_ENTITIES     = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, MODID);
+    public static final DeferredRegister<MenuType<?>>         MENUS              = DeferredRegister.create(Registries.MENU,                    MODID);
     public static final DeferredRegister<CreativeModeTab>     CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB,       MODID);
     public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER,       MODID);
 
@@ -49,20 +53,24 @@ public class Parafactory
     /* -------- ITEMS -------- */
     public static final RegistryObject<Item> DEBUG_PROBE = ITEMS.register("debug_probe", () -> new DebugProbeItem(new Item.Properties()));
     public static final RegistryObject<Item> PARASITE_COMMAND_STICK = ITEMS.register("parasite_command_wand", () -> new ParasiteCommandWand(new Item.Properties()));
+    /* -------- ITEMS -------- */
 
     /* -------- BLOCKS AND BLOCK ENTITIES -------- */
     public static final RegistryObject<Block> BIOMASS_DISSOLVER_BLOCK =
             Parafactory.BLOCKS.register("biomass_dissolver", () -> new BiomassDissolverBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)));
-
+    public static final RegistryObject<Item> BIOMASS_DISSOLVER_BLOCK_ITEM =
+            Parafactory.ITEMS.register("biomass_dissolver", () -> new BlockItem(BIOMASS_DISSOLVER_BLOCK.get(), new Item.Properties()));
     public static final RegistryObject<BlockEntityType<BiomassDissolverBlockEntity>> BIOMASS_DISSOLVER_BLOCK_ENTITY =
             Parafactory.BLOCK_ENTITIES.register("biomass_dissolver_block_entity", () -> BlockEntityType.Builder.of(BiomassDissolverBlockEntity::new, BIOMASS_DISSOLVER_BLOCK.get()).build(null));
+    public static final RegistryObject<MenuType<BiomassDissolverMenu>> BIOMASS_DISSOLVER_MENU =
+            Parafactory.MENUS.register("biomass_dissolver_menu", () -> new MenuType<>(BiomassDissolverMenu::new, FeatureFlags.DEFAULT_FLAGS));
+    /* -------- BLOCKS AND BLOCK ENTITIES -------- */
 
     public static final RegistryObject<CreativeModeTab> PARAFACTORY_TAB = CREATIVE_MODE_TABS.register("parafactory", () -> CreativeModeTab.builder()
             .withTabsBefore(CreativeModeTabs.COMBAT)
             .icon(DEBUG_PROBE.get()::getDefaultInstance)
             .displayItems((parameters, output) -> {
                 for (var it : ITEMS.getEntries()) output.accept(it.get());
-                for (var it : BLOCKS.getEntries()) output.accept(it.get());
             })
             .title(Component.literal("Parafactory"))
             .build());
@@ -75,6 +83,7 @@ public class Parafactory
         ITEMS.register(modEventBus);
         BLOCKS.register(modEventBus);
         BLOCK_ENTITIES.register(modEventBus);
+        MENUS.register(modEventBus);
         CREATIVE_MODE_TABS.register(modEventBus);
         RECIPE_SERIALIZERS.register(modEventBus);
 

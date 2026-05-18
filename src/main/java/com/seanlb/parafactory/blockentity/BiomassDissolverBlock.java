@@ -1,17 +1,35 @@
 package com.seanlb.parafactory.blockentity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class BiomassDissolverBlock extends BaseEntityBlock {
     public BiomassDissolverBlock(Properties properties) { super(properties); }
 
+    @Override public @Nullable BlockEntity newBlockEntity(@NotNull BlockPos position, @NotNull BlockState blockState) { return new BiomassDissolverBlockEntity(position, blockState); }
+
+    @SuppressWarnings("deprecation")
     @Override
-    public @Nullable BlockEntity newBlockEntity(@NotNull BlockPos blockPosition, @NotNull BlockState blockState) {
-        return null;
+    public @NotNull InteractionResult use(@NotNull BlockState blockState, Level level, @NotNull BlockPos position,
+                                          @NotNull Player player, @NotNull InteractionHand interactionHand, @NotNull BlockHitResult blockHitResult) {
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
+
+        var blockEntity = level.getBlockEntity(position);
+        if (!(blockEntity instanceof BiomassDissolverBlockEntity biomassDissolverBlockEntity)) return InteractionResult.PASS;
+
+        assert player instanceof ServerPlayer;
+        NetworkHooks.openScreen((ServerPlayer)player, biomassDissolverBlockEntity.getBlockState().getMenuProvider(level, position), position);
+        return InteractionResult.CONSUME;
     }
 }
