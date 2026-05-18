@@ -1,6 +1,5 @@
 package com.seanlb.parafactory.recipe;
 
-import com.seanlb.parafactory.item.ParafactoryItems;
 import com.seanlb.parafactory.Parafactory;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
@@ -64,7 +63,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
-        registration.addRecipeCatalyst(new ItemStack(ParafactoryItems.PARASITE_COMMAND_STICK.get()),
+        registration.addRecipeCatalyst(new ItemStack(Parafactory.PARASITE_COMMAND_STICK.get()),
                 ParasiteTradingRecipeCategory.TYPE, EntityConsumingRecipeCategory.TYPE, BeckonBlockConversionRecipeCategory.TYPE);
     }
 
@@ -75,7 +74,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
 
         public ParasiteTradingRecipeCategory(IGuiHelper guiHelper) {
             this.title = Component.translatable("message.parafactory.jei.parasite_trading");
-            this.icon = guiHelper.createDrawableItemLike(ParafactoryItems.PARASITE_COMMAND_STICK.get());
+            this.icon = guiHelper.createDrawableItemLike(Parafactory.PARASITE_COMMAND_STICK.get());
         }
 
         @Override public @NotNull RecipeType<ParasiteTradingRecipe> getRecipeType() { return TYPE; }
@@ -122,7 +121,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
 
         public EntityConsumingRecipeCategory(IGuiHelper guiHelper) {
             this.title = Component.translatable("message.parafactory.jei.entity_consuming");
-            this.icon = guiHelper.createDrawableItemLike(ParafactoryItems.PARASITE_COMMAND_STICK.get());
+            this.icon = guiHelper.createDrawableItemLike(Parafactory.PARASITE_COMMAND_STICK.get());
         }
 
         @Override public @NotNull RecipeType<EntityConsumingRecipe> getRecipeType() { return TYPE; }
@@ -170,7 +169,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
 
         public BeckonBlockConversionRecipeCategory(IGuiHelper guiHelper) {
             this.title = Component.translatable("message.parafactory.jei.beckon_block_conversion");
-            this.icon = guiHelper.createDrawableItemLike(ParafactoryItems.PARASITE_COMMAND_STICK.get());
+            this.icon = guiHelper.createDrawableItemLike(Parafactory.PARASITE_COMMAND_STICK.get());
         }
 
         @Override public @NotNull RecipeType<BeckonBlockConversionRecipe> getRecipeType() { return TYPE; }

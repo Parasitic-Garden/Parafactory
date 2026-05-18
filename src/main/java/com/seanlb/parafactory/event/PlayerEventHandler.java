@@ -1,7 +1,6 @@
 package com.seanlb.parafactory.event;
 
 import com.seanlb.parafactory.Config;
-import com.seanlb.parafactory.item.ParafactoryItems;
 import com.seanlb.parafactory.Parafactory;
 import com.seanlb.parafactory.ability.ParasiteAbilityCapability;
 import com.seanlb.parafactory.ability.ParafactoryPacket;
@@ -105,7 +104,7 @@ public class PlayerEventHandler {
         var handItem = player.getItemInHand(InteractionHand.MAIN_HAND);
         // If the player is holding a command wand and hitting a mob, then we use the parasites bound to the wand.
         // Otherwise, we search for every parasite in range and call for help.
-        if (handItem.is(ParafactoryItems.PARASITE_COMMAND_STICK.get())) {
+        if (handItem.is(Parafactory.PARASITE_COMMAND_STICK.get())) {
             var tag = handItem.getTag();
             if (tag == null || !tag.contains(ParasiteCommandWand.TAG_BOUND_PARASITES_LIST, Tag.TAG_LIST)) return;
 

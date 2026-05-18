@@ -2,8 +2,10 @@ package com.seanlb.parafactory;
 
 import com.mojang.logging.LogUtils;
 import com.seanlb.parafactory.ability.ParafactoryPacket;
-import com.seanlb.parafactory.blockentity.ParafactoryBlockEntities;
-import com.seanlb.parafactory.item.ParafactoryItems;
+import com.seanlb.parafactory.blockentity.BiomassDissolverBlock;
+import com.seanlb.parafactory.blockentity.BiomassDissolverBlockEntity;
+import com.seanlb.parafactory.item.DebugProbeItem;
+import com.seanlb.parafactory.item.ParasiteCommandWand;
 import com.seanlb.parafactory.recipe.BeckonBlockConversionRecipe;
 import com.seanlb.parafactory.recipe.EntityConsumingRecipe;
 import com.seanlb.parafactory.recipe.ParasiteTradingRecipe;
@@ -13,8 +15,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
@@ -43,9 +46,20 @@ public class Parafactory
     public static final RegistryObject<EntityConsumingRecipe.EntityConsumingRecipeSerializer> ENTITY_CONSUMING_RECIPE_SERIALIZER = RECIPE_SERIALIZERS.register("entity_consuming", EntityConsumingRecipe.EntityConsumingRecipeSerializer::new);
     public static final RegistryObject<BeckonBlockConversionRecipe.BeckonBlockConversionRecipeSerializer> BECKON_BLOCK_CONVERSION_RECIPE_SERIALIZER = RECIPE_SERIALIZERS.register("beckon_block_conversion", BeckonBlockConversionRecipe.BeckonBlockConversionRecipeSerializer::new);
 
+    /* -------- ITEMS -------- */
+    public static final RegistryObject<Item> DEBUG_PROBE = ITEMS.register("debug_probe", () -> new DebugProbeItem(new Item.Properties()));
+    public static final RegistryObject<Item> PARASITE_COMMAND_STICK = ITEMS.register("parasite_command_wand", () -> new ParasiteCommandWand(new Item.Properties()));
+
+    /* -------- BLOCKS AND BLOCK ENTITIES -------- */
+    public static final RegistryObject<Block> BIOMASS_DISSOLVER_BLOCK =
+            Parafactory.BLOCKS.register("biomass_dissolver", () -> new BiomassDissolverBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)));
+
+    public static final RegistryObject<BlockEntityType<BiomassDissolverBlockEntity>> BIOMASS_DISSOLVER_BLOCK_ENTITY =
+            Parafactory.BLOCK_ENTITIES.register("biomass_dissolver_block_entity", () -> BlockEntityType.Builder.of(BiomassDissolverBlockEntity::new, BIOMASS_DISSOLVER_BLOCK.get()).build(null));
+
     public static final RegistryObject<CreativeModeTab> PARAFACTORY_TAB = CREATIVE_MODE_TABS.register("parafactory", () -> CreativeModeTab.builder()
             .withTabsBefore(CreativeModeTabs.COMBAT)
-            .icon(ParafactoryItems.DEBUG_PROBE.get()::getDefaultInstance)
+            .icon(DEBUG_PROBE.get()::getDefaultInstance)
             .displayItems((parameters, output) -> {
                 for (var it : ITEMS.getEntries()) output.accept(it.get());
             })
