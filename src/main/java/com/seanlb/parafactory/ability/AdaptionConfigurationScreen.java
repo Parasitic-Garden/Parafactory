@@ -23,8 +23,6 @@ public class AdaptionConfigurationScreen extends Screen {
     public int guiHeight = 0;
     public int guiBeginX = 0;
     public int guiBeginY = 0;
-    public int windowWidth = 0;
-    public int windowHeight = 0;
     public int ch = 0;
     public int maxSimultaneousItemCount = 0;
     public int damageTypeListAlignX = 0;
@@ -87,16 +85,12 @@ public class AdaptionConfigurationScreen extends Screen {
 
         /* -------- PRECOMPUTE NUMBERS -------- */
         var font = minecraft.font;
-        var window = this.minecraft.getWindow();
         this.ch = font.lineHeight;
 
-        this.windowWidth = window.getGuiScaledWidth();
-        this.windowHeight = window.getGuiScaledHeight();
-
-        this.guiWidth = (int)(this.windowWidth * 0.8);
-        this.guiHeight = (int)(this.windowHeight * 0.8);
-        this.guiBeginX = this.windowWidth / 2 - this.guiWidth / 2;
-        this.guiBeginY = this.windowHeight / 2 - this.guiHeight / 2;
+        this.guiWidth = (int)(this.width * 0.8);
+        this.guiHeight = (int)(this.height * 0.8);
+        this.guiBeginX = this.width / 2 - this.guiWidth / 2;
+        this.guiBeginY = this.height / 2 - this.guiHeight / 2;
         this.damageTypeListAlignX = this.guiBeginX + this.guiWidth * 2 / 3;;
 
         this.maxSimultaneousItemCount = this.guiHeight / this.ch / 2 - 4;
@@ -118,8 +112,6 @@ public class AdaptionConfigurationScreen extends Screen {
         }
 
         this.refreshDisplayItems();
-
-        super.init();
     }
 
     @Override public boolean isPauseScreen() { return false; }
