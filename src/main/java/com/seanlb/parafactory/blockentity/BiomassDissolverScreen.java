@@ -6,6 +6,7 @@ import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -51,6 +52,24 @@ public class BiomassDissolverScreen extends AbstractContainerScreen<BiomassDisso
         this.imageHeight = this.guiHeight;
         this.leftPos = this.guiBeginX;
         this.topPos = this.guiBeginY;
+
+        this.inventoryLabelY = this.guiHeight - 4 - 8 - 4 * 18 - 8 - this.ch;
+
+        this.updateSlotPositionsAfterWindowResized();
+    }
+
+    public void updateSlotPositionsAfterWindowResized() {
+        this.menu.slots.clear();
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 9; j++) {
+                var newSlot = new Slot(this.playerInventory, j + i * 9 + 9, 8 + 18 * j, this.guiHeight - 4 * 18 - 4 - 8 + 18 * i);
+                this.menu.slots.add(newSlot);
+            }
+        }
+        for (int i = 0; i < 9; i++) {
+            var newSlot = new Slot(this.playerInventory, i, 8 + 18 * i, this.guiHeight - 8 - 18);
+            this.menu.slots.add(newSlot);
+        }
     }
 
     @Override
