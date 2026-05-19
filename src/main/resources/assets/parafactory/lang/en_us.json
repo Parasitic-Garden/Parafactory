@@ -2,6 +2,8 @@
   "item.parafactory.debug_probe": "Debug Probe",
   "item.parafactory.parasite_command_wand": "Parasite Command Wand",
 
+  "block.parafactory.biomass_dissolver": "Biomass Dissolver",
+
 
 
   "message.parafactory.hivemind_target.out_of_range": "The target is too far (maximum range: %s blocks).",

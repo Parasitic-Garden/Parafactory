@@ -18,9 +18,7 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
     }
 
     @Override
-    public @NotNull Component getDisplayName() {
-        return null;
-    }
+    public @NotNull Component getDisplayName() { return Component.translatable("block.parafactory.biomass_dissolver"); }
 
     @Override
     public @Nullable AbstractContainerMenu createMenu(int windowId, @NotNull Inventory playerInventory, @NotNull Player player) {
