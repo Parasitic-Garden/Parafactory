@@ -1,7 +1,6 @@
-package com.seanlb.parafactory.event;
+package com.seanlb.parafactory.ability;
 
 import com.seanlb.parafactory.Parafactory;
-import com.seanlb.parafactory.ability.ParasiteAbilityCapability;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
