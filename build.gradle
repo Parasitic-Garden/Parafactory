@@ -156,6 +156,7 @@ dependencies {
     implementation fg.deobf("curse.maven:epca-1293410:8014299")
     implementation fg.deobf("curse.maven:classic-bars-317642:5983897")
     implementation fg.deobf("curse.maven:totemic-237541:7195146")
+    runtimeOnly(fg.deobf("curse.maven:ender-io-64578:7726916"))  // We need enderio for testing.
     // For more info:
     // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
     // http://www.gradle.org/docs/current/userguide/dependency_management.html
