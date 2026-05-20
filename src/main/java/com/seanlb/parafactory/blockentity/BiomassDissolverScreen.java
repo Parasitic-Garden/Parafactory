@@ -17,6 +17,11 @@ import org.jetbrains.annotations.NotNull;
 @OnlyIn(Dist.CLIENT)
 @Mod.EventBusSubscriber(modid = Parafactory.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class BiomassDissolverScreen extends AbstractContainerScreen<BiomassDissolverMenu> {
+    public BiomassDissolverScreen(BiomassDissolverMenu menu, Inventory playerInventory, Component displayName) {
+        super(menu, playerInventory, displayName);
+        this.playerInventory = playerInventory;
+    }
+
     public Inventory playerInventory;
 
     public int guiWidth = 0;
@@ -25,11 +30,7 @@ public class BiomassDissolverScreen extends AbstractContainerScreen<BiomassDisso
     public int guiBeginY = 0;
     public int ch = 0;
 
-    public BiomassDissolverScreen(BiomassDissolverMenu menu, Inventory playerInventory, Component displayName) {
-        super(menu, playerInventory, displayName);
-
-        this.playerInventory = playerInventory;
-    }
+    public int inventoryBeginY = 0;
 
     @Override
     public void init() {
@@ -47,42 +48,48 @@ public class BiomassDissolverScreen extends AbstractContainerScreen<BiomassDisso
         this.guiBeginX = this.width / 2 - this.guiWidth / 2;
         this.guiBeginY = this.height / 2 - this.guiHeight / 2;
 
+        this.inventoryBeginY = this.guiBeginY + this.guiHeight - 8 - 18 - 4 - 3 * 18 - 8 - this.ch - 8;
+
         // For JEI to get out of the way.
         this.imageWidth = this.guiWidth;
         this.imageHeight = this.guiHeight;
         this.leftPos = this.guiBeginX;
         this.topPos = this.guiBeginY;
 
-        this.inventoryLabelY = this.guiHeight - 4 - 8 - 4 * 18 - 8 - this.ch;
-
-        this.updateSlotPositionsAfterWindowResized();
+        this.inventoryLabelY = 114514;
+        this.titleLabelY = 114514;
     }
 
-    public void updateSlotPositionsAfterWindowResized() {
-        this.menu.slots.clear();
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 9; j++) {
-                var newSlot = new Slot(this.playerInventory, j + i * 9 + 9, 8 + 18 * j, this.guiHeight - 4 * 18 - 4 - 8 + 18 * i);
-                this.menu.slots.add(newSlot);
-            }
-        }
-        for (int i = 0; i < 9; i++) {
-            var newSlot = new Slot(this.playerInventory, i, 8 + 18 * i, this.guiHeight - 8 - 18);
-            this.menu.slots.add(newSlot);
-        }
-    }
-
+    /* Each slot of the inventory takes 18 px.
+     * There is a 4 px gap between backpack and the hotbar.
+     *
+     *
+     *  8 +------------
+     * ch | Inventory Title
+     *  8 |
+     * 18 | 9-17
+     * 18 | 18-26
+     * 18 | 27-35
+     *  4 |
+     * 18 | 0-8
+     *  8 +------------     < this.guiBeginY + this.guiHeight
+     *
+     * Margin of the inventory (8 px) also applies horizontally.
+     */
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        graphics.fill(this.guiBeginX, this.guiBeginY, this.guiBeginX + this.guiWidth, this.guiBeginY + this.guiHeight, 0x99FFFFFF);
-        graphics.renderOutline(this.guiBeginX, this.guiBeginY, this.guiWidth, this.guiHeight, 0xFFFFFFFF);  // see AdaptionConfigurationScreen.
 
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override
     public void renderBg(@NotNull GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+        graphics.fill(this.guiBeginX, this.guiBeginY, this.guiBeginX + this.guiWidth, this.guiBeginY + this.guiHeight, 0x99000000);
+        graphics.renderOutline(this.guiBeginX, this.guiBeginY, this.guiWidth, this.guiHeight, 0xFF000000);
+        graphics.fill(this.guiBeginX, this.inventoryBeginY, this.guiBeginX + 2 * 8 + 9 * 18, this.guiBeginY + this.guiHeight, 0x33FFFFFF);
+        graphics.renderOutline(this.guiBeginX, this.inventoryBeginY, 2 * 8 + 9 * 18, this.guiBeginY + this.guiHeight - this.inventoryBeginY, 0xFF000000);
 
+        graphics.drawString(this.font, this.playerInventoryTitle, this.guiBeginX + 8, this.inventoryBeginY + 8, 0xFFFFFF);
     }
 
     @SubscribeEvent
