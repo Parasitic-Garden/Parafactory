@@ -31,8 +31,8 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
         return new BiomassDissolverMenu(windowId, playerInventory);
     }
 
-    private final EnergyStorage energy = new EnergyStorage(2000000, 1000000, 0);
-    private final LazyOptional<IEnergyStorage> energyCap = LazyOptional.of(() -> energy);
+    public final EnergyStorage energy = new EnergyStorage(2000000, 1000000, 0);
+    public final LazyOptional<IEnergyStorage> energyCap = LazyOptional.of(() -> energy);
 
     @Override
     public <T> @NotNull LazyOptional<T> getCapability(@NotNull final Capability<T> capability, final @Nullable Direction side) {
