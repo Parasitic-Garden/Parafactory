@@ -35,7 +35,10 @@ public class BiomassDissolverMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public @NotNull ItemStack quickMoveStack(@NotNull Player player, int slotIndex) { return null; }
+    public @NotNull ItemStack quickMoveStack(@NotNull Player player, int slotIndex) {
+
+        return ItemStack.EMPTY;
+    }
 
     @Override
     public boolean stillValid(@NotNull Player player) {

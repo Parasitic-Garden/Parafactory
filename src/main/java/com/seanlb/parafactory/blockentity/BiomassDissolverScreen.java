@@ -34,15 +34,14 @@ public class BiomassDissolverScreen extends AbstractContainerScreen<BiomassDisso
         this.imageWidth = 256;
         this.imageHeight = 184;
 
-        this.inventoryLabelX = 7;
-        this.inventoryLabelY = 107;
+        this.titleLabelY = 114514;
+        this.inventoryLabelY = 114514;
 
         super.init();
     }
 
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
