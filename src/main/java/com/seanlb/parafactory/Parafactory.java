@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraftforge.common.extensions.IForgeMenuType;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
@@ -63,7 +64,7 @@ public class Parafactory
     public static final RegistryObject<BlockEntityType<BiomassDissolverBlockEntity>> BIOMASS_DISSOLVER_BLOCK_ENTITY =
             Parafactory.BLOCK_ENTITIES.register("biomass_dissolver_block_entity", () -> BlockEntityType.Builder.of(BiomassDissolverBlockEntity::new, BIOMASS_DISSOLVER_BLOCK.get()).build(null));
     public static final RegistryObject<MenuType<BiomassDissolverMenu>> BIOMASS_DISSOLVER_MENU =
-            Parafactory.MENUS.register("biomass_dissolver_menu", () -> new MenuType<>(BiomassDissolverMenu::new, FeatureFlags.DEFAULT_FLAGS));
+            Parafactory.MENUS.register("biomass_dissolver_menu", () -> IForgeMenuType.create(BiomassDissolverMenu::new));
     /* -------- BLOCKS AND BLOCK ENTITIES -------- */
 
     public static final RegistryObject<CreativeModeTab> PARAFACTORY_TAB = CREATIVE_MODE_TABS.register("parafactory", () -> CreativeModeTab.builder()

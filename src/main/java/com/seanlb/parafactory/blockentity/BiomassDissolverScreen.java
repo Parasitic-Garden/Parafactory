@@ -6,7 +6,6 @@ import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.Slot;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -31,6 +30,8 @@ public class BiomassDissolverScreen extends AbstractContainerScreen<BiomassDisso
     public int ch = 0;
 
     public int inventoryBeginY = 0;
+    public int outputSlotsBeginX = 0;
+    public int outputSlotsBeginY = 0;
 
     @Override
     public void init() {
@@ -49,6 +50,8 @@ public class BiomassDissolverScreen extends AbstractContainerScreen<BiomassDisso
         this.guiBeginY = this.height / 2 - this.guiHeight / 2;
 
         this.inventoryBeginY = this.guiBeginY + this.guiHeight - 8 - 18 - 4 - 3 * 18 - 8 - this.ch - 8;
+        this.outputSlotsBeginX = this.guiBeginX + this.guiWidth - (this.guiWidth - 9 * 18 - 8 - 8) / 2 - 9 - 18;
+        this.outputSlotsBeginY = this.guiBeginY + this.guiHeight - 8 - 3 * 18;
 
         // For JEI to get out of the way.
         this.imageWidth = this.guiWidth;
@@ -88,6 +91,11 @@ public class BiomassDissolverScreen extends AbstractContainerScreen<BiomassDisso
         graphics.renderOutline(this.guiBeginX, this.guiBeginY, this.guiWidth, this.guiHeight, 0xFF000000);
         graphics.fill(this.guiBeginX, this.inventoryBeginY, this.guiBeginX + 2 * 8 + 9 * 18, this.guiBeginY + this.guiHeight, 0x33FFFFFF);
         graphics.renderOutline(this.guiBeginX, this.inventoryBeginY, 2 * 8 + 9 * 18, this.guiBeginY + this.guiHeight - this.inventoryBeginY, 0xFF000000);
+
+        graphics.fill(this.outputSlotsBeginX, this.outputSlotsBeginY, this.outputSlotsBeginX + 3 * 18, this.outputSlotsBeginY + 3 * 18, 0x33FFFFFF);
+        graphics.renderOutline(this.outputSlotsBeginX, this.outputSlotsBeginY, 3 * 18, 3 * 18, 0xFFFFFFFF);
+        //this.addSlot(new SlotItemHandler(blockEntity.inventory, i + 1, , guiHeight - 8 - 3 * 18 + (i / 3) * 18));
+
 
         graphics.drawString(this.font, this.playerInventoryTitle, this.guiBeginX + 8, this.inventoryBeginY + 8, 0xFFFFFF);
     }

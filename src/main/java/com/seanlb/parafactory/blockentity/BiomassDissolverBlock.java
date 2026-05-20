@@ -29,7 +29,7 @@ public class BiomassDissolverBlock extends BaseEntityBlock {
         if (!(blockEntity instanceof BiomassDissolverBlockEntity biomassDissolverBlockEntity)) return InteractionResult.PASS;
 
         assert player instanceof ServerPlayer;
-        NetworkHooks.openScreen((ServerPlayer)player, biomassDissolverBlockEntity.getBlockState().getMenuProvider(level, position), position);
+        NetworkHooks.openScreen((ServerPlayer)player, biomassDissolverBlockEntity, position);
         return InteractionResult.CONSUME;
     }
 }
