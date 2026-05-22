@@ -22,6 +22,8 @@ import org.tdddd.epca.impl.entity.IParasite;
 import org.tdddd.epca.impl.sounds.ModSoundEvents;
 
 // Used for precise coordination of parasites. Parasite helping player code belong to Mixin and event handlers.
+//
+// This is also referenced in PlayerParasiticAbilityEventHandler::onAttackEntity.
 public class ParasiteCommandWand extends Item {
     public static final String TAG_BOUND_PARASITES_LIST = "bound_parasites";
     public static final String TAG_BOUND_PARASITES_LIST_IT = "uuid";
@@ -82,7 +84,6 @@ public class ParasiteCommandWand extends Item {
         }
         assert tag.contains(TAG_BOUND_PARASITES_LIST, Tag.TAG_LIST);
 
-        // @todo: might need some sounds as well.
         var boundParasiteUuidTagList = tag.getList(TAG_BOUND_PARASITES_LIST, Tag.TAG_COMPOUND);
         if (entity instanceof IParasite) {
             var parasiteUuid = entity.getUUID();
