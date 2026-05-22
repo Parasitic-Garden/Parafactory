@@ -1,22 +1,29 @@
 package com.seanlb.parafactory.interop;
 
 import com.seanlb.parafactory.Parafactory;
+import com.seanlb.parafactory.blockentity.BiomassDissolverScreen;
 import com.seanlb.parafactory.recipe.BeckonBlockConversionRecipe;
+import com.seanlb.parafactory.recipe.BiomassDissolverRecipe;
 import com.seanlb.parafactory.recipe.EntityConsumingRecipe;
 import com.seanlb.parafactory.recipe.ParasiteTradingRecipe;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
+import mezz.jei.api.gui.drawable.IDrawableAnimated;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
+import mezz.jei.api.gui.placement.HorizontalAlignment;
+import mezz.jei.api.gui.placement.VerticalAlignment;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
+import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
@@ -29,8 +36,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 @JeiPlugin
 public class ParafactoryJeiPlugin implements IModPlugin {
@@ -42,6 +48,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
     public ParasiteTradingRecipeCategory parasiteTradingRecipeCategory;
     public EntityConsumingRecipeCategory entityConsumingRecipeCategory;
     public BeckonBlockConversionRecipeCategory beckonBlockConversionRecipeCategory;
+    public BiomassDissolverRecipeCategory biomassDissolverRecipeCategory;
 
     @Override
     public void registerRecipes(@NotNull IRecipeRegistration registration) {
@@ -53,6 +60,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
         registration.addRecipes(ParasiteTradingRecipeCategory.TYPE, recipeManager.getAllRecipesFor(ParasiteTradingRecipe.TYPE));
         registration.addRecipes(EntityConsumingRecipeCategory.TYPE, recipeManager.getAllRecipesFor(EntityConsumingRecipe.TYPE));
         registration.addRecipes(BeckonBlockConversionRecipeCategory.TYPE, recipeManager.getAllRecipesFor(BeckonBlockConversionRecipe.TYPE));
+        registration.addRecipes(BiomassDissolverRecipeCategory.TYPE, recipeManager.getAllRecipesFor(BiomassDissolverRecipe.TYPE));
     }
 
     @Override
@@ -62,22 +70,32 @@ public class ParafactoryJeiPlugin implements IModPlugin {
         registration.addRecipeCategories(this.parasiteTradingRecipeCategory = new ParasiteTradingRecipeCategory(guiHelper));
         registration.addRecipeCategories(this.entityConsumingRecipeCategory = new EntityConsumingRecipeCategory(guiHelper));
         registration.addRecipeCategories(this.beckonBlockConversionRecipeCategory = new BeckonBlockConversionRecipeCategory(guiHelper));
+        registration.addRecipeCategories(this.biomassDissolverRecipeCategory = new BiomassDissolverRecipeCategory(guiHelper));
     }
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(new ItemStack(Parafactory.PARASITE_COMMAND_STICK.get()),
                 ParasiteTradingRecipeCategory.TYPE, EntityConsumingRecipeCategory.TYPE, BeckonBlockConversionRecipeCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(Parafactory.BIOMASS_DISSOLVER_BLOCK.get()),
+                BiomassDissolverRecipeCategory.TYPE);
+    }
+
+    @Override
+    public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+        registration.addRecipeClickArea(BiomassDissolverScreen.class, 30, 13, 160, 6, BiomassDissolverRecipeCategory.TYPE);
     }
 
     public static class ParasiteTradingRecipeCategory implements IRecipeCategory<ParasiteTradingRecipe> {
         public static final RecipeType<ParasiteTradingRecipe> TYPE = RecipeType.create(Parafactory.MODID, "parasite_trading", ParasiteTradingRecipe.class);
         public Component title;
         public IDrawable icon;
+        public Font font;
 
         public ParasiteTradingRecipeCategory(IGuiHelper guiHelper) {
             this.title = Component.translatable("message.parafactory.jei.parasite_trading");
             this.icon = guiHelper.createDrawableItemLike(Parafactory.PARASITE_COMMAND_STICK.get());
+            this.font = Minecraft.getInstance().font;
         }
 
         @Override public @NotNull RecipeType<ParasiteTradingRecipe> getRecipeType() { return TYPE; }
@@ -106,14 +124,13 @@ public class ParafactoryJeiPlugin implements IModPlugin {
             if (!(entity instanceof LivingEntity)) return;
             InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, 100, 70, (int)(40 / entity.getBbHeight()), (float)(100 - mouseX), (float)(70 - mouseY), (LivingEntity) entity);
 
-            var font = Minecraft.getInstance().font;
             var evolutionStageRequirement = Component.translatable("message.parafactory.jei.evolution_stage_requirement", recipe.evolutionStageRequirement);
-            var evolutionStageRequirementWidth = font.width(evolutionStageRequirement);
-            graphics.drawString(font, evolutionStageRequirement, 135 - evolutionStageRequirementWidth, 85, 0xFFFFFF);
+            var evolutionStageRequirementWidth = this.font.width(evolutionStageRequirement);
+            graphics.drawString(this.font, evolutionStageRequirement, 135 - evolutionStageRequirementWidth, 85, 0xFFFFFF);
 
             var entityName = entity.getName();
-            var entityNameWidth = font.width(entityName);
-            graphics.drawString(font, entityName, 135 - entityNameWidth, 5, 0xFFFFFF);
+            var entityNameWidth = this.font.width(entityName);
+            graphics.drawString(this.font, entityName, 135 - entityNameWidth, 5, 0xFFFFFF);
         }
     }
 
@@ -121,10 +138,12 @@ public class ParafactoryJeiPlugin implements IModPlugin {
         public static final RecipeType<EntityConsumingRecipe> TYPE = RecipeType.create(Parafactory.MODID, "entity_consuming", EntityConsumingRecipe.class);
         public Component title;
         public IDrawable icon;
+        public Font font;
 
         public EntityConsumingRecipeCategory(IGuiHelper guiHelper) {
             this.title = Component.translatable("message.parafactory.jei.entity_consuming");
             this.icon = guiHelper.createDrawableItemLike(Parafactory.PARASITE_COMMAND_STICK.get());
+            this.font = Minecraft.getInstance().font;
         }
 
         @Override public @NotNull RecipeType<EntityConsumingRecipe> getRecipeType() { return TYPE; }
@@ -150,18 +169,17 @@ public class ParafactoryJeiPlugin implements IModPlugin {
             if (!(entity instanceof LivingEntity)) return;
             InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, 25, 40, (int)(25 / entity.getBbHeight()), (float)(25 - mouseX), (float)(40 - mouseY), (LivingEntity) entity);
 
-            var font = Minecraft.getInstance().font;
             var evolutionStageRequirement = Component.translatable("message.parafactory.jei.evolution_stage_requirement", recipe.evolutionStageRequirement);
-            var evolutionStageRequirementWidth = font.width(evolutionStageRequirement);
-            graphics.drawString(font, evolutionStageRequirement, 135 - evolutionStageRequirementWidth, 50, 0xFFFFFF);
+            var evolutionStageRequirementWidth = this.font.width(evolutionStageRequirement);
+            graphics.drawString(this.font, evolutionStageRequirement, 135 - evolutionStageRequirementWidth, 50, 0xFFFFFF);
 
             var entityName = entity.getName();
-            var entityNameWidth = font.width(entityName);
-            graphics.drawString(font, entityName, 135 - entityNameWidth, 5, 0xFFFFFF);
+            var entityNameWidth = this.font.width(entityName);
+            graphics.drawString(this.font, entityName, 135 - entityNameWidth, 5, 0xFFFFFF);
 
             var biomassGain = Component.translatable("message.parafactory.jei.entity_consuming.biomass_gain", recipe.biomass);
-            var biomassGainWidth = font.width(biomassGain);
-            graphics.drawString(font, biomassGain, 135 - biomassGainWidth, 20, 0xFFFFFF);
+            var biomassGainWidth = this.font.width(biomassGain);
+            graphics.drawString(this.font, biomassGain, 134 - biomassGainWidth, 20, 0xFFFFFF);
         }
     }
 
@@ -169,10 +187,12 @@ public class ParafactoryJeiPlugin implements IModPlugin {
         public static final RecipeType<BeckonBlockConversionRecipe> TYPE = RecipeType.create(Parafactory.MODID, "beckon_block_conversion", BeckonBlockConversionRecipe.class);
         public Component title;
         public IDrawable icon;
+        public Font font;
 
         public BeckonBlockConversionRecipeCategory(IGuiHelper guiHelper) {
             this.title = Component.translatable("message.parafactory.jei.beckon_block_conversion");
             this.icon = guiHelper.createDrawableItemLike(Parafactory.PARASITE_COMMAND_STICK.get());
+            this.font = Minecraft.getInstance().font;
         }
 
         @Override public @NotNull RecipeType<BeckonBlockConversionRecipe> getRecipeType() { return TYPE; }
@@ -192,10 +212,87 @@ public class ParafactoryJeiPlugin implements IModPlugin {
 
         @Override
         public void draw(@NotNull BeckonBlockConversionRecipe recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphics graphics, double mouseX, double mouseY) {
-            var font = Minecraft.getInstance().font;
             var evolutionStageRequirement = Component.translatable("message.parafactory.jei.evolution_stage_requirement", recipe.evolutionStageRequirement);
             var evolutionStageRequirementWidth = font.width(evolutionStageRequirement);
             graphics.drawString(font, evolutionStageRequirement, 135 - evolutionStageRequirementWidth, 25, 0xFFFFFF);
+        }
+    }
+
+    public static class BiomassDissolverRecipeCategory implements IRecipeCategory<BiomassDissolverRecipe> {
+        public static final RecipeType<BiomassDissolverRecipe> TYPE = RecipeType.create(Parafactory.MODID, "biomass_dissolver", BiomassDissolverRecipe.class);
+        public Component title;
+        public IDrawable icon;
+        public Font font;
+        public IDrawableAnimated progressBar;
+        public ArrayList<IDrawableAnimated> liquidInjectBar = new ArrayList<>();
+
+        public ResourceLocation backgroundLocation = ResourceLocation.parse("parafactory:textures/gui/biomass_dissolver_jei.png");
+
+        public BiomassDissolverRecipeCategory(IGuiHelper guiHelper) {
+            this.title = Component.translatable("message.parafactory.jei.biomass_dissolver");
+            this.icon = guiHelper.createDrawableItemLike(Parafactory.PARASITE_COMMAND_STICK.get());
+            this.font = Minecraft.getInstance().font;
+
+            this.progressBar = guiHelper.createAnimatedDrawable(
+                    guiHelper.drawableBuilder(this.backgroundLocation, 30, 5, 160, 6).setTextureSize(280, 256).build(),
+                    40, IDrawableAnimated.StartDirection.LEFT, false);
+
+            this.liquidInjectBar.add(guiHelper.createAnimatedDrawable(
+                    guiHelper.drawableBuilder(this.backgroundLocation, 0, 208, 80, 13).setTextureSize(280, 256).build(),
+                    40, IDrawableAnimated.StartDirection.LEFT, false));
+            this.liquidInjectBar.add(guiHelper.createAnimatedDrawable(
+                    guiHelper.drawableBuilder(this.backgroundLocation, 0, 224, 64, 21).setTextureSize(280, 256).build(),
+                    40, IDrawableAnimated.StartDirection.LEFT, false));
+            this.liquidInjectBar.add(guiHelper.createAnimatedDrawable(
+                    guiHelper.drawableBuilder(this.backgroundLocation, 96, 208, 48, 29).setTextureSize(280, 256).build(),
+                    40, IDrawableAnimated.StartDirection.LEFT, false));
+            this.liquidInjectBar.add(guiHelper.createAnimatedDrawable(
+                    guiHelper.drawableBuilder(this.backgroundLocation, 160, 208, 32, 37).setTextureSize(280, 256).build(),
+                    40, IDrawableAnimated.StartDirection.LEFT, false));
+        }
+
+        @Override public @NotNull RecipeType<BiomassDissolverRecipe> getRecipeType() { return TYPE; }
+        @Override public @NotNull Component getTitle() { return this.title; }
+        @Override public @Nullable IDrawable getIcon() { return this.icon; }
+        @Override public int getWidth() { return 256; }
+        @Override public int getHeight() { return 184; }
+
+        @Override
+        public void setRecipe(@NotNull IRecipeLayoutBuilder builder, @NotNull BiomassDissolverRecipe recipe, @NotNull IFocusGroup focuses) {
+            builder.addInputSlot(8, 8).addItemStack(recipe.itemInput);
+
+            for (int i = 0; i < recipe.fluidInputs.size(); i++) {
+                var fluid = recipe.fluidInputs.get(i);
+                builder.addInputSlot(30 + 24 * i, 25)
+                        .setFluidRenderer(4000, true, 16, 64)
+                        .addFluidStack(fluid.getFluid(), fluid.getAmount());
+            }
+
+            for (int i = 0; i < recipe.chanceOutputs.size(); i++)
+            {
+                var chanceOutput = recipe.chanceOutputs.get(i);
+                builder.addOutputSlot(196 + (i % 3) * 18, 8 + i / 3 * 18)
+                        .addItemStack(chanceOutput.getB())
+                        .addRichTooltipCallback((recipeSlotView, tooltip) -> tooltip.add(Component.translatable("message.parafactory.jei.chance_output", chanceOutput.getA() * 100)));
+            }
+        }
+
+        @Override
+        public void draw(@NotNull BiomassDissolverRecipe recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphics graphics, double mouseX, double mouseY) {
+            graphics.blit(this.backgroundLocation, 0, 0, 0, 0, 16, 256, 184, 280, 256);
+            graphics.blit(this.backgroundLocation, 238, 102, 0, 259, 118, 10, 74, 280, 256);
+
+            this.progressBar.draw(graphics, 30, 13);
+            for (int i = 0; i < recipe.fluidInputs.size(); i++) this.liquidInjectBar.get(i).draw(graphics, 47 + 24 * i, 20);
+
+            if (mouseX >= 238 && mouseX <= 247 && mouseY >= 102 && mouseY <= 175)
+                graphics.renderTooltip(this.font,
+                        Component.translatable("message.parafactory.jei.energy_requirement", recipe.energyPerTick),
+                        (int)mouseX, (int)mouseY);
+            else if (mouseX >= 30 && mouseX <= 189 && mouseY >= 13 && mouseY <= 18)
+                graphics.renderTooltip(this.font,
+                        Component.translatable("message.parafactory.jei.time_requirement", recipe.durationTicks / 20.0),
+                        (int)mouseX, (int)mouseY);
         }
     }
 }

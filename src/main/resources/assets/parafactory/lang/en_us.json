@@ -89,13 +89,22 @@
   "message.parafactory.attract_parasites.disabled": "Parasites will not follow you.",
   "message.parafactory.attract_parasites.insufficient_evolution_stage": "Parasites will be able to follow you after evolution stage %s.",
 
+
+
   "message.parafactory.interop.totemic_knife_cut": "You don't have enough biomass to cut off! (Minimum: 20)",
+
+
 
   "message.parafactory.jei.parasite_trading": "Parasite Trading",
   "message.parafactory.jei.entity_consuming": "Entity Consuming",
   "message.parafactory.jei.beckon_block_conversion": "Beckon Block Conversion",
+  "message.parafactory.jei.biomass_dissolver": "Biomass Dissolving",
+
   "message.parafactory.jei.entity_consuming.biomass_gain": "Biomass: %s",
   "message.parafactory.jei.evolution_stage_requirement": "Required stage: %s",
+  "message.parafactory.jei.energy_requirement": "Required energy: %s RF/t",
+  "message.parafactory.jei.time_requirement": "Duration: %s seconds",
+  "message.parafactory.jei.chance_output": "Output chance: %s%%",
 
 
 
