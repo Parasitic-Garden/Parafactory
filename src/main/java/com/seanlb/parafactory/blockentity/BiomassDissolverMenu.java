@@ -1,7 +1,6 @@
 package com.seanlb.parafactory.blockentity;
 
 import com.seanlb.parafactory.Parafactory;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -11,23 +10,22 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.SlotItemHandler;
 import org.jetbrains.annotations.NotNull;
 
-// @todo: Since we are doing dynamic slot positions, the slots will NOT correctly reposition when the player resize the window with the screen already open.
-// We cannot remove the slots in the screen; nor can we edit the positions because the slots xy are fucking FINAL variables.
-// Fuck you.
-//
-// See screen for the number explanation.
 public class BiomassDissolverMenu extends AbstractContainerMenu {
-    public BiomassDissolverMenu(int windowId, Inventory playerInventory, BiomassDissolverBlockEntity blockEntity) {  // Server constructor
+    public BiomassDissolverBlockEntity blockEntity;
+
+    public BiomassDissolverMenu(int windowId, Inventory playerInventory, BiomassDissolverBlockEntity blockEntity) {
         super(Parafactory.BIOMASS_DISSOLVER_MENU.get(), windowId);
+        this.blockEntity = blockEntity;
 
-        for (int i = 0; i < 3; i++) for (int j = 0; j < 9; j++)
-            this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 102 + i * 18));
-        for (int i = 0; i < 9; i++)
-            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 160));
-
-        this.addSlot(new SlotItemHandler(blockEntity.inventory, 0, 8, 8));
+        for (int i = 0; i < 9; i++) this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 160));
+        for (int i = 0; i < 3; i++) for (int j = 0; j < 9; j++) this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 102 + i * 18));
+        this.addSlot(new SlotItemHandler(blockEntity.inventory, 0, 8, 8) {
+            @Override public boolean mayPickup(Player playerIn) { return !((ParafactoryItemHandler)this.getItemHandler()).extractItemFromMenu(0, 1, true).isEmpty(); }
+            @Override public @NotNull ItemStack remove(int amount) { return ((ParafactoryItemHandler)this.getItemHandler()).extractItemFromMenu(0, amount, false); }
+        });
         for (int i = 0; i < 9; i++)
             this.addSlot(new SlotItemHandler(blockEntity.inventory, i + 1, 196 + (i % 3) * 18, 8 + i / 3 * 18));
+        this.addDataSlots(this.blockEntity.integerData);
     }
 
     public BiomassDissolverMenu(int windowId, Inventory playerInventory, FriendlyByteBuf buffer) {  // Client constructor
@@ -36,8 +34,20 @@ public class BiomassDissolverMenu extends AbstractContainerMenu {
 
     @Override
     public @NotNull ItemStack quickMoveStack(@NotNull Player player, int slotIndex) {
+        if (player.level().isClientSide()) return ItemStack.EMPTY;
 
-        return ItemStack.EMPTY;
+        Slot slot = this.slots.get(slotIndex);
+        if (!slot.hasItem()) return ItemStack.EMPTY;
+        ItemStack originalStack = slot.getItem().copy();
+
+        boolean successfullyMoved = false;
+        if (slotIndex <= 35) successfullyMoved = this.moveItemStackTo(slot.getItem(), 36, 37, false);  // player (0-35) -> input (36)
+        else successfullyMoved = this.moveItemStackTo(slot.getItem(), 0, 36, false);                   // input/output (36-45) -> player (0-35)
+
+        if (!successfullyMoved) return ItemStack.EMPTY;
+
+        slot.setChanged();
+        return originalStack;
     }
 
     @Override

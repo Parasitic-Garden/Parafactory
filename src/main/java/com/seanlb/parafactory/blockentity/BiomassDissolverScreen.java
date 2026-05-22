@@ -42,12 +42,25 @@ public class BiomassDissolverScreen extends AbstractContainerScreen<BiomassDisso
 
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        var mouseXInGui = mouseX - this.getGuiLeft();
+        var mouseYInGui = mouseY - this.getGuiTop();
+
+        if (mouseXInGui >= 238 && mouseXInGui <= 247 && mouseYInGui >= 102 && mouseYInGui <= 175)
+            graphics.renderTooltip(this.font,
+                    Component.translatable("message.parafactory.biomass_dissolver_screen.energy", this.menu.blockEntity.energy.getEnergyStored(), this.menu.blockEntity.energy.getMaxEnergyStored()),
+                    mouseX, mouseY
+            );
+
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override
     public void renderBg(@NotNull GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         graphics.blit(this.backgroundLocation, this.leftPos, this.topPos, 0, 0, 16, 256, 184, 280, 256);
+
+        var energyPercentage = 1.0 * this.menu.blockEntity.energy.getEnergyStored() / this.menu.blockEntity.energy.getMaxEnergyStored();
+        var energyDrawHeight = (int)(74.0 * energyPercentage);
+        graphics.blit(this.backgroundLocation, this.leftPos + 238, this.topPos + 176 - energyDrawHeight, 0, 259, 118, 10, energyDrawHeight, 280, 256);
     }
 
     @SubscribeEvent

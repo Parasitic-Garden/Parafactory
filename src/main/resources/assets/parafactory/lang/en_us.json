@@ -17,6 +17,7 @@
   "message.parafactory.adaption_configuration_screen.available_points": "Available adaption points: %s",
   "message.parafactory.adaption_configuration_screen.point_limit_reached": "You can assign at most %s points to one type!",
 
+  "message.parafactory.biomass_dissolver_screen.energy": "%s/%s RF",
 
 
   "message.parafactory.adaption_configuration_screen.damage_type.minecraft.wither": "Wither Effect",

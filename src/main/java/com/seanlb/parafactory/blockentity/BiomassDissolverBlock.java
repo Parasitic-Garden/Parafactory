@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -31,5 +32,21 @@ public class BiomassDissolverBlock extends BaseEntityBlock {
         assert player instanceof ServerPlayer;
         NetworkHooks.openScreen((ServerPlayer)player, biomassDissolverBlockEntity, position);
         return InteractionResult.CONSUME;
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public void onRemove(@NotNull BlockState oldState, Level level, @NotNull BlockPos position, @NotNull BlockState newState, boolean isMoving) {
+        if (level.isClientSide()) return;
+
+        if (oldState.getBlock() != newState.getBlock()) {
+            var blockEntity = level.getBlockEntity(position);
+            if (blockEntity instanceof BiomassDissolverBlockEntity biomassDissolverBlockEntity) {
+                for (int i = 0; i < biomassDissolverBlockEntity.inventory.getSlots(); i++)
+                    level.addFreshEntity(new ItemEntity(level, position.getX(), position.getY(), position.getZ(), biomassDissolverBlockEntity.inventory.getStackInSlot(i).copy()));
+            }
+        }
+
+        super.onRemove(oldState, level, position, newState, isMoving);
     }
 }
