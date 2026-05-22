@@ -20,8 +20,8 @@ public class BiomassDissolverMenu extends AbstractContainerMenu {
         for (int i = 0; i < 9; i++) this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 160));
         for (int i = 0; i < 3; i++) for (int j = 0; j < 9; j++) this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 102 + i * 18));
         this.addSlot(new SlotItemHandler(blockEntity.inventory, 0, 8, 8) {
-            @Override public boolean mayPickup(Player playerIn) { return !((ParafactoryItemHandler)this.getItemHandler()).extractItemFromMenu(0, 1, true).isEmpty(); }
-            @Override public @NotNull ItemStack remove(int amount) { return ((ParafactoryItemHandler)this.getItemHandler()).extractItemFromMenu(0, amount, false); }
+            @Override public boolean mayPickup(Player playerIn) { return !((ParafactoryItemStorage)this.getItemHandler()).extractItemFromMenu(0, 1, true).isEmpty(); }
+            @Override public @NotNull ItemStack remove(int amount) { return ((ParafactoryItemStorage)this.getItemHandler()).extractItemFromMenu(0, amount, false); }
         });
         for (int i = 0; i < 9; i++)
             this.addSlot(new SlotItemHandler(blockEntity.inventory, i + 1, 196 + (i % 3) * 18, 8 + i / 3 * 18));

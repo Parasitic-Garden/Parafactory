@@ -10,12 +10,15 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.energy.IEnergyStorage;
+import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.capability.templates.EmptyFluidHandler;
 import net.minecraftforge.items.IItemHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -26,8 +29,10 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
     public final ParafactoryEnergyStorage energy = new ParafactoryEnergyStorage(20000000, 10000000, this);
     public final LazyOptional<IEnergyStorage> energyCapability = LazyOptional.of(() -> this.energy);
 
-    public final ParafactoryItemHandler inventory = new ParafactoryItemHandler(1, 9, this);
+    public final ParafactoryItemStorage inventory = new ParafactoryItemStorage(1, 9, this);
     public final LazyOptional<IItemHandler> inventoryCapability = LazyOptional.of(() -> this.inventory);
+
+    public final IFluidHandler fluidStorage = new EmptyFluidHandler();
 
     public final ContainerData integerData = new ContainerData() {
         @Override
@@ -83,5 +88,15 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
 
         this.energy.deserializeNBT(tag.get("parafactory_energy"));
         this.inventory.deserializeNBT(tag.getCompound("parafactory_inventory"));
+    }
+
+
+
+    public void tick(Level level, BlockPos position, BlockState blockState) {
+        if (level.isClientSide()) return;
+
+
+
+        this.setChanged();
     }
 }

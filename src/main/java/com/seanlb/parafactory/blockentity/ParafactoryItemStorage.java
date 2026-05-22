@@ -5,11 +5,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 
-public class ParafactoryItemHandler extends ItemStackHandler {
+public class ParafactoryItemStorage extends ItemStackHandler {
     public int inputSize;
     public int outputSize;
     public BlockEntity blockEntity;
-    public ParafactoryItemHandler(int inputSize, int outputSize, BlockEntity blockEntity) {
+    public ParafactoryItemStorage(int inputSize, int outputSize, BlockEntity blockEntity) {
         super(inputSize + outputSize);
         this.inputSize = inputSize;
         this.outputSize = outputSize;
