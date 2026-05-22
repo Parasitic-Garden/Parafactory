@@ -2,7 +2,6 @@ package com.seanlb.parafactory.mixin;
 
 
 import com.seanlb.parafactory.recipe.BeckonBlockConversionRecipe;
-import com.seanlb.parafactory.recipe.ResourceLocationContainer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -32,7 +31,7 @@ public abstract class MixinBlockConversionManager {
         var blockId = ForgeRegistries.BLOCKS.getKey(originalBlock);
         if (blockId == null) { callbackInfoReturnable.setReturnValue(false); return; }
 
-        var container = new ResourceLocationContainer();
+        var container = new BeckonBlockConversionRecipe.BeckonBlockConversionRecipeContainer();
         container.resourceLocation = blockId;
         var recipeOptional = level.getRecipeManager().getRecipeFor(BeckonBlockConversionRecipe.TYPE, container, level);
         if (recipeOptional.isEmpty()) { callbackInfoReturnable.setReturnValue(false); return; }

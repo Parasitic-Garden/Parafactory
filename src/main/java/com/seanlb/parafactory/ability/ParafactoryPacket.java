@@ -5,7 +5,6 @@ import com.seanlb.parafactory.Parafactory;
 import com.seanlb.parafactory.mixininterface.IParafactoryEvolutionManager;
 import com.seanlb.parafactory.mixininterface.IParasitePlayerFoodData;
 import com.seanlb.parafactory.recipe.EntityConsumingRecipe;
-import com.seanlb.parafactory.recipe.EntityContainer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
@@ -18,7 +17,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.PacketDistributor;
@@ -279,7 +277,7 @@ public class ParafactoryPacket {
                     if (matchedEntities.isEmpty()) break;  // Technically this should not happen.
                     var targetEntity = matchedEntities.get(0);
 
-                    var entityContainer = new EntityContainer();
+                    var entityContainer = new EntityConsumingRecipe.EntityConsumingRecipeContainer();
                     entityContainer.entities.add(targetEntity);
                     var recipeOptional = level.getRecipeManager().getRecipeFor(EntityConsumingRecipe.TYPE, entityContainer, level);
                     if (recipeOptional.isEmpty()) {
