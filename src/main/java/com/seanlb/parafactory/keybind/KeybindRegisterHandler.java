@@ -3,7 +3,6 @@ package com.seanlb.parafactory.keybind;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.seanlb.parafactory.Parafactory;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
@@ -16,7 +15,7 @@ import org.lwjgl.glfw.GLFW;
 
 @OnlyIn(Dist.CLIENT)
 @Mod.EventBusSubscriber(modid = Parafactory.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)  // You need to do bus = ... in order to let this thing register. Weird.
-public class ClientDistEventHandler {
+public class KeybindRegisterHandler {
     public static final Lazy<KeyMapping> KEYMAPPING_OPEN_ADAPTION_CONFIGURATION = Lazy.of(() -> new KeyMapping(
             "key.parafactory.open_adaption_configuration_screen",
             KeyConflictContext.IN_GAME,
