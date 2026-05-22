@@ -6,7 +6,10 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -16,7 +19,10 @@ import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class EntityConsumingRecipe implements Recipe<EntityContainer> {
+import javax.annotation.Nonnull;
+import java.util.ArrayList;
+
+public class EntityConsumingRecipe implements Recipe<EntityConsumingRecipe.EntityConsumingRecipeContainer> {
     public static final EntityConsumingRecipeType TYPE = new EntityConsumingRecipeType();
     public ResourceLocation id;
     public int evolutionStageRequirement;
@@ -24,7 +30,7 @@ public class EntityConsumingRecipe implements Recipe<EntityContainer> {
     public int biomass;
 
     @Override
-    public boolean matches(@NotNull EntityContainer container, @NotNull Level level) {
+    public boolean matches(@NotNull EntityConsumingRecipeContainer container, @NotNull Level level) {
         if (level.isClientSide()) return false;
 
         if (container.entities.isEmpty()) return false;
@@ -35,7 +41,7 @@ public class EntityConsumingRecipe implements Recipe<EntityContainer> {
         return targetEntity.getType().equals(this.entity);
     }
 
-    @Override public @NotNull ItemStack assemble(@NotNull EntityContainer container, @NotNull RegistryAccess registryAccess) { return ItemStack.EMPTY; }
+    @Override public @NotNull ItemStack assemble(@NotNull EntityConsumingRecipeContainer container, @NotNull RegistryAccess registryAccess) { return ItemStack.EMPTY; }
     @Override public boolean canCraftInDimensions(int width, int height) { return false; }
     @Override public @NotNull ItemStack getResultItem(@NotNull RegistryAccess registryAccess) { return ItemStack.EMPTY; }
     @Override public @NotNull ResourceLocation getId() { return this.id; }
@@ -75,5 +81,20 @@ public class EntityConsumingRecipe implements Recipe<EntityContainer> {
             assert entityResourceLocation != null;
             buffer.writeResourceLocation(entityResourceLocation);
         }
+    }
+
+    public static class EntityConsumingRecipeContainer implements Container {
+        public ArrayList<Entity> entities = new ArrayList<>();
+
+        // Stolen from: https://github.com/JDKDigital/productive-bees/blob/dev-1.20.0/src/main/java/cy/jdkdigital/productivebees/util/BeeHelper.java#L660
+        @Override public int getContainerSize() { return 1; }
+        @Override public boolean isEmpty() { return this.entities.isEmpty(); }
+        @Nonnull @Override public ItemStack getItem(int i) { return ItemStack.EMPTY; }
+        @Nonnull @Override public ItemStack removeItem(int i, int i1) { return ItemStack.EMPTY; }
+        @Nonnull @Override public ItemStack removeItemNoUpdate(int i) { return ItemStack.EMPTY; }
+        @Override public void setItem(int i, @Nonnull ItemStack itemStack) { }
+        @Override public void setChanged() { }
+        @Override public boolean stillValid(@Nonnull Player playerEntity) { return false; }
+        @Override public void clearContent() { this.entities.clear(); }
     }
 }

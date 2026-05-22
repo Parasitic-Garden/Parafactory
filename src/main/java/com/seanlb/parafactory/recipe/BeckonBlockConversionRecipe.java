@@ -5,6 +5,8 @@ import com.seanlb.parafactory.Parafactory;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -13,14 +15,16 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class BeckonBlockConversionRecipe implements Recipe<ResourceLocationContainer> {
+import javax.annotation.Nonnull;
+
+public class BeckonBlockConversionRecipe implements Recipe<BeckonBlockConversionRecipe.BeckonBlockConversionRecipeContainer> {
     public static final BeckonBlockConversionRecipeType TYPE = new BeckonBlockConversionRecipeType();
     public ResourceLocation id;
     public int evolutionStageRequirement;
     public ResourceLocation inputBlockId;
     public ResourceLocation outputBlockId;
 
-    @Override public boolean matches(@NotNull ResourceLocationContainer container, @NotNull Level level) {
+    @Override public boolean matches(@NotNull BeckonBlockConversionRecipe.BeckonBlockConversionRecipeContainer container, @NotNull Level level) {
         if (level.isClientSide()) return false;
 
         if (container.isEmpty()) return false;
@@ -29,7 +33,7 @@ public class BeckonBlockConversionRecipe implements Recipe<ResourceLocationConta
         return this.inputBlockId.equals(inputBlockId);
     }
 
-    @Override public @NotNull ItemStack assemble(@NotNull ResourceLocationContainer container, @NotNull RegistryAccess registryAccess) { return ItemStack.EMPTY; }
+    @Override public @NotNull ItemStack assemble(@NotNull BeckonBlockConversionRecipe.BeckonBlockConversionRecipeContainer container, @NotNull RegistryAccess registryAccess) { return ItemStack.EMPTY; }
     @Override public boolean canCraftInDimensions(int width, int height) { return false; }
     @Override public @NotNull ItemStack getResultItem(@NotNull RegistryAccess registryAccess) { return ItemStack.EMPTY; }
     @Override public @NotNull ResourceLocation getId() { return this.id; }
@@ -68,5 +72,21 @@ public class BeckonBlockConversionRecipe implements Recipe<ResourceLocationConta
             buffer.writeResourceLocation(recipe.inputBlockId);
             buffer.writeResourceLocation(recipe.outputBlockId);
         }
+    }
+
+    public static class BeckonBlockConversionRecipeContainer implements Container {
+        @Nullable public ResourceLocation resourceLocation;
+
+        // Stolen from: https://github.com/JDKDigital/productive-bees/blob/dev-1.20.0/src/main/java/cy/jdkdigital/productivebees/util/BeeHelper.java#L660
+        @Override public int getContainerSize() { return 1; }
+        @Override public boolean isEmpty() { return this.resourceLocation == null; }
+        @Nonnull
+        @Override public ItemStack getItem(int i) { return ItemStack.EMPTY; }
+        @Nonnull @Override public ItemStack removeItem(int i, int i1) { return ItemStack.EMPTY; }
+        @Nonnull @Override public ItemStack removeItemNoUpdate(int i) { return ItemStack.EMPTY; }
+        @Override public void setItem(int i, @Nonnull ItemStack itemStack) { }
+        @Override public void setChanged() { }
+        @Override public boolean stillValid(@Nonnull Player playerEntity) { return false; }
+        @Override public void clearContent() { this.resourceLocation = null; }
     }
 }
