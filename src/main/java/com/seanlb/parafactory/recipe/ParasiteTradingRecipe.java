@@ -4,20 +4,28 @@ import com.google.gson.JsonObject;
 import com.seanlb.parafactory.Parafactory;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.crafting.CraftingHelper;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.tdddd.epca.impl.data.EvolutionManager;
+import org.tdddd.epca.impl.entity.IParasite;
 
+@Mod.EventBusSubscriber(modid = Parafactory.MODID)
 public class ParasiteTradingRecipe implements Recipe<SimpleContainer> {
     public static final ParasiteTradingRecipeType TYPE = new ParasiteTradingRecipeType();
     public ResourceLocation id;
@@ -25,6 +33,48 @@ public class ParasiteTradingRecipe implements Recipe<SimpleContainer> {
     public ItemStack input;
     public int evolutionStageRequirement;
     public EntityType<?> entity;
+
+    @SubscribeEvent
+    public static void onPlayerEntityInteract(PlayerInteractEvent.EntityInteract event) {
+        var level = event.getLevel();
+        if (level.isClientSide()) return;
+
+        var itemInHand = event.getItemStack();
+        if (itemInHand.isEmpty()) return;
+
+        var container = new SimpleContainer(1);
+        container.addItem(itemInHand);
+        var optionalRecipe = level.getRecipeManager().getRecipeFor(ParasiteTradingRecipe.TYPE, container, level);
+
+        if (optionalRecipe.isEmpty()) return;
+        var recipe = optionalRecipe.get();
+
+        var target = event.getTarget();
+        if (!(target instanceof IParasite)) return;  // We might not want to inform the player when the interaction happens to a non-parasite.
+
+        var player = event.getEntity();
+        if (target.getType() != recipe.entity) {
+            player.displayClientMessage(Component.translatable(
+                            "message.parafactory.parasite_trading.incorrect_parasite",
+                            recipe.input.getDisplayName(), recipe.output.getDisplayName(), recipe.entity.getDescription(), target.getType().getDescription()),
+                    true);
+            return;
+        }
+        var currentEvolutionStage = EvolutionManager.forDimension((ServerLevel) level).getStage();
+        if (currentEvolutionStage < recipe.evolutionStageRequirement) {
+            player.displayClientMessage(Component.translatable(
+                            "message.parafactory.parasite_trading.insufficient_evolution_stage",
+                            recipe.input.getDisplayName(), recipe.output.getDisplayName(), recipe.evolutionStageRequirement, currentEvolutionStage),
+                    true);
+            return;
+        }
+
+        assert itemInHand.getCount() >= recipe.input.getCount();
+        itemInHand.shrink(recipe.input.getCount());
+        level.addFreshEntity(new ItemEntity(level, target.getX(), target.getY(), target.getZ(), recipe.output.copy()));
+    }
+
+
 
     @Override
     public boolean matches(@NotNull SimpleContainer container, @NotNull Level level) {

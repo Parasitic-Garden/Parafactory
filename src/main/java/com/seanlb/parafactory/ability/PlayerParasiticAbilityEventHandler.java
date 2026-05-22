@@ -1,45 +1,34 @@
-package com.seanlb.parafactory.event;
+package com.seanlb.parafactory.ability;
 
 import com.seanlb.parafactory.Config;
 import com.seanlb.parafactory.Parafactory;
-import com.seanlb.parafactory.ability.ParasiteAbilityCapability;
-import com.seanlb.parafactory.ability.ParafactoryPacket;
 import com.seanlb.parafactory.item.ParasiteCommandWand;
 import com.seanlb.parafactory.mixininterface.IParafactoryEvolutionManager;
-import com.seanlb.parafactory.recipe.ParasiteTradingRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.network.PacketDistributor;
 import org.tdddd.epca.impl.data.EvolutionManager;
 import org.tdddd.epca.impl.effects.ModEffects;
 import org.tdddd.epca.impl.entity.IParasite;
 import org.tdddd.epca.impl.sounds.ModSoundEvents;
-import pokefenn.totemic.init.ModItems;
 
 // The parasite damage and adaptation is handled in DamageAdaptation::onLivingHurt
 // Currently, the player will not be affected because getEntityConfig(entity) will return null.
@@ -51,7 +40,7 @@ import pokefenn.totemic.init.ModItems;
 // Currently, we are implementing our own adaptation as it is more flexible and controllable (and more creative features).
 // Another important reason is that the epca codebase itself is very fucked up. They used C-style singleton AND public static singleton. wtf?
 @Mod.EventBusSubscriber(modid = Parafactory.MODID)
-public class PlayerEventHandler {
+public class PlayerParasiticAbilityEventHandler {
     @SubscribeEvent
     public static void onLivingDamage(LivingDamageEvent event) {
         if (!(event.getEntity() instanceof Player player)) return;
@@ -144,118 +133,6 @@ public class PlayerEventHandler {
     }
 
     @SubscribeEvent
-    public static void onPlayerEntityInteract(PlayerInteractEvent.EntityInteract event) {
-        var level = event.getLevel();
-        if (level.isClientSide()) return;
-
-        // Parasite Trading recipes
-        var itemInHand = event.getItemStack();
-        if (itemInHand.isEmpty()) return;
-
-        var container = new SimpleContainer(1);
-        container.addItem(itemInHand);
-        var optionalRecipe = level.getRecipeManager().getRecipeFor(ParasiteTradingRecipe.TYPE, container, level);
-
-        if (optionalRecipe.isEmpty()) return;
-        var recipe = optionalRecipe.get();
-
-        var target = event.getTarget();
-        if (!(target instanceof IParasite)) return;  // We might not want to inform the player when the interaction happens to a non-parasite.
-
-        var player = event.getEntity();
-        if (target.getType() != recipe.entity) {
-            player.displayClientMessage(Component.translatable(
-                    "message.parafactory.parasite_trading.incorrect_parasite",
-                    recipe.input.getDisplayName(), recipe.output.getDisplayName(), recipe.entity.getDescription(), target.getType().getDescription()),
-                true);
-            return;
-        }
-        var currentEvolutionStage = EvolutionManager.forDimension((ServerLevel) level).getStage();
-        if (currentEvolutionStage < recipe.evolutionStageRequirement) {
-            player.displayClientMessage(Component.translatable(
-                    "message.parafactory.parasite_trading.insufficient_evolution_stage",
-                    recipe.input.getDisplayName(), recipe.output.getDisplayName(), recipe.evolutionStageRequirement, currentEvolutionStage),
-                true);
-            return;
-        }
-
-        assert itemInHand.getCount() >= recipe.input.getCount();
-        itemInHand.shrink(recipe.input.getCount());
-        level.addFreshEntity(new ItemEntity(level, target.getX(), target.getY(), target.getZ(), recipe.output.copy()));
-    }
-
-    @SubscribeEvent
-    public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-        var player = event.getEntity();
-        var level = player.level();
-        if (level.isClientSide()) return;
-        assert player instanceof ServerPlayer;
-
-        ParafactoryPacket.sendInitPacketToPlayer(player);
-    }
-
-    @SubscribeEvent
-    public static void onClone(PlayerEvent.Clone event) {
-        if (!event.isWasDeath()) return;  // Returning from end will not annihilate the player's capability. No need to copy. https://docs.minecraftforge.net/en/1.21.x/datastorage/capabilities/#persisting-across-player-deaths
-
-        var original = event.getOriginal();
-        var clone = event.getEntity();
-        original.reviveCaps();  // WTF?
-
-        var originalCapabilityOptional = original.getCapability(ParasiteAbilityCapability.TYPE).resolve();
-        if (originalCapabilityOptional.isEmpty()) return;
-        var cloneCapabilityOptional = clone.getCapability(ParasiteAbilityCapability.TYPE).resolve();
-        if (cloneCapabilityOptional.isEmpty()) return;
-
-        var oldCapability = originalCapabilityOptional.get();
-        var newCapability = cloneCapabilityOptional.get();
-        // We are not copying over the biomass intentionally. Might copy over if (keepInventory)?
-        newCapability.maxBiomass = oldCapability.maxBiomass;
-        newCapability.damageAdaption.putAll(oldCapability.damageAdaption);
-        newCapability.adaptionPoints = oldCapability.adaptionPoints;
-        newCapability.maxHivemindTargetRange = oldCapability.maxHivemindTargetRange;
-
-        original.invalidateCaps();  // WTF?
-    }
-
-    @SubscribeEvent
-    public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
-        var player = event.getEntity();
-        if (player.level().isClientSide()) return;
-
-        ParafactoryPacket.sendInitPacketToPlayer(player);
-    }
-
-    @SubscribeEvent
-    public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
-        var item = event.getItemStack();
-        if (!item.is(ModItems.totem_whittling_knife.get())) return;
-
-        var player = event.getEntity();
-        var level = player.level();
-        if (level.isClientSide()) return;
-
-        var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE).resolve();
-        if (capabilityOptional.isEmpty()) return;
-        var capability = capabilityOptional.get();
-
-        if (capability.biomass < 20) {
-            player.displayClientMessage(Component.translatable("message.parafactory.interop.totemic_knife_cut"), true);
-            return;
-        }
-
-        capability.biomass -= 20;
-        var packet = new ParafactoryPacket();
-        packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_UpdateBiomass;
-        packet.biomass = capability.biomass;
-        assert player instanceof ServerPlayer;
-        Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer)player), packet);
-
-        level.addFreshEntity(new ItemEntity(level, player.getX(), player.getY(), player.getZ(), new ItemStack(org.tdddd.epca.impl.items.ModItems.INFESTED_FLESH.get())));
-        level.playSound(null, player.blockPosition(), ModSoundEvents.INCOMPLETE_FORM_IDLE3.get(), SoundSource.PLAYERS);
-    }
-
-    @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         var player = event.player;
         var level = player.level();
@@ -286,9 +163,9 @@ public class PlayerEventHandler {
     }
 
     public static class ParasiteFollowPlayerGoal extends Goal {  // @gippity: partially generated by gpt, but with modification to remove garbage
-        private final double speed;
-        private final Player player;
-        private final PathfinderMob parasite;  // Guess why this is here? OOP! The encapsulation boundary is real!
+        public final double speed;
+        public final Player player;
+        public final PathfinderMob parasite;  // Guess why this is here? OOP! The encapsulation boundary is real!
 
         public ParasiteFollowPlayerGoal(Player player, double speed, PathfinderMob parasite) {
             this.player = player;

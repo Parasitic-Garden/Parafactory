@@ -21,7 +21,7 @@ import net.minecraftforge.registries.RegistryObject;
 import org.tdddd.epca.impl.data.EvolutionManager;
 import org.tdddd.epca.impl.sounds.ModSoundEvents;
 
-@Mod.EventBusSubscriber
+@Mod.EventBusSubscriber(modid = Parafactory.MODID)
 public class ParafactoryCommands {
     // It's very obvious that a command is a tree: every node represent an argument, and the command may branch and in the end reaches a leaf node.
     // The leaf node is the "executes" part.
