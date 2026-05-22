@@ -1,6 +1,9 @@
-package com.seanlb.parafactory.recipe;
+package com.seanlb.parafactory.interop;
 
 import com.seanlb.parafactory.Parafactory;
+import com.seanlb.parafactory.recipe.BeckonBlockConversionRecipe;
+import com.seanlb.parafactory.recipe.EntityConsumingRecipe;
+import com.seanlb.parafactory.recipe.ParasiteTradingRecipe;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
