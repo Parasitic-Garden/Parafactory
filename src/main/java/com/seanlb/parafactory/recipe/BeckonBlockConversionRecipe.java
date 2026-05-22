@@ -80,8 +80,7 @@ public class BeckonBlockConversionRecipe implements Recipe<BeckonBlockConversion
         // Stolen from: https://github.com/JDKDigital/productive-bees/blob/dev-1.20.0/src/main/java/cy/jdkdigital/productivebees/util/BeeHelper.java#L660
         @Override public int getContainerSize() { return 1; }
         @Override public boolean isEmpty() { return this.resourceLocation == null; }
-        @Nonnull
-        @Override public ItemStack getItem(int i) { return ItemStack.EMPTY; }
+        @Nonnull @Override public ItemStack getItem(int i) { return ItemStack.EMPTY; }
         @Nonnull @Override public ItemStack removeItem(int i, int i1) { return ItemStack.EMPTY; }
         @Nonnull @Override public ItemStack removeItemNoUpdate(int i) { return ItemStack.EMPTY; }
         @Override public void setItem(int i, @Nonnull ItemStack itemStack) { }
