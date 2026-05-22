@@ -9,7 +9,8 @@ public class ParafactoryItemStorage extends ItemStackHandler {
     public int inputSize;
     public int outputSize;
     public BlockEntity blockEntity;
-    public ParafactoryItemStorage(int inputSize, int outputSize, BlockEntity blockEntity) {
+
+    public ParafactoryItemStorage(BlockEntity blockEntity, int inputSize, int outputSize) {
         super(inputSize + outputSize);
         this.inputSize = inputSize;
         this.outputSize = outputSize;

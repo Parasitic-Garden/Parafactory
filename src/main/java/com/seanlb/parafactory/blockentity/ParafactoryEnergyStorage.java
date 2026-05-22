@@ -5,7 +5,8 @@ import net.minecraftforge.energy.EnergyStorage;
 
 public class ParafactoryEnergyStorage extends EnergyStorage {
     public BlockEntity blockEntity;
-    public ParafactoryEnergyStorage(int capacity, int maxReceive, BlockEntity blockEntity) {
+
+    public ParafactoryEnergyStorage(BlockEntity blockEntity, int capacity, int maxReceive) {
         super(capacity, maxReceive, Integer.MAX_VALUE);
         this.blockEntity = blockEntity;
     }
@@ -16,6 +17,7 @@ public class ParafactoryEnergyStorage extends EnergyStorage {
         if (super.extractEnergy(amount, true) == amount) {
             super.extractEnergy(amount, false);
             blockEntity.setChanged();
+            ((ISynchronizedParafactoryBlockEntity)this.blockEntity).syncData();
             return true;
         }
         return false;
@@ -25,7 +27,10 @@ public class ParafactoryEnergyStorage extends EnergyStorage {
     @Override
     public int receiveEnergy(int maxReceive, boolean simulate) {
         var receivedEnergyAmount = super.receiveEnergy(maxReceive, simulate);
-        if (!simulate && receivedEnergyAmount > 0) this.blockEntity.setChanged();
+        if (!simulate && receivedEnergyAmount > 0) {
+            this.blockEntity.setChanged();
+            ((ISynchronizedParafactoryBlockEntity)this.blockEntity).syncData();
+        }
         return receivedEnergyAmount;
     }
 }

@@ -25,7 +25,8 @@ public class BiomassDissolverMenu extends AbstractContainerMenu {
         });
         for (int i = 0; i < 9; i++)
             this.addSlot(new SlotItemHandler(blockEntity.inventory, i + 1, 196 + (i % 3) * 18, 8 + i / 3 * 18));
-        this.addDataSlots(this.blockEntity.integerData);
+
+        this.blockEntity.syncData();
     }
 
     public BiomassDissolverMenu(int windowId, Inventory playerInventory, FriendlyByteBuf buffer) {  // Client constructor

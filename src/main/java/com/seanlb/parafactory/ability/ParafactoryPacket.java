@@ -2,10 +2,12 @@ package com.seanlb.parafactory.ability;
 
 import com.seanlb.parafactory.Config;
 import com.seanlb.parafactory.Parafactory;
+import com.seanlb.parafactory.blockentity.BiomassDissolverBlockEntity;
 import com.seanlb.parafactory.mixininterface.IParafactoryEvolutionManager;
 import com.seanlb.parafactory.mixininterface.IParasitePlayerFoodData;
 import com.seanlb.parafactory.recipe.EntityConsumingRecipe;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -18,12 +20,14 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
+import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.PacketDistributor;
 import org.tdddd.epca.impl.data.EvolutionManager;
 import org.tdddd.epca.impl.entity.IParasite;
 import org.tdddd.epca.impl.sounds.ModSoundEvents;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -39,12 +43,19 @@ public class ParafactoryPacket {
     public ParafactoryPacketType type = ParafactoryPacketType.Undefined;
     public int biomass = -1;
     public int maxBiomass = -1;
-    public Map<ResourceLocation, Integer> damageAdaption = new HashMap<>();
     public int adaptionPoints = -1;
     public UUID hivemindTargetEntityUuid = UUID.randomUUID();
     public int maxHivemindTargetRange = -1;
     public UUID consumeEntityTarget = UUID.randomUUID();
     public boolean attractParasiteToggle = false;
+
+    public BlockPos biomassDissolverPosition = BlockPos.ZERO;
+    public ArrayList<FluidStack> biomassDissolverFluidStorageFluidStacks = new ArrayList<>();
+    public int biomassDissolverStoredEnergy = 0;
+
+    public Map<ResourceLocation, Integer> damageAdaption = new HashMap<>();
+
+
 
     public ParafactoryPacket() {}
 
@@ -57,6 +68,11 @@ public class ParafactoryPacket {
         this.maxHivemindTargetRange = buffer.readInt();
         this.consumeEntityTarget = buffer.readUUID();
         this.attractParasiteToggle = buffer.readBoolean();
+
+        this.biomassDissolverPosition = buffer.readBlockPos();
+        var biomassDissolverFluidStorageFluidStacksCount = buffer.readInt();
+        for (int i = 0; i < biomassDissolverFluidStorageFluidStacksCount; i++) this.biomassDissolverFluidStorageFluidStacks.add(buffer.readFluidStack());
+        this.biomassDissolverStoredEnergy = buffer.readInt();
 
         var damageAdaptionEntryCount = buffer.readInt();
         for (int i = 0; i < damageAdaptionEntryCount; i++) this.damageAdaption.put(buffer.readResourceLocation(), buffer.readInt());
@@ -71,6 +87,11 @@ public class ParafactoryPacket {
         buffer.writeInt(this.maxHivemindTargetRange);
         buffer.writeUUID(this.consumeEntityTarget);
         buffer.writeBoolean(this.attractParasiteToggle);
+
+        buffer.writeBlockPos(this.biomassDissolverPosition);
+        buffer.writeInt(this.biomassDissolverFluidStorageFluidStacks.size());
+        for (var it : this.biomassDissolverFluidStorageFluidStacks) buffer.writeFluidStack(it);
+        buffer.writeInt(this.biomassDissolverStoredEnergy);
 
         buffer.writeInt(this.damageAdaption.size());
         for (var it : this.damageAdaption.entrySet()) {
@@ -113,7 +134,7 @@ public class ParafactoryPacket {
             // most of these should have some form of data validation, but considering that this mod is specially made for the modpack, it's not very necessary.
             // @warn: For future programmers who want to separate out some functions out of this mod, please remember to add data validation.
             switch (this.type) {
-                case ServerToClient_Initialize: {  // remember to edit PlayerEventHandler::onPlayerLoggedIn.
+                case ServerToClient_Initialize: {  // remember to edit PlayerParasiticAbilityEventHandler::onPlayerLoggedIn.
                     assert isDirectionServerToClient;
                     var player = Minecraft.getInstance().player;
                     assert player != null;
@@ -171,6 +192,22 @@ public class ParafactoryPacket {
                     assert player != null;
                     var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE);
                     capabilityOptional.ifPresent(capability -> capability.attractParasitesToggle = this.attractParasiteToggle);
+                    break;
+                }
+
+
+
+                case ServerToClient_SynchronizeBlockEntityData_BiomassDissolver: {
+                    assert isDirectionServerToClient;
+                    var level = Minecraft.getInstance().level;
+                    assert level != null;
+                    var biomassDissolverBlockEntity = (BiomassDissolverBlockEntity)level.getBlockEntity(this.biomassDissolverPosition);
+                    if (biomassDissolverBlockEntity == null) break;
+
+                    biomassDissolverBlockEntity.energyStorage.setEnergy(this.biomassDissolverStoredEnergy);
+                    for (int i = 0; i < this.biomassDissolverFluidStorageFluidStacks.size(); i++)
+                        biomassDissolverBlockEntity.fluidStorage.fluidStacks.set(i, this.biomassDissolverFluidStorageFluidStacks.get(i));
+
                     break;
                 }
 
@@ -326,6 +363,8 @@ public class ParafactoryPacket {
         ServerToClient_UpdateAdaptionPoints,
         ServerToClient_UpdateMaxHivemindTargetRange,
         ServerToClient_UpdateAttractParasitesToggle,
+
+        ServerToClient_SynchronizeBlockEntityData_BiomassDissolver,
 
         ClientToServer_ConfigureAdaption,
         ClientToServer_HivemindTarget,

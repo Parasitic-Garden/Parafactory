@@ -12,8 +12,6 @@ import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.drawable.IDrawableAnimated;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
-import mezz.jei.api.gui.placement.HorizontalAlignment;
-import mezz.jei.api.gui.placement.VerticalAlignment;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeType;
@@ -224,7 +222,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
         public IDrawable icon;
         public Font font;
         public IDrawableAnimated progressBar;
-        public ArrayList<IDrawableAnimated> liquidInjectBar = new ArrayList<>();
+        public ArrayList<IDrawableAnimated> fluidInjectAnimation = new ArrayList<>();
 
         public ResourceLocation backgroundLocation = ResourceLocation.parse("parafactory:textures/gui/biomass_dissolver_jei.png");
 
@@ -237,16 +235,16 @@ public class ParafactoryJeiPlugin implements IModPlugin {
                     guiHelper.drawableBuilder(this.backgroundLocation, 30, 5, 160, 6).setTextureSize(280, 256).build(),
                     40, IDrawableAnimated.StartDirection.LEFT, false);
 
-            this.liquidInjectBar.add(guiHelper.createAnimatedDrawable(
+            this.fluidInjectAnimation.add(guiHelper.createAnimatedDrawable(
                     guiHelper.drawableBuilder(this.backgroundLocation, 0, 208, 80, 13).setTextureSize(280, 256).build(),
                     40, IDrawableAnimated.StartDirection.LEFT, false));
-            this.liquidInjectBar.add(guiHelper.createAnimatedDrawable(
+            this.fluidInjectAnimation.add(guiHelper.createAnimatedDrawable(
                     guiHelper.drawableBuilder(this.backgroundLocation, 0, 224, 64, 21).setTextureSize(280, 256).build(),
                     40, IDrawableAnimated.StartDirection.LEFT, false));
-            this.liquidInjectBar.add(guiHelper.createAnimatedDrawable(
+            this.fluidInjectAnimation.add(guiHelper.createAnimatedDrawable(
                     guiHelper.drawableBuilder(this.backgroundLocation, 96, 208, 48, 29).setTextureSize(280, 256).build(),
                     40, IDrawableAnimated.StartDirection.LEFT, false));
-            this.liquidInjectBar.add(guiHelper.createAnimatedDrawable(
+            this.fluidInjectAnimation.add(guiHelper.createAnimatedDrawable(
                     guiHelper.drawableBuilder(this.backgroundLocation, 160, 208, 32, 37).setTextureSize(280, 256).build(),
                     40, IDrawableAnimated.StartDirection.LEFT, false));
         }
@@ -283,7 +281,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
             graphics.blit(this.backgroundLocation, 238, 102, 0, 259, 118, 10, 74, 280, 256);
 
             this.progressBar.draw(graphics, 30, 13);
-            for (int i = 0; i < recipe.fluidInputs.size(); i++) this.liquidInjectBar.get(i).draw(graphics, 47 + 24 * i, 20);
+            for (int i = 0; i < recipe.fluidInputs.size(); i++) this.fluidInjectAnimation.get(i).draw(graphics, 47 + 24 * i, 20);
 
             if (mouseX >= 238 && mouseX <= 247 && mouseY >= 102 && mouseY <= 175)
                 graphics.renderTooltip(this.font,
