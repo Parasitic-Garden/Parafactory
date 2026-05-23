@@ -32,6 +32,11 @@ import java.util.ArrayList;
 public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProvider, ISynchronizedParafactoryBlockEntity {
     public BiomassDissolverBlockEntity(BlockPos blockPosition, BlockState blockState) { super(Parafactory.BIOMASS_DISSOLVER_BLOCK_ENTITY.get(), blockPosition, blockState); }
 
+    @Override public @NotNull Component getDisplayName() { return Component.translatable("block.parafactory.biomass_dissolver"); }
+    @Override public @Nullable AbstractContainerMenu createMenu(int windowId, @NotNull Inventory playerInventory, @NotNull Player player) { return new BiomassDissolverMenu(windowId, playerInventory, this); }
+
+
+
     public final ParafactoryEnergyStorage energyStorage = new ParafactoryEnergyStorage(this, 20000000, 10000000);
     public final LazyOptional<IEnergyStorage> energyCapability = LazyOptional.of(() -> this.energyStorage);
 
@@ -40,11 +45,6 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
 
     public final ParafactoryFluidStorage fluidStorage = new ParafactoryFluidStorage(this, 4000, 4000, 4000, 4000);
     public final LazyOptional<IFluidHandler> fluidCapability = LazyOptional.of(() -> this.fluidStorage);
-
-
-
-    @Override public @NotNull Component getDisplayName() { return Component.translatable("block.parafactory.biomass_dissolver"); }
-    @Override public @Nullable AbstractContainerMenu createMenu(int windowId, @NotNull Inventory playerInventory, @NotNull Player player) { return new BiomassDissolverMenu(windowId, playerInventory, this); }
 
     @Override
     public <T> @NotNull LazyOptional<T> getCapability(@NotNull final Capability<T> capability, final @Nullable Direction side) {
