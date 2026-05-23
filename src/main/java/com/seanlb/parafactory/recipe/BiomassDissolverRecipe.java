@@ -37,14 +37,14 @@ public class BiomassDissolverRecipe implements Recipe<BiomassDissolverRecipe.Bio
         if (level.isClientSide()) return false;
 
         if (container.getContainerSize() < fluidInputs.size() + 1) return false;
-        var itemInput = container.itemInput;
-        var fluidInputs = container.fluidInputs;
+        var containerItemInput = container.itemInput;
+        var containerFluidInputs = container.fluidInputs;
 
         assert level instanceof ServerLevel;
-        var itemMatch = ItemStack.isSameItem(itemInput, this.itemInput) && itemInput.getCount() >= this.itemInput.getCount();
+        var itemMatch = ItemStack.isSameItem(containerItemInput, this.itemInput) && containerItemInput.getCount() >= this.itemInput.getCount();
         var fluidMatch = true;
-        for (var fluidInput : fluidInputs) {
-            if (this.fluidInputs.stream().noneMatch(requiredFluid -> requiredFluid.getFluid().isSame(fluidInput.getFluid()) && requiredFluid.getAmount() <= fluidInput.getAmount())) {
+        for (var it : this.fluidInputs) {
+            if (containerFluidInputs.stream().noneMatch(providedFluid -> providedFluid.getFluid().isSame(it.getFluid()) && providedFluid.getAmount() >= it.getAmount())) {
                 fluidMatch = false;
                 break;
             }
