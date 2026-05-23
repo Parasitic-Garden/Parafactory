@@ -2,15 +2,18 @@ package com.seanlb.parafactory.blockentity;
 
 import com.seanlb.parafactory.Parafactory;
 import com.seanlb.parafactory.ability.ParafactoryPacket;
+import com.seanlb.parafactory.recipe.BiomassDissolverRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,6 +26,8 @@ import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
 
 public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProvider, ISynchronizedParafactoryBlockEntity {
     public BiomassDissolverBlockEntity(BlockPos blockPosition, BlockState blockState) { super(Parafactory.BIOMASS_DISSOLVER_BLOCK_ENTITY.get(), blockPosition, blockState); }
@@ -65,6 +70,11 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
         tag.put("parafactory_energy", this.energyStorage.serializeNBT());
         tag.put("parafactory_inventory", this.inventory.serializeNBT());
         tag.put("parafactory_fluid", this.fluidStorage.serializeNBT());
+
+        if (this.currentRecipe != null) {
+            tag.putString("parafactory_recipe_id", this.currentRecipe.id.toString());
+            tag.putInt("parafactory_recipe_progress", this.recipeProgressTicks);
+        }
     }
 
     @Override
@@ -74,6 +84,11 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
         this.energyStorage.deserializeNBT(tag.get("parafactory_energy"));
         this.inventory.deserializeNBT(tag.getCompound("parafactory_inventory"));
         this.fluidStorage.deserializeNBT(tag.getList("parafactory_fluid", Tag.TAG_COMPOUND));
+
+        if (this.level != null && tag.contains("parafactory_recipe_id")) {
+            this.currentRecipe = (BiomassDissolverRecipe)this.level.getRecipeManager().byKey(ResourceLocation.parse(tag.getString("parafactory_recipe_id"))).orElse(null);
+            this.recipeProgressTicks = tag.getInt("parafactory_recipe_progress");
+        }
     }
 
     public void syncData() {
@@ -85,14 +100,74 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
         packet.biomassDissolverPosition = this.worldPosition;
         packet.biomassDissolverFluidStorageFluidStacks = this.fluidStorage.fluidStacks;
         packet.biomassDissolverStoredEnergy = this.energyStorage.getEnergyStored();
+        if (this.currentRecipe != null) {
+            packet.biomassDissolverCurrentRecipeId = this.currentRecipe.id;
+            packet.biomassDissolverRecipeProgressTicks = this.recipeProgressTicks;
+        }
         Parafactory.NETWORK_CHANNEL.send(PacketDistributor.TRACKING_CHUNK.with(() -> level.getChunkAt(this.worldPosition)), packet);
     }
+
+
+
+    public BiomassDissolverRecipe currentRecipe = null;
+    public int recipeProgressTicks = 0;
+    public int waitForRecipeTicks = 0;
 
     public void tick(Level level, BlockPos position, BlockState blockState) {
         if (level.isClientSide()) return;
 
+        if (currentRecipe == null) {
+            if (this.waitForRecipeTicks < 10) {
+                this.waitForRecipeTicks++; return;
+            }
 
+            this.waitForRecipeTicks = 0;
 
+            if (this.inventory.getItemStacks().get(0).isEmpty()) return;
+            if (this.inventory.getItemStacks().subList(1, 10).stream().noneMatch(ItemStack::isEmpty)) return;
+
+            var container = new BiomassDissolverRecipe.BiomassDissolverRecipeContainer();
+            container.itemInput = this.inventory.getStackInSlot(0);
+            container.fluidInputs.addAll(this.fluidStorage.fluidStacks);
+            var recipeOptional = level.getRecipeManager().getRecipeFor(BiomassDissolverRecipe.TYPE, container, level);
+            if (recipeOptional.isEmpty()) return;
+            var recipe = recipeOptional.get();
+
+            var emptyOutputSlotCount = 0;
+            for (var it : this.inventory.getItemStacks()) if (it.isEmpty()) emptyOutputSlotCount++;  // The input is not empty, so we don't need to care about it.
+            if (emptyOutputSlotCount < recipe.chanceOutputs.size()) return;
+
+            this.currentRecipe = recipe;
+            this.inventory.getItemStacks().get(0).shrink(this.currentRecipe.itemInput.getCount());
+            for (var it : this.currentRecipe.fluidInputs) this.fluidStorage.drain(it, IFluidHandler.FluidAction.EXECUTE);
+            this.syncData();
+            this.setChanged();
+            return;
+        }
+
+        if (this.currentRecipe.durationTicks <= this.recipeProgressTicks) {
+            var outputItemStacks = new ArrayList<ItemStack>();
+            for (var it : this.currentRecipe.chanceOutputs)
+                if (level.random.nextDouble() < it.getA()) outputItemStacks.add(it.getB().copy());
+
+            for (var it : outputItemStacks) {
+                var remainingStackToInsert = it.copy();
+                for (int i = 0; i < this.inventory.outputSize; i++) {
+                    remainingStackToInsert = this.inventory.insertItemWithoutIoRestriction(i + 1, remainingStackToInsert, false);
+                    if (remainingStackToInsert.isEmpty()) break;
+                }
+            }
+
+            this.recipeProgressTicks = 0;
+            this.currentRecipe = null;
+            this.syncData();
+            this.setChanged();
+            return;
+        }
+
+        if (this.energyStorage.machineUseEnergy(this.currentRecipe.energyPerTick)) this.recipeProgressTicks++;
+        else this.recipeProgressTicks = Math.max(this.recipeProgressTicks - 1, 0);
+        this.syncData();
         this.setChanged();
     }
 }

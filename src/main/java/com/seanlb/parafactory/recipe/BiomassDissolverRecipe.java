@@ -36,7 +36,7 @@ public class BiomassDissolverRecipe implements Recipe<BiomassDissolverRecipe.Bio
     @Override public boolean matches(@NotNull BiomassDissolverRecipeContainer container, Level level) {
         if (level.isClientSide()) return false;
 
-        if (container.getContainerSize() == fluidInputs.size() + 1) return false;
+        if (container.getContainerSize() < fluidInputs.size() + 1) return false;
         var itemInput = container.itemInput;
         var fluidInputs = container.fluidInputs;
 

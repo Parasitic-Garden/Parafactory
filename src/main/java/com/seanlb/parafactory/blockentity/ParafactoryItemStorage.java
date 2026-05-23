@@ -1,9 +1,12 @@
 package com.seanlb.parafactory.blockentity;
 
+import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
 
 public class ParafactoryItemStorage extends ItemStackHandler {
     public int inputSize;
@@ -17,7 +20,14 @@ public class ParafactoryItemStorage extends ItemStackHandler {
         this.blockEntity = blockEntity;
     }
 
-    public @NotNull ItemStack extractItemFromMenu(int slot, int amount, boolean simulate) {
+    public NonNullList<ItemStack> getItemStacks() { return this.stacks; }
+
+    public @NotNull ItemStack insertItemWithoutIoRestriction(int slot, @NotNull ItemStack stack, boolean simulate) {
+        var remainingStack = super.insertItem(slot, stack, simulate);
+        if (!simulate && remainingStack.getCount() != stack.getCount()) this.blockEntity.setChanged();
+        return remainingStack;
+    }
+    public @NotNull ItemStack extractItemWithoutIoRestriction(int slot, int amount, boolean simulate) {
         var extractedStack = super.extractItem(slot, amount, simulate);
         if (!simulate && !extractedStack.isEmpty()) this.blockEntity.setChanged();
         return extractedStack;

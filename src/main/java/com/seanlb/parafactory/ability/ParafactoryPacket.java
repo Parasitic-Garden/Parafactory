@@ -5,6 +5,7 @@ import com.seanlb.parafactory.Parafactory;
 import com.seanlb.parafactory.blockentity.BiomassDissolverBlockEntity;
 import com.seanlb.parafactory.mixininterface.IParafactoryEvolutionManager;
 import com.seanlb.parafactory.mixininterface.IParasitePlayerFoodData;
+import com.seanlb.parafactory.recipe.BiomassDissolverRecipe;
 import com.seanlb.parafactory.recipe.EntityConsumingRecipe;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -52,6 +53,8 @@ public class ParafactoryPacket {
     public BlockPos biomassDissolverPosition = BlockPos.ZERO;
     public ArrayList<FluidStack> biomassDissolverFluidStorageFluidStacks = new ArrayList<>();
     public int biomassDissolverStoredEnergy = 0;
+    public ResourceLocation biomassDissolverCurrentRecipeId = null;
+    public int biomassDissolverRecipeProgressTicks = 0;
 
     public Map<ResourceLocation, Integer> damageAdaption = new HashMap<>();
 
@@ -74,6 +77,9 @@ public class ParafactoryPacket {
         for (int i = 0; i < biomassDissolverFluidStorageFluidStacksCount; i++) this.biomassDissolverFluidStorageFluidStacks.add(buffer.readFluidStack());
         this.biomassDissolverStoredEnergy = buffer.readInt();
 
+        this.biomassDissolverRecipeProgressTicks = buffer.readInt();
+        if (buffer.readBoolean()) this.biomassDissolverCurrentRecipeId = buffer.readResourceLocation();
+
         var damageAdaptionEntryCount = buffer.readInt();
         for (int i = 0; i < damageAdaptionEntryCount; i++) this.damageAdaption.put(buffer.readResourceLocation(), buffer.readInt());
     }
@@ -92,6 +98,12 @@ public class ParafactoryPacket {
         buffer.writeInt(this.biomassDissolverFluidStorageFluidStacks.size());
         for (var it : this.biomassDissolverFluidStorageFluidStacks) buffer.writeFluidStack(it);
         buffer.writeInt(this.biomassDissolverStoredEnergy);
+        buffer.writeInt(this.biomassDissolverRecipeProgressTicks);
+        if (this.biomassDissolverCurrentRecipeId != null) {
+            buffer.writeBoolean(true);
+            buffer.writeResourceLocation(this.biomassDissolverCurrentRecipeId);
+        }
+        else buffer.writeBoolean(false);
 
         buffer.writeInt(this.damageAdaption.size());
         for (var it : this.damageAdaption.entrySet()) {
@@ -207,6 +219,9 @@ public class ParafactoryPacket {
                     biomassDissolverBlockEntity.energyStorage.setEnergy(this.biomassDissolverStoredEnergy);
                     for (int i = 0; i < this.biomassDissolverFluidStorageFluidStacks.size(); i++)
                         biomassDissolverBlockEntity.fluidStorage.fluidStacks.set(i, this.biomassDissolverFluidStorageFluidStacks.get(i));
+
+                    biomassDissolverBlockEntity.recipeProgressTicks = this.biomassDissolverRecipeProgressTicks;
+                    biomassDissolverBlockEntity.currentRecipe = (BiomassDissolverRecipe)level.getRecipeManager().byKey(this.biomassDissolverCurrentRecipeId).orElse(null);
 
                     break;
                 }

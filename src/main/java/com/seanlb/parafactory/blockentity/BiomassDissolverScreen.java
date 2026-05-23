@@ -2,11 +2,11 @@ package com.seanlb.parafactory.blockentity;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.seanlb.parafactory.Parafactory;
+import com.seanlb.parafactory.graphics.ParafactoryGraphics;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
@@ -77,6 +77,8 @@ public class BiomassDissolverScreen extends AbstractContainerScreen<BiomassDisso
 
     @Override
     public void renderBg(@NotNull GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+        this.renderBackground(graphics);
+
         graphics.blit(this.backgroundLocation, this.leftPos, this.topPos, 0, 0, 16, 256, 184, 280, 256);
 
         var energyPercentage = 1.0 * this.menu.blockEntity.energyStorage.getEnergyStored() / this.menu.blockEntity.energyStorage.getMaxEnergyStored();
@@ -101,10 +103,23 @@ public class BiomassDissolverScreen extends AbstractContainerScreen<BiomassDisso
                     (color & 0xFF) / 255f,
                     ((color >> 24) & 0xFF) / 255f
             );
-            for (int yOffset = 0; yOffset < renderHeight; yOffset += 16)
-                graphics.blit(this.leftPos + 30 + 24 * i, this.topPos + 25 + 64 - renderHeight + yOffset, 0, 16, Math.min(16, renderHeight - yOffset), sprite);
+            ParafactoryGraphics.drawTiledSprite(graphics, this.leftPos + 30 + 24 * i, this.topPos + 89, 16, renderHeight, sprite);
         }
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+
+
+
+        // Recipe progress
+        var recipe = this.menu.blockEntity.currentRecipe;
+        if (recipe == null) return;
+        var progressProportion = 1.0 * this.menu.blockEntity.recipeProgressTicks / recipe.durationTicks;
+        graphics.blit(this.backgroundLocation, this.leftPos + 30, this.topPos + 13, 0, 30, 5, (int)(progressProportion * 160), 6, 280, 256);
+        switch (recipe.fluidInputs.size()) {  // Intentional case fallthrough.
+            case 4: graphics.blit(this.backgroundLocation, this.leftPos + 119, this.topPos + 20, 0, 160, 208, (int)(progressProportion * 32), 37, 280, 256);
+            case 3: graphics.blit(this.backgroundLocation, this.leftPos + 95, this.topPos + 20, 0, 96, 208, (int)(progressProportion * 48), 29, 280, 256);
+            case 2: graphics.blit(this.backgroundLocation, this.leftPos + 71, this.topPos + 20, 0, 0, 224, (int)(progressProportion * 64), 21, 280, 256);
+            case 1: graphics.blit(this.backgroundLocation, this.leftPos + 47, this.topPos + 20, 0, 0, 208, (int)(progressProportion * 80), 13, 280, 256);
+        }
     }
 
     @SubscribeEvent
