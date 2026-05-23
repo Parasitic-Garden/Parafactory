@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "parafactory:block/biomass_dissolver"
+    }
+  }
+}

@@ -60,13 +60,13 @@ public class Parafactory
 
     /* -------- BLOCKS AND BLOCK ENTITIES -------- */
     public static final RegistryObject<Block> BIOMASS_DISSOLVER_BLOCK =
-            Parafactory.BLOCKS.register("biomass_dissolver", () -> new BiomassDissolverBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)));
+            Parafactory.BLOCKS.register("biomass_dissolver", () -> new BiomassDissolverBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).noOcclusion()));
     public static final RegistryObject<Item> BIOMASS_DISSOLVER_BLOCK_ITEM =
             Parafactory.ITEMS.register("biomass_dissolver", () -> new BlockItem(BIOMASS_DISSOLVER_BLOCK.get(), new Item.Properties()));
     public static final RegistryObject<BlockEntityType<BiomassDissolverBlockEntity>> BIOMASS_DISSOLVER_BLOCK_ENTITY =
-            Parafactory.BLOCK_ENTITIES.register("biomass_dissolver_block_entity", () -> BlockEntityType.Builder.of(BiomassDissolverBlockEntity::new, BIOMASS_DISSOLVER_BLOCK.get()).build(null));
+            Parafactory.BLOCK_ENTITIES.register("biomass_dissolver", () -> BlockEntityType.Builder.of(BiomassDissolverBlockEntity::new, BIOMASS_DISSOLVER_BLOCK.get()).build(null));
     public static final RegistryObject<MenuType<BiomassDissolverMenu>> BIOMASS_DISSOLVER_MENU =
-            Parafactory.MENUS.register("biomass_dissolver_menu", () -> IForgeMenuType.create(BiomassDissolverMenu::new));
+            Parafactory.MENUS.register("biomass_dissolver", () -> IForgeMenuType.create(BiomassDissolverMenu::new));
     /* -------- BLOCKS AND BLOCK ENTITIES -------- */
 
     public static final RegistryObject<CreativeModeTab> PARAFACTORY_TAB = CREATIVE_MODE_TABS.register("parafactory", () -> CreativeModeTab.builder()

@@ -73,6 +73,7 @@ public class BiomassDissolverScreen extends AbstractContainerScreen<BiomassDisso
         }
 
         super.render(graphics, mouseX, mouseY, partialTick);
+        this.renderTooltip(graphics, mouseX, mouseY);
     }
 
     @Override
