@@ -110,7 +110,7 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
 
 
     public BiomassDissolverRecipe currentRecipe = null;
-    public int recipeProgressTicks = 0;
+    public int recipeProgressTicks = 0;  // @hack: We intentionally don't reset recipeProgressTicks when a recipe is found. By this, we can allow continuous recipe processing.
     public int waitForRecipeTicks = 0;
 
     public void tick(Level level, BlockPos position, BlockState blockState) {
