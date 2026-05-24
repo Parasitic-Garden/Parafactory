@@ -2,18 +2,19 @@
   "type": "parafactory:biomass_dissolver",
   "item_input": { "item": "minecraft:rotten_flesh", "count": 4 },
   "fluid_inputs": [
-    { "fluid": "minecraft:lava", "amount": 1000 },
-    { "fluid": "minecraft:water", "amount": 4000 },
-    { "fluid": "epca:acid_solution", "amount": 500 }
+    { "fluid": "minecraft:lava", "amount": 100 },
+    { "fluid": "minecraft:water", "amount": 1000 },
+    { "fluid": "epca:acid_solution", "amount": 300 }
   ],
   "chance_outputs": [
+    { "item": { "item": "minecraft:iron_nugget", "count": 2 }, "chance": 1 },
     { "item": { "item": "epca:infested_flesh", "count": 4 }, "chance": 0.6 },
     { "item": { "item": "epca:infested_flesh", "count": 2 }, "chance": 0.2 },
     { "item": { "item": "epca:infested_slime_ball", "count": 1 }, "chance": 0.1 },
     { "item": { "item": "epca:infested_rubbish", "count": 1 }, "chance": 0.3 },
-    { "item": { "item": "minecraft:iron_nugget", "count": 2 }, "chance": 0.25 },
-    { "item": { "item": "minecraft:gold_nugget", "count": 1 }, "chance": 0.25 }
+    { "item": { "item": "minecraft:iron_ingot", "count": 1 }, "chance": 0.25 },
+    { "item": { "item": "minecraft:gold_nugget", "count": 2 }, "chance": 0.25 }
   ],
   "energy_per_tick": 50000,
-  "duration_ticks": 40
+  "duration_ticks": 100
 }
