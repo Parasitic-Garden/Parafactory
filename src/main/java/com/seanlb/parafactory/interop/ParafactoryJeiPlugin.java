@@ -228,7 +228,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
 
         public BiomassDissolverRecipeCategory(IGuiHelper guiHelper) {
             this.title = Component.translatable("message.parafactory.jei.biomass_dissolver");
-            this.icon = guiHelper.createDrawableItemLike(Parafactory.PARASITE_COMMAND_STICK.get());
+            this.icon = guiHelper.createDrawableItemLike(Parafactory.BIOMASS_DISSOLVER_BLOCK.get());
             this.font = Minecraft.getInstance().font;
 
             this.progressBar = guiHelper.createAnimatedDrawable(

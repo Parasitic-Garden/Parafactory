@@ -1,0 +1,19 @@
+{
+  "type": "parafactory:biomass_dissolver",
+  "item_input": { "item": "minecraft:rotten_flesh", "count": 4 },
+  "fluid_inputs": [
+    { "fluid": "epca:acid_solution", "amount": 500 }
+  ],
+  "chance_outputs": [
+    { "item": { "item": "minecraft:iron_nugget", "count": 2 }, "chance": 1 },
+    { "item": { "item": "minecraft:iron_ingot", "count": 1 }, "chance": 0.15 },
+    { "item": { "item": "minecraft:iron_nugget", "count": 1 }, "chance": 0.8 },
+    { "item": { "item": "minecraft:iron_nugget", "count": 1 }, "chance": 0.5 },
+    { "item": { "item": "minecraft:iron_nugget", "count": 1 }, "chance": 0.25 },
+    { "item": { "item": "minecraft:gold_nugget", "count": 1 }, "chance": 0.7 },
+    { "item": { "item": "minecraft:gold_nugget", "count": 1 }, "chance": 0.2 },
+    { "item": { "item": "minecraft:gold_nugget", "count": 1 }, "chance": 0.05 }
+  ],
+  "energy_per_tick": 50000,
+  "duration_ticks": 100
+}
