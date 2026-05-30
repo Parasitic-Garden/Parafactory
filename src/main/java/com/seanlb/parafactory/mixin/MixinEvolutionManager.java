@@ -93,6 +93,9 @@ public abstract class MixinEvolutionManager implements IParafactoryEvolutionMana
         callbackInfoReturnable.setReturnValue(radius);
     }
 
+    @Inject(method = "getStageIBeckonSpawnChance", at = @At("HEAD"), cancellable = true)
+    public void parafactory$getStageIBeckonSpawnChance(CallbackInfoReturnable<Double> callbackInfoReturnable) { callbackInfoReturnable.setReturnValue(0.0); }
+
     /**
      * @author seanlb
      * @reason bad code
