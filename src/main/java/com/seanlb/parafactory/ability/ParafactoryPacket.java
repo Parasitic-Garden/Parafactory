@@ -272,7 +272,7 @@ public class ParafactoryPacket {
                     }
                     player.displayClientMessage(Component.translatable("message.parafactory.hivemind_target.gather_success", gatherCount, targetEntity.getDisplayName()), true);
 
-                    level.playSound(null, player.blockPosition(), ModSoundEvents.INFESTED_ENDERMAN_SCREAM.get(), SoundSource.PLAYERS);
+                    level.playSound(null, player.blockPosition(), ModSoundEvents.INFESTED_ENDERMAN_SCREAM1.get(), SoundSource.PLAYERS);
 
                     break;
                 }
@@ -299,7 +299,7 @@ public class ParafactoryPacket {
                         newToggleValue = !newToggleValue;
                         if (newToggleValue) {
                             player.displayClientMessage(Component.translatable("message.parafactory.attract_parasites.enabled"), true);
-                            level.playSound(null, player.blockPosition(), ModSoundEvents.INFESTED_ENDERMAN_SCREAM.get(), SoundSource.PLAYERS);
+                            level.playSound(null, player.blockPosition(), ModSoundEvents.INFESTED_ENDERMAN_SCREAM1.get(), SoundSource.PLAYERS);
                         } else
                             player.displayClientMessage(Component.translatable("message.parafactory.attract_parasites.disabled"), true);
                     }
