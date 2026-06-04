@@ -37,14 +37,16 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
 
 
 
-    public final ParafactoryEnergyStorage energyStorage = new ParafactoryEnergyStorage(this, 20000000, 10000000);
+    public final ParafactoryEnergyStorage energyStorage = new ParafactoryEnergyStorage(this, 200000000, 10000000);
     public final LazyOptional<IEnergyStorage> energyCapability = LazyOptional.of(() -> this.energyStorage);
 
-    public final ParafactoryItemStorage inventory = new ParafactoryItemStorage(this, 1, 9);
+    public final ParafactoryItemStorage inventory = new ParafactoryItemStorage(this, 4, 9);
     public final LazyOptional<IItemHandler> inventoryCapability = LazyOptional.of(() -> this.inventory);
 
     public final ParafactoryFluidStorage fluidStorage = new ParafactoryFluidStorage(this, 4000, 4000, 4000, 4000);
     public final LazyOptional<IFluidHandler> fluidCapability = LazyOptional.of(() -> this.fluidStorage);
+
+    public final ParafactoryItemStorage mobModelSlot = new ParafactoryItemStorage(this, 1, 0);
 
     @Override
     public <T> @NotNull LazyOptional<T> getCapability(@NotNull final Capability<T> capability, final @Nullable Direction side) {
@@ -70,6 +72,7 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
         tag.put("parafactory_energy", this.energyStorage.serializeNBT());
         tag.put("parafactory_inventory", this.inventory.serializeNBT());
         tag.put("parafactory_fluid", this.fluidStorage.serializeNBT());
+        tag.put("parafactory_model", this.mobModelSlot.serializeNBT());
 
         if (this.currentRecipe != null) {
             tag.putString("parafactory_recipe_id", this.currentRecipe.id.toString());
@@ -84,6 +87,7 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
         this.energyStorage.deserializeNBT(tag.get("parafactory_energy"));
         this.inventory.deserializeNBT(tag.getCompound("parafactory_inventory"));
         this.fluidStorage.deserializeNBT(tag.getList("parafactory_fluid", Tag.TAG_COMPOUND));
+        this.mobModelSlot.deserializeNBT(tag.getCompound("parafactory_model"));
 
         if (this.level != null && tag.contains("parafactory_recipe_id")) {
             this.currentRecipe = (BiomassDissolverRecipe)this.level.getRecipeManager().byKey(ResourceLocation.parse(tag.getString("parafactory_recipe_id"))).orElse(null);
@@ -124,11 +128,15 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
             this.waitForRecipeTicks = 0;
 
             if (this.inventory.getItemStacks().get(0).isEmpty()) return;
-            if (this.inventory.getItemStacks().subList(1, 10).stream().noneMatch(ItemStack::isEmpty)) return;
+            if (this.inventory.getItemStacks().subList(4, 13).stream().noneMatch(ItemStack::isEmpty)) return;
 
             var container = new BiomassDissolverRecipe.BiomassDissolverRecipeContainer();
             container.itemInput = this.inventory.getStackInSlot(0);
+            container.additionalItemInputs.add(this.inventory.getStackInSlot(1));
+            container.additionalItemInputs.add(this.inventory.getStackInSlot(2));
+            container.additionalItemInputs.add(this.inventory.getStackInSlot(3));
             container.fluidInputs.addAll(this.fluidStorage.fluidStacks);
+
             var recipeOptional = level.getRecipeManager().getRecipeFor(BiomassDissolverRecipe.TYPE, container, level);
             if (recipeOptional.isEmpty()) return;
             var recipe = recipeOptional.get();
@@ -139,6 +147,13 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
 
             this.currentRecipe = recipe;
             this.inventory.getItemStacks().get(0).shrink(this.currentRecipe.itemInput.getCount());
+            for (var it : this.currentRecipe.additionalItemInputs) {
+                for (int i = 0; i < 3; i++) {
+                    var currentAdditionalInputSlot = this.inventory.getStackInSlot(i + 1);
+                    if (ItemStack.isSameItem(currentAdditionalInputSlot, it) && currentAdditionalInputSlot.getCount() >= it.getCount())
+                        currentAdditionalInputSlot.shrink(it.getCount());
+                }
+            }
             for (var it : this.currentRecipe.fluidInputs) this.fluidStorage.drain(it, IFluidHandler.FluidAction.EXECUTE);
             this.syncData();
             this.setChanged();
@@ -153,7 +168,7 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
             for (var it : outputItemStacks) {
                 var remainingStackToInsert = it.copy();
                 for (int i = 0; i < this.inventory.outputSize; i++) {
-                    remainingStackToInsert = this.inventory.insertItemWithoutIoRestriction(i + 1, remainingStackToInsert, false);
+                    remainingStackToInsert = this.inventory.insertItemWithoutIoRestriction(i + 4, remainingStackToInsert, false);
                     if (remainingStackToInsert.isEmpty()) break;
                 }
             }

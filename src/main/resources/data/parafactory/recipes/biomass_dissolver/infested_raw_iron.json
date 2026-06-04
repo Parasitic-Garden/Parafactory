@@ -1,6 +1,7 @@
 {
   "type": "parafactory:biomass_dissolver",
   "item_input": { "item": "epca:infested_raw_iron", "count": 1 },
+  "additional_item_inputs": [],
   "fluid_inputs": [
     { "fluid": "minecraft:lava", "amount": 1000 },
     { "fluid": "minecraft:water", "amount": 4000 },

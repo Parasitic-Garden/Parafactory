@@ -1,6 +1,7 @@
 {
   "type": "parafactory:biomass_dissolver",
   "item_input": { "item": "minecraft:rotten_flesh", "count": 4 },
+  "additional_item_inputs": [],
   "fluid_inputs": [
     { "fluid": "epca:acid_solution", "amount": 500 }
   ],

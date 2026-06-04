@@ -28,6 +28,7 @@ public class BiomassDissolverRecipe implements Recipe<BiomassDissolverRecipe.Bio
     public static final BiomassDissolverRecipeType TYPE = new BiomassDissolverRecipeType();
     public ResourceLocation id;
     public ItemStack itemInput;
+    public ArrayList<ItemStack> additionalItemInputs = new ArrayList<>();
     public ArrayList<FluidStack> fluidInputs = new ArrayList<>();
     public ArrayList<Tuple<Double, ItemStack>> chanceOutputs = new ArrayList<>();
     public int energyPerTick;
@@ -38,10 +39,22 @@ public class BiomassDissolverRecipe implements Recipe<BiomassDissolverRecipe.Bio
 
         if (container.getContainerSize() < fluidInputs.size() + 1) return false;
         var containerItemInput = container.itemInput;
+        var containerAdditionalItemInputs = container.additionalItemInputs;
         var containerFluidInputs = container.fluidInputs;
 
         assert level instanceof ServerLevel;
         var itemMatch = ItemStack.isSameItem(containerItemInput, this.itemInput) && containerItemInput.getCount() >= this.itemInput.getCount();
+        if (!itemMatch) return false;
+
+        var additionalItemMatch = true;
+        for (var it : this.additionalItemInputs) {
+            if (containerAdditionalItemInputs.stream().noneMatch(providedItem -> ItemStack.isSameItemSameTags(providedItem, it) && providedItem.getCount() >= it.getCount())) {
+                additionalItemMatch = false;
+                break;
+            }
+        }
+        if (!additionalItemMatch) return false;
+
         var fluidMatch = true;
         for (var it : this.fluidInputs) {
             if (containerFluidInputs.stream().noneMatch(providedFluid -> providedFluid.getFluid().isSame(it.getFluid()) && providedFluid.getAmount() >= it.getAmount())) {
@@ -49,8 +62,7 @@ public class BiomassDissolverRecipe implements Recipe<BiomassDissolverRecipe.Bio
                 break;
             }
         }
-
-        return itemMatch && fluidMatch;
+        return fluidMatch;
     }
 
     @Override public @NotNull ItemStack assemble(@NotNull BiomassDissolverRecipeContainer container, @NotNull RegistryAccess registryAccess) { return ItemStack.EMPTY; }
@@ -69,6 +81,8 @@ public class BiomassDissolverRecipe implements Recipe<BiomassDissolverRecipe.Bio
             recipe.id = id;
 
             recipe.itemInput = CraftingHelper.getItemStack(jsonObject.getAsJsonObject("item_input"), true, true);
+            for (var it : jsonObject.getAsJsonArray("additional_item_inputs"))
+                recipe.additionalItemInputs.add(CraftingHelper.getItemStack(it.getAsJsonObject(), true, true));
             for (var it : jsonObject.getAsJsonArray("fluid_inputs"))
                 recipe.fluidInputs.add(new FluidStack(
                         Objects.requireNonNullElse(ForgeRegistries.FLUIDS.getValue(ResourceLocation.parse(it.getAsJsonObject().get("fluid").getAsString())), FluidStack.EMPTY.getFluid()),
@@ -125,6 +139,7 @@ public class BiomassDissolverRecipe implements Recipe<BiomassDissolverRecipe.Bio
 
     public static class BiomassDissolverRecipeContainer implements Container {
         public ArrayList<FluidStack> fluidInputs = new ArrayList<>();
+        public ArrayList<ItemStack> additionalItemInputs = new ArrayList<>();
         public ItemStack itemInput;
 
         // Stolen from: https://github.com/JDKDigital/productive-bees/blob/dev-1.20.0/src/main/java/cy/jdkdigital/productivebees/util/BeeHelper.java#L660

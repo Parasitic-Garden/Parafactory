@@ -156,6 +156,8 @@ dependencies {
     implementation fg.deobf("curse.maven:epca-1293410:8179095")
     implementation fg.deobf("curse.maven:classic-bars-317642:5983897")
     implementation fg.deobf("curse.maven:totemic-237541:7195146")
+    implementation fg.deobf("curse.maven:hostile-neural-networks-552574:5895036")
+    implementation fg.deobf("curse.maven:placebo-283644:6274231")
     runtimeOnly(fg.deobf("curse.maven:ender-io-64578:7726916"))  // We need enderio for testing.
     runtimeOnly(fg.deobf("curse.maven:jade-324717:6855440"))     // Testing.
     // For more info:

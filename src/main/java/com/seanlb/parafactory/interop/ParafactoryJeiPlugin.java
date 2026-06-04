@@ -222,6 +222,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
         public IDrawable icon;
         public Font font;
         public IDrawableAnimated progressBar;
+        public IDrawableAnimated additionalItemBar;
         public ArrayList<IDrawableAnimated> fluidInjectAnimation = new ArrayList<>();
 
         public ResourceLocation backgroundLocation = ResourceLocation.parse("parafactory:textures/gui/biomass_dissolver_jei.png");
@@ -247,6 +248,10 @@ public class ParafactoryJeiPlugin implements IModPlugin {
             this.fluidInjectAnimation.add(guiHelper.createAnimatedDrawable(
                     guiHelper.drawableBuilder(this.backgroundLocation, 160, 208, 32, 37).setTextureSize(280, 256).build(),
                     40, IDrawableAnimated.StartDirection.LEFT, false));
+
+            this.additionalItemBar = guiHelper.createAnimatedDrawable(
+                    guiHelper.drawableBuilder(this.backgroundLocation, 259, 41, 4, 11).setTextureSize(280, 256).build(),
+                    40, IDrawableAnimated.StartDirection.BOTTOM, false);
         }
 
         @Override public @NotNull RecipeType<BiomassDissolverRecipe> getRecipeType() { return TYPE; }
@@ -258,6 +263,10 @@ public class ParafactoryJeiPlugin implements IModPlugin {
         @Override
         public void setRecipe(@NotNull IRecipeLayoutBuilder builder, @NotNull BiomassDissolverRecipe recipe, @NotNull IFocusGroup focuses) {
             builder.addInputSlot(8, 8).addItemStack(recipe.itemInput);
+            for (int i = 0; i < recipe.additionalItemInputs.size(); i++)
+                builder.addInputSlot(8, 37 + 18 * i)
+                        .addItemStack(recipe.additionalItemInputs.get(i));
+
 
             for (int i = 0; i < recipe.fluidInputs.size(); i++) {
                 var fluid = recipe.fluidInputs.get(i);
@@ -281,6 +290,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
             graphics.blit(this.backgroundLocation, 238, 102, 0, 259, 118, 10, 74, 280, 256);
 
             this.progressBar.draw(graphics, 30, 13);
+            this.additionalItemBar.draw(graphics, 14, 25);
             for (int i = 0; i < recipe.fluidInputs.size(); i++) this.fluidInjectAnimation.get(i).draw(graphics, 47 + 24 * i, 20);
 
             if (mouseX >= 238 && mouseX <= 247 && mouseY >= 102 && mouseY <= 175)

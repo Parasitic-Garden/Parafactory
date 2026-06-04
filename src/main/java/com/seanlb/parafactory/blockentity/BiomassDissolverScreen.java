@@ -115,6 +115,9 @@ public class BiomassDissolverScreen extends AbstractContainerScreen<BiomassDisso
         if (recipe == null) return;
         var progressProportion = 1.0 * this.menu.blockEntity.recipeProgressTicks / recipe.durationTicks;
         graphics.blit(this.backgroundLocation, this.leftPos + 30, this.topPos + 13, 0, 30, 5, (int)(progressProportion * 160), 6, 280, 256);
+
+        if (!recipe.additionalItemInputs.isEmpty())
+            graphics.blit(this.backgroundLocation, this.leftPos + 14, this.topPos + 36 - (int)(progressProportion * 11), 0, 259, 41, 4, (int)(progressProportion * 11), 280, 256);
         switch (recipe.fluidInputs.size()) {  // Intentional case fallthrough.
             case 4: graphics.blit(this.backgroundLocation, this.leftPos + 119, this.topPos + 20, 0, 160, 208, (int)(progressProportion * 32), 37, 280, 256);
             case 3: graphics.blit(this.backgroundLocation, this.leftPos + 95, this.topPos + 20, 0, 96, 208, (int)(progressProportion * 48), 29, 280, 256);

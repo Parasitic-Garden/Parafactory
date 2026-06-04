@@ -1,6 +1,10 @@
 {
   "type": "parafactory:biomass_dissolver",
-  "item_input": { "item": "minecraft:rotten_flesh", "count": 4 },
+  "item_input": { "item": "minecraft:sugar", "count": 4 },
+  "additional_item_inputs": [
+    { "item": "epca:infested_flesh", "count": 1 },
+    { "item": "hostilenetworks:prediction_matrix", "count": 2 }
+  ],
   "fluid_inputs": [
     { "fluid": "minecraft:lava", "amount": 100 },
     { "fluid": "minecraft:water", "amount": 1000 },
@@ -16,6 +20,6 @@
     { "item": { "item": "minecraft:gold_nugget", "count": 1 }, "chance": 0.2 },
     { "item": { "item": "minecraft:gold_nugget", "count": 1 }, "chance": 0.05 }
   ],
-  "energy_per_tick": 50000,
+  "energy_per_tick": 10000000,
   "duration_ticks": 100
 }
