@@ -106,11 +106,14 @@ public class BiomassDissolverRecipe implements Recipe<BiomassDissolverRecipe.Bio
             var recipe = new BiomassDissolverRecipe();
             recipe.id = id;
             recipe.itemInput = buffer.readItem();
+            
+            var additionInputCount = buffer.readInt();
+            for (int i = 0; i < additionInputCount; i++) recipe.additionalItemInputs.add((buffer.readItem()));
+            
             var fluidInputCount = buffer.readInt();
-
             for (int i = 0; i < fluidInputCount; i++) recipe.fluidInputs.add(buffer.readFluidStack());
-            var chanceOutputCount = buffer.readInt();
 
+            var chanceOutputCount = buffer.readInt();
             for (int i = 0; i < chanceOutputCount; i++) recipe.chanceOutputs.add(new Tuple<>(buffer.readDouble(), buffer.readItem()));
 
             recipe.energyPerTick = buffer.readInt();
@@ -122,11 +125,14 @@ public class BiomassDissolverRecipe implements Recipe<BiomassDissolverRecipe.Bio
         @Override
         public void toNetwork(@NotNull FriendlyByteBuf buffer, @NotNull BiomassDissolverRecipe recipe) {
             buffer.writeItemStack(recipe.itemInput, true);
+
+            buffer.writeInt(recipe.additionalItemInputs.size());
+            for (var it : recipe.additionalItemInputs) buffer.writeItemStack(it, true);
+
             buffer.writeInt(recipe.fluidInputs.size());
-
             for (var it : recipe.fluidInputs) buffer.writeFluidStack(it);
-            buffer.writeInt(recipe.chanceOutputs.size());
 
+            buffer.writeInt(recipe.chanceOutputs.size());
             for (var it : recipe.chanceOutputs) {
                 buffer.writeDouble(it.getA());
                 buffer.writeItemStack(it.getB(), true);
