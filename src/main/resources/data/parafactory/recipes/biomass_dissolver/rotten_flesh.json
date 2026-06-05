@@ -20,6 +20,7 @@
     { "item": { "item": "minecraft:gold_nugget", "count": 1 }, "chance": 0.2 },
     { "item": { "item": "minecraft:gold_nugget", "count": 1 }, "chance": 0.05 }
   ],
+  "model": "hostilenetworks:zombie",
   "energy_per_tick": 10000000,
   "duration_ticks": 100
 }

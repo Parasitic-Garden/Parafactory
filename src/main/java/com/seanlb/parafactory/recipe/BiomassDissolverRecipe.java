@@ -6,6 +6,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
@@ -31,6 +32,7 @@ public class BiomassDissolverRecipe implements Recipe<BiomassDissolverRecipe.Bio
     public ArrayList<ItemStack> additionalItemInputs = new ArrayList<>();
     public ArrayList<FluidStack> fluidInputs = new ArrayList<>();
     public ArrayList<Tuple<Double, ItemStack>> chanceOutputs = new ArrayList<>();
+    public @Nullable ResourceLocation dataModelMobId = null;
     public int energyPerTick;
     public int durationTicks;
 
@@ -98,6 +100,8 @@ public class BiomassDissolverRecipe implements Recipe<BiomassDissolverRecipe.Bio
             recipe.energyPerTick = jsonObject.get("energy_per_tick").getAsInt();
             recipe.durationTicks = jsonObject.get("duration_ticks").getAsInt();
 
+            recipe.dataModelMobId = jsonObject.has("model") ? ResourceLocation.parse(jsonObject.get("model").getAsString()) : null;
+
             return recipe;
         }
 
@@ -119,7 +123,9 @@ public class BiomassDissolverRecipe implements Recipe<BiomassDissolverRecipe.Bio
             recipe.energyPerTick = buffer.readInt();
             recipe.durationTicks = buffer.readInt();
 
-            return null;
+            if (buffer.readBoolean()) recipe.dataModelMobId = buffer.readResourceLocation();
+
+            return recipe;
         }
 
         @Override
@@ -140,6 +146,11 @@ public class BiomassDissolverRecipe implements Recipe<BiomassDissolverRecipe.Bio
 
             buffer.writeInt(recipe.energyPerTick);
             buffer.writeInt(recipe.durationTicks);
+
+            if (recipe.dataModelMobId == null) buffer.writeBoolean(false);
+            else {
+                buffer.writeBoolean(true); buffer.writeResourceLocation(recipe.dataModelMobId);
+            }
         }
     }
 

@@ -6,6 +6,9 @@ import com.seanlb.parafactory.recipe.BeckonBlockConversionRecipe;
 import com.seanlb.parafactory.recipe.BiomassDissolverRecipe;
 import com.seanlb.parafactory.recipe.EntityConsumingRecipe;
 import com.seanlb.parafactory.recipe.ParasiteTradingRecipe;
+import dev.shadowsoffire.hostilenetworks.Hostile;
+import dev.shadowsoffire.hostilenetworks.data.DataModelRegistry;
+import dev.shadowsoffire.hostilenetworks.item.DataModelItem;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -281,6 +284,13 @@ public class ParafactoryJeiPlugin implements IModPlugin {
                 builder.addOutputSlot(196 + (i % 3) * 18, 8 + i / 3 * 18)
                         .addItemStack(chanceOutput.getB())
                         .addRichTooltipCallback((recipeSlotView, tooltip) -> tooltip.add(Component.translatable("message.parafactory.jei.chance_output", chanceOutput.getA() * 100)));
+            }
+
+            if (recipe.dataModelMobId != null) {
+                var dataModel = new ItemStack(Hostile.Items.DATA_MODEL.get());
+                DataModelItem.setStoredModel(dataModel, DataModelRegistry.INSTANCE.getValue(recipe.dataModelMobId));
+                builder.addInputSlot(216, 160)
+                        .addItemStack(dataModel);
             }
         }
 
