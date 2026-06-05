@@ -39,6 +39,8 @@ public class BiomassDissolverRecipe implements Recipe<BiomassDissolverRecipe.Bio
     @Override public boolean matches(@NotNull BiomassDissolverRecipeContainer container, Level level) {
         if (level.isClientSide()) return false;
 
+        if (this.dataModelMobId != null && !this.dataModelMobId.equals(container.dataModelMobId)) return false;
+
         if (container.getContainerSize() < fluidInputs.size() + 1) return false;
         var containerItemInput = container.itemInput;
         var containerAdditionalItemInputs = container.additionalItemInputs;
@@ -157,7 +159,8 @@ public class BiomassDissolverRecipe implements Recipe<BiomassDissolverRecipe.Bio
     public static class BiomassDissolverRecipeContainer implements Container {
         public ArrayList<FluidStack> fluidInputs = new ArrayList<>();
         public ArrayList<ItemStack> additionalItemInputs = new ArrayList<>();
-        public ItemStack itemInput;
+        public ItemStack itemInput = ItemStack.EMPTY;
+        public @Nullable ResourceLocation dataModelMobId;
 
         // Stolen from: https://github.com/JDKDigital/productive-bees/blob/dev-1.20.0/src/main/java/cy/jdkdigital/productivebees/util/BeeHelper.java#L660
         @Override public int getContainerSize() { return fluidInputs.size() + 1; }

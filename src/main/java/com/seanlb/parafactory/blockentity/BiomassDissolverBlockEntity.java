@@ -3,6 +3,7 @@ package com.seanlb.parafactory.blockentity;
 import com.seanlb.parafactory.Parafactory;
 import com.seanlb.parafactory.ability.ParafactoryPacket;
 import com.seanlb.parafactory.recipe.BiomassDissolverRecipe;
+import dev.shadowsoffire.hostilenetworks.item.DataModelItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -137,6 +138,10 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
             container.additionalItemInputs.add(this.inventory.getStackInSlot(3));
             container.fluidInputs.addAll(this.fluidStorage.fluidStacks);
 
+            var modelSlot = this.mobModelSlot.getStackInSlot(0);
+            if (!modelSlot.isEmpty())
+                container.dataModelMobId = DataModelItem.getStoredModel(modelSlot).getId();
+
             var recipeOptional = level.getRecipeManager().getRecipeFor(BiomassDissolverRecipe.TYPE, container, level);
             if (recipeOptional.isEmpty()) return;
             var recipe = recipeOptional.get();
@@ -172,6 +177,10 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
                     if (remainingStackToInsert.isEmpty()) break;
                 }
             }
+
+            var modelSlot = this.mobModelSlot.getStackInSlot(0);
+            if (!modelSlot.isEmpty())
+                DataModelItem.setData(modelSlot, DataModelItem.getData(modelSlot) + 1);
 
             this.recipeProgressTicks = 0;
             this.currentRecipe = null;

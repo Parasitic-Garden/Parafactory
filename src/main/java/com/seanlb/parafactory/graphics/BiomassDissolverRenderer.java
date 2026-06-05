@@ -75,33 +75,33 @@ public class BiomassDissolverRenderer implements BlockEntityRenderer<BiomassDiss
 
             // We use only a part of UV. Let's say U is fully used u(0-1) in world(0-12f/16), then V must scale proportionally.
             // Also, the parameter of getV is 0-16. wtf?
-            var proportionalTextureV = flowingFluidSprite.getV(renderHeight / (12f / 16) * 8);  // The flowing texture is 2x of still texture. Cut half off.
+            var proportionalTextureV = flowingFluidSprite.getV(renderHeight / (12f/16) * 8);  // The flowing texture is 2x of still texture. Cut half off.
 
             poseStack.pushPose();
             for (int rotation = 0; rotation < 4; rotation++) {
                 var pose = poseStack.last();
-                vertexConsumer.vertex(pose.pose(), 2f / 16, 0, 2f / 16)
+                vertexConsumer.vertex(pose.pose(), 2f/16, 0, 2f/16)
                         .color(argbTintColor)
                         .uv(flowingFluidSprite.getU0(), proportionalTextureV)
                         .overlayCoords(packedOverlay)
                         .uv2(packedLight)
                         .normal(pose.normal(), -1, 0, 0)
                         .endVertex();
-                vertexConsumer.vertex(pose.pose(), 2f / 16, 0, 14f / 16)
+                vertexConsumer.vertex(pose.pose(), 2f/16, 0, 14f/16)
                         .color(argbTintColor)
                         .uv(flowingFluidSprite.getU(8), proportionalTextureV)  // The flowing texture is 2x of still texture. Cut half off.
                         .overlayCoords(packedOverlay)
                         .uv2(packedLight)
                         .normal(pose.normal(), -1, 0, 0)
                         .endVertex();
-                vertexConsumer.vertex(pose.pose(), 2f / 16, renderHeight, 14f / 16)
+                vertexConsumer.vertex(pose.pose(), 2f/16, renderHeight, 14f/16)
                         .color(argbTintColor)
                         .uv(flowingFluidSprite.getU(8), flowingFluidSprite.getV0())
                         .overlayCoords(packedOverlay)
                         .uv2(packedLight)
                         .normal(pose.normal(), -1, 0, 0)
                         .endVertex();
-                vertexConsumer.vertex(pose.pose(), 2f / 16, renderHeight, 2f / 16)
+                vertexConsumer.vertex(pose.pose(), 2f/16, renderHeight, 2f/16)
                         .color(argbTintColor)
                         .uv(flowingFluidSprite.getU0(), flowingFluidSprite.getV0())
                         .overlayCoords(packedOverlay)
@@ -114,12 +114,21 @@ public class BiomassDissolverRenderer implements BlockEntityRenderer<BiomassDiss
 
             poseStack.translate(0, renderHeight, 0);
             var pose = poseStack.last();
-            vertexConsumer.vertex(pose.pose(), 2f / 16, 0, 2f / 16).color(argbTintColor).uv(stillFluidSprite.getU0(), stillFluidSprite.getV0()).overlayCoords(packedOverlay).uv2(packedLight).normal(pose.normal(), 0, 1, 0).endVertex();
-            vertexConsumer.vertex(pose.pose(), 2f / 16, 0, 14f / 16).color(argbTintColor).uv(stillFluidSprite.getU1(), stillFluidSprite.getV0()).overlayCoords(packedOverlay).uv2(packedLight).normal(pose.normal(), 0, 1, 0).endVertex();
-            vertexConsumer.vertex(pose.pose(), 14f / 16, 0, 14f / 16).color(argbTintColor).uv(stillFluidSprite.getU1(), stillFluidSprite.getV1()).overlayCoords(packedOverlay).uv2(packedLight).normal(pose.normal(), 0, 1, 0).endVertex();
-            vertexConsumer.vertex(pose.pose(), 14f / 16, 0, 2f / 16).color(argbTintColor).uv(stillFluidSprite.getU0(), stillFluidSprite.getV1()).overlayCoords(packedOverlay).uv2(packedLight).normal(pose.normal(), 0, 1, 0).endVertex();
+            vertexConsumer.vertex(pose.pose(), 2f/16, 0, 2f/16).color(argbTintColor).uv(stillFluidSprite.getU0(), stillFluidSprite.getV0()).overlayCoords(packedOverlay).uv2(packedLight).normal(pose.normal(), 0, 1, 0).endVertex();
+            vertexConsumer.vertex(pose.pose(), 2f/16, 0, 14f/16).color(argbTintColor).uv(stillFluidSprite.getU1(), stillFluidSprite.getV0()).overlayCoords(packedOverlay).uv2(packedLight).normal(pose.normal(), 0, 1, 0).endVertex();
+            vertexConsumer.vertex(pose.pose(), 14f/16, 0, 14f/16).color(argbTintColor).uv(stillFluidSprite.getU1(), stillFluidSprite.getV1()).overlayCoords(packedOverlay).uv2(packedLight).normal(pose.normal(), 0, 1, 0).endVertex();
+            vertexConsumer.vertex(pose.pose(), 14f/16, 0, 2f/16).color(argbTintColor).uv(stillFluidSprite.getU0(), stillFluidSprite.getV1()).overlayCoords(packedOverlay).uv2(packedLight).normal(pose.normal(), 0, 1, 0).endVertex();
         }
-
         poseStack.popPose();
+
+        /* -------- DATA MODEL RENDER -------- */
+        var dataModelSlot = blockEntity.mobModelSlot.getStackInSlot(0);
+        if (!dataModelSlot.isEmpty()) {
+            poseStack.pushPose();
+            poseStack.translate(8f/16, 2, 8f/16);
+            poseStack.scale(2, 2, 2);
+            itemRenderer.renderStatic(dataModelSlot, ItemDisplayContext.GROUND, packedLight, packedOverlay, poseStack, bufferSource, blockEntity.getLevel(), 0);
+            poseStack.popPose();
+        }
     }
 }
