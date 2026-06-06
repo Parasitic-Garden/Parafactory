@@ -58,6 +58,7 @@ public class BiomassDissolverBlock extends BaseEntityBlock {
         if (oldState.getBlock() != newState.getBlock()) {
             var blockEntity = level.getBlockEntity(position);
             if (blockEntity instanceof BiomassDissolverBlockEntity biomassDissolverBlockEntity) {
+                level.addFreshEntity(new ItemEntity(level, position.getX(), position.getY(), position.getZ(), biomassDissolverBlockEntity.mobModelSlot.getStackInSlot(0).copy()));
                 for (int i = 0; i < biomassDissolverBlockEntity.inventory.getSlots(); i++)
                     level.addFreshEntity(new ItemEntity(level, position.getX(), position.getY(), position.getZ(), biomassDissolverBlockEntity.inventory.getStackInSlot(i).copy()));
             }
