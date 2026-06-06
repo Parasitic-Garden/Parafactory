@@ -51,7 +51,7 @@ public abstract class MixinEvolutionStageEvents {
         if (level.isClientSide) return;
 
         int stage = EvolutionManager.getStageForDimension(level);
-        if (stage < 1 || stage > 5) return;
+        if (stage < 1) return;
 
         if (RANDOM.nextDouble() < 0.1) {
             event.setCanceled(true);
