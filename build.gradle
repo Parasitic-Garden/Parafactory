@@ -160,7 +160,7 @@ dependencies {
     implementation fg.deobf("curse.maven:placebo-283644:6274231")
     implementation fg.deobf("curse.maven:industrial-foregoing-266515:7949862")
     implementation fg.deobf("curse.maven:titanium-287342:7949783")
-    runtimeOnly(fg.deobf("curse.maven:ender-io-64578:7726916"))  // We need enderio for testing.
+    implementation fg.deobf("curse.maven:ender-io-64578:7726916")  // We need enderio for testing.
     runtimeOnly(fg.deobf("curse.maven:jade-324717:6855440"))     // Testing.
     // For more info:
     // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html

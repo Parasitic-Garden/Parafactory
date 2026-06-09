@@ -13,7 +13,6 @@
     "MixinEvolutionStageEvents",
     "MixinFoodData",
     "MixinIInfested",
-    "MixinMobDuplicatorTile",
     "MixinMobEffectInstance",
     "MixinParasiteAttractionManager",
     "MixinPlayer"
