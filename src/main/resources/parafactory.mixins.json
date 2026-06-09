@@ -15,7 +15,8 @@
     "MixinIInfested",
     "MixinMobEffectInstance",
     "MixinParasiteAttractionManager",
-    "MixinPlayer"
+    "MixinPlayer",
+    "MixinSlaughterFactoryTile"
   ],
   "client": [
     "MixinHunger"
