@@ -1,6 +1,5 @@
 package com.seanlb.parafactory.interop;
 
-import com.google.common.eventbus.Subscribe;
 import com.seanlb.parafactory.Config;
 import com.seanlb.parafactory.Parafactory;
 import com.seanlb.parafactory.ability.ParafactoryPacket;
@@ -10,13 +9,13 @@ import com.seanlb.parafactory.mixin.StageIIBeckonAccessor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.PacketDistributor;
-import org.tdddd.epca.impl.entity.ModEntities;
 import org.tdddd.epca.impl.entity.entity.link.StageIBeckon;
 import org.tdddd.epca.impl.entity.entity.link.StageIIBeckon;
 import org.tdddd.epca.impl.sounds.ModSoundEvents;
@@ -55,6 +54,8 @@ public class PlayerInteropEventHandler {
 
     @SubscribeEvent
     public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
+        if (event.getHand() != InteractionHand.MAIN_HAND) return;
+
         var player = event.getEntity();
         var level = player.level();
         if (level.isClientSide()) return;
