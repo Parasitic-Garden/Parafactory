@@ -120,5 +120,9 @@
   "key.parafactory.open_adaption_configuration_screen": "Open adaption configuration screen",
   "key.parafactory.hivemind_target": "Alert nearby parasites to target",
   "key.parafactory.attract_parasites": "Toggle parasites following",
-  "key.parafactory.consume_entity": "Consume entity"
+  "key.parafactory.consume_entity": "Consume entity",
+
+
+
+  "config.jade.plugin_parafactory.beckon_configuration": "Beckon configuration"
 }
