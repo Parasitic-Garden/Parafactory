@@ -45,7 +45,7 @@ public class ParafactoryJadePlugin implements IWailaPlugin {
             var entity = entityAccessor.getEntity();
             if (!(entity instanceof StageIBeckon || entity instanceof StageIIBeckon)) return;
 
-            var configurationData = entity.getPersistentData().contains("parafactory_beckon_configuration") ? entity.getPersistentData().getInt("parafactory_beckon_configuration") : -1;
+            var configurationData = entity.getPersistentData().contains("parafactory_beckon_configuration") ? entity.getPersistentData().getInt("parafactory_beckon_configuration") : 0;
             compoundTag.putInt("beckon", configurationData);
         }
     }
