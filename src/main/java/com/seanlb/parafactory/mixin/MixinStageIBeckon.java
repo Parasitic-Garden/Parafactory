@@ -102,16 +102,16 @@ public abstract class MixinStageIBeckon extends PathfinderMob {
     }
 
 
-    @Shadow @Final private static final EntityDataAccessor<Integer> TICK_COUNT = null;
-    @Shadow @Final private static final EntityDataAccessor<Integer> ANIMATION_STATE = null;
-    @Shadow @Final private static final EntityDataAccessor<Boolean> IS_RISING = null;
-    @Shadow private int groundConversionTimer = 0;
-    @Shadow private int suffocationCooldown = 0;
-    @Shadow private int attackCooldown = 0;
-    @Shadow private int attackCount = 0;
-    @Shadow private boolean hasTargets = false;
-    @Shadow private boolean wasTargeting = false;
-    @Shadow private int viralBombCooldown = 0;
+    @Shadow @Final private static EntityDataAccessor<Integer> TICK_COUNT;
+    @Shadow @Final private static EntityDataAccessor<Integer> ANIMATION_STATE;
+    @Shadow @Final private static EntityDataAccessor<Boolean> IS_RISING;
+    @Shadow private int groundConversionTimer;
+    @Shadow private int suffocationCooldown;
+    @Shadow private int attackCooldown;
+    @Shadow private int attackCount;
+    @Shadow private boolean hasTargets;
+    @Shadow private boolean wasTargeting;
+    @Shadow private int viralBombCooldown;
 
     @Shadow private void handleRiseAnimation() { throw new AssertionError(); }
     @Shadow private boolean hasValidTargets() { throw new AssertionError(); }
