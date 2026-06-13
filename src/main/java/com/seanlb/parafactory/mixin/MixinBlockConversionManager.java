@@ -43,7 +43,7 @@ public abstract class MixinBlockConversionManager {
         var evolutionStage = EvolutionManager.getStageForDimension(level);
         if (evolutionStage < recipe.evolutionStageRequirement) { callbackInfoReturnable.setReturnValue(false); return; }
 
-           BlockState newState = convertToBlock.defaultBlockState();
+        BlockState newState = convertToBlock.defaultBlockState();
         newState = this.copyCommonBlockProperties(originalState, newState);
         level.setBlock(pos, newState, Block.UPDATE_NEIGHBORS | Block.UPDATE_CLIENTS);  // @gippity: this bitwise OR is reverse-engineered from the original value 3.
         callbackInfoReturnable.setReturnValue(true);

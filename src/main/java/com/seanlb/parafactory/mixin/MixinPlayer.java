@@ -87,7 +87,8 @@ public abstract class MixinPlayer extends LivingEntity implements IParasite {
                 || effect.equals(MobEffects.MOVEMENT_SLOWDOWN)
                 || effect.equals(MobEffects.HUNGER)) return false;
 
-        // I don't want to see the particles even though I'm a parasite. Guys, I'm trying to play DJ3 here. You can't passive 20-layer machine casings when you have 275 bubbles floating around.
+        // I don't want to see the particles even though I'm a parasite. Guys, I'm trying to play DJ3 here.
+        // You can't passive 20-layer machine casings when you have 275 bubbles floating around.
         if (effect instanceof CothEffect) {
             var accessor = ((IMobEffectInstanceAccessor)mobEffectInstance);
             accessor.parafactory$setVisible(false);
