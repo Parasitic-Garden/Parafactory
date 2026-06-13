@@ -46,6 +46,13 @@ public class Config
 
 
 
+    public static final ForgeConfigSpec.IntValue CONFIGURATION_SPEC_BECKON_BIOMASS_SHARE = BUILDER
+            .comment("How much biomass does the player have to share with a beckon for it to spawn parasites immediately?")
+            .defineInRange("epca-options.beckonBiomassShare", 300, Integer.MIN_VALUE, Integer.MAX_VALUE);
+    public static int beckonBiomassShare;
+
+
+
     @SubscribeEvent
     public static void onLoad(final ModConfigEvent event)
     {
@@ -56,6 +63,8 @@ public class Config
         parasiteHelpPlayerRadius = CONFIGURATION_SPEC_PARASITE_HELP_PLAYER_RADIUS.get();
         parasiteCommandStickPriority = CONFIGURATION_SPEC_PARASITE_COMMAND_STICK_PRIORITY.get();
         parasiteHelpPlayerMoveSpeed = CONFIGURATION_SPEC_PARASITE_HELP_MOVE_SPEED.get();
+
+        beckonBiomassShare = CONFIGURATION_SPEC_BECKON_BIOMASS_SHARE.get();
     }
 
 

@@ -16,7 +16,11 @@
     "MixinMobEffectInstance",
     "MixinParasiteAttractionManager",
     "MixinPlayer",
-    "MixinSlaughterFactoryTile"
+    "MixinSlaughterFactoryTile",
+    "MixinStageIBeckon",
+    "MixinStageIIBeckon",
+    "StageIBeckonAccessor",
+    "StageIIBeckonAccessor"
   ],
   "client": [
     "MixinHunger"

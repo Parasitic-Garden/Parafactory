@@ -95,6 +95,12 @@
 
   "message.parafactory.interop.totemic_knife_cut": "You don't have enough biomass to cut off! (Minimum: 20)",
 
+  "message.parafactory.interop.beckon_share_biomass.success": "Successfully shared %s biomass with this beckon.",
+  "message.parafactory.interop.beckon_share_biomass.not_enough": "You need at least %s biomass!",
+  "message.parafactory.interop.beckon_configuration_0": "Parasite spawn and block conversion",
+  "message.parafactory.interop.beckon_configuration_1": "Parasite spawn only",
+  "message.parafactory.interop.beckon_configuration_2": "Block conversion only",
+  "message.parafactory.interop.beckon_configuration_3": "Disabled",
 
 
   "message.parafactory.jei.parasite_trading": "Parasite Trading",
