@@ -33,16 +33,11 @@ import org.tdddd.epca.impl.entity.IParasite;
 // This might not be the best way because other classes might extend Player
 // especially automation mods' fake players (mob masher especially).
 //
-// (a) if we allow fake players to attack parasites, it will gather parasites and even falsely target the actual player who placed it,
-//     which is probably fine because we have canAttack preventing the actual player being hurt.
-// (b) if we completely rewrite how we handle player parasites like SRPC (Capability + ParasitePlayer), it will significantly bloat the code,
-//     but it will make mob mashers feasible and will not affect the player because FakePlayer no longer implements IParasite.
-// (c) forbid parasite being killed automatically (don't know how) and add alternative means to obtain parasite drops.
-//
-// Currently, we are doing (a) but we add "instanceof FakePlayer" check wherever possible to early out some unnecessary parasite adaption / attractions.
+// Currently, we do "instanceof FakePlayer" check wherever possible to early out, preventing FakePlayer causing some unnecessary parasite adaption / attractions.
 // However, this will be problematic if some mods decide to be assholes and implement their own fake player classes.
-// Letting players spawn parasites using traditional means (spawners) and execute them sounds feasible in terms of modpack design, which is another reason
-// why we don't adopt option (b).
+//
+// Update: We completely disable any way to spawn parasites. This poses some very interesting automation challenges.
+//         Industrial Foregoing things can still kill parasites. You may refer to the modpack for more design details.
 @Mixin(Player.class)
 public abstract class MixinPlayer extends LivingEntity implements IParasite {
     @Shadow public abstract FoodData getFoodData();
