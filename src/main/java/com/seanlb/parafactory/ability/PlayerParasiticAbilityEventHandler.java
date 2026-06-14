@@ -3,12 +3,15 @@ package com.seanlb.parafactory.ability;
 import com.seanlb.parafactory.Config;
 import com.seanlb.parafactory.Parafactory;
 import com.seanlb.parafactory.item.ParasiteCommandWand;
+import com.seanlb.parafactory.mixin.StageIBeckonAccessor;
+import com.seanlb.parafactory.mixin.StageIIBeckonAccessor;
 import com.seanlb.parafactory.mixininterface.IParafactoryEvolutionManager;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -23,11 +26,15 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.network.PacketDistributor;
 import org.tdddd.epca.impl.data.EvolutionManager;
 import org.tdddd.epca.impl.effects.ModEffects;
 import org.tdddd.epca.impl.entity.IParasite;
+import org.tdddd.epca.impl.entity.entity.link.StageIBeckon;
+import org.tdddd.epca.impl.entity.entity.link.StageIIBeckon;
 import org.tdddd.epca.impl.sounds.ModSoundEvents;
 
 // The parasite damage and adaptation is handled in DamageAdaptation::onLivingHurt
@@ -129,6 +136,55 @@ public class PlayerParasiticAbilityEventHandler {
                 livingEntityTarget.addEffect(new MobEffectInstance(ModEffects.COTH.get(), 1200, 3, false, false, true));
 
             ((IParasite) player).onAttacked(playerAttackTargetLivingEntity);  // @hack: The player isn't really attacked, but this will go to the AttractionManager.
+        }
+    }
+
+    @SubscribeEvent
+    public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
+        if (event.getHand() != InteractionHand.MAIN_HAND) return;
+
+        var player = event.getEntity();
+        var level = player.level();
+        if (level.isClientSide()) return;
+
+        var item = event.getItemStack();
+        if (!item.isEmpty()) return;
+
+        var target = event.getTarget();
+        if (player.isShiftKeyDown()) {  // Biomass sharing
+            var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE).resolve();
+            if (capabilityOptional.isEmpty()) return;
+            var capability = capabilityOptional.get();
+
+            if (capability.biomass < Config.beckonBiomassShare) {
+                player.displayClientMessage(Component.translatable("message.parafactory.interop.beckon_share_biomass.not_enough", Config.beckonBiomassShare), true);
+                return;
+            }
+            capability.biomass -= Config.beckonBiomassShare;
+
+            var packet = new ParafactoryPacket();
+            packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_UpdateBiomass;
+            packet.biomass = capability.biomass;
+            assert player instanceof ServerPlayer;
+            Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer)player), packet);
+
+            if (target instanceof StageIBeckon stageIBeckon) ((StageIBeckonAccessor) stageIBeckon).parafactory$spawnBiomass();
+            else if (target instanceof StageIIBeckon stageIIBeckon) ((StageIIBeckonAccessor) stageIIBeckon).parafactory$spawnBiomass();
+
+            level.playSound(null, player.blockPosition(), ModSoundEvents.INCOMPLETE_FORM_IDLE3.get(), SoundSource.PLAYERS);
+            player.displayClientMessage(Component.translatable("message.parafactory.interop.beckon_share_biomass.success", Config.beckonBiomassShare), true);
+        }
+        else {                          // Beckon mode configuration
+            if (!(target instanceof StageIBeckon || target instanceof StageIIBeckon)) return;
+
+            // This is a 2-bit data. Default is 0b00.
+            // value & 0b10 == 0 -> parasite spawning.
+            // value & 0b01 == 0 -> block conversion.
+            var configurationData = target.getPersistentData().contains("parafactory_beckon_configuration") ? target.getPersistentData().getInt("parafactory_beckon_configuration") : 0;
+            configurationData++; configurationData %= 0b100;
+            target.getPersistentData().putInt("parafactory_beckon_configuration", configurationData);
+
+            player.displayClientMessage(Component.translatable("message.parafactory.interop.beckon_configuration_" + configurationData), true);
         }
     }
 
