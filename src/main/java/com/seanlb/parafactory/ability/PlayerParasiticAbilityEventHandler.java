@@ -92,10 +92,16 @@ public class PlayerParasiticAbilityEventHandler {
         if (level.isClientSide()) return;
         var serverLevel = (ServerLevel)level;
 
+        assert player instanceof IParasite;
+
         var playerAttackTarget = event.getTarget();
         if (!(playerAttackTarget instanceof LivingEntity playerAttackTargetLivingEntity)) return;
-        if (playerAttackTarget instanceof IParasite) return;  // see MixinPlayer comment.
-        assert player instanceof IParasite;
+        if (playerAttackTargetLivingEntity instanceof IParasite) {
+            if (playerAttackTargetLivingEntity.isOnFire()) playerAttackTargetLivingEntity.extinguishFire();
+            return;
+        }
+
+
 
         var handItem = player.getItemInHand(InteractionHand.MAIN_HAND);
         // If the player is holding a command wand and hitting a mob, then we use the parasites bound to the wand.
