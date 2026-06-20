@@ -319,11 +319,7 @@ public class ParafactoryPacket {
                     var player = context.getSender();
                     assert player != null;
                     var level = player.level();
-//                    var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE).resolve();
-//                    if (capabilityOptional.isEmpty()) break;
-//                    var capability = capabilityOptional.get();
 
-                    // lol this place doesn't even use capability
                     var targetSearchArea = new AABB(player.blockPosition()).inflate(3);
                     var matchedEntities = level.getEntities(player, targetSearchArea, entity -> entity.getUUID().equals(this.consumeEntityTarget));
                     if (matchedEntities.isEmpty()) break;  // Technically this should not happen.
@@ -362,7 +358,11 @@ public class ParafactoryPacket {
                     break;
                 }
 
-                case Undefined: default: { assert false; }
+                case Undefined: {
+                    Parafactory.LOGGER.error("Received a ParafactoryPacket with ParafactoryPacketType.Undefined. That is, there is a failure with discriminated union. This should not happen, and you should consider reporting this issue.");
+                    break;
+                }
+                default: { throw new AssertionError(); }
             }
         });
         contextSupplier.get().setPacketHandled(true);
