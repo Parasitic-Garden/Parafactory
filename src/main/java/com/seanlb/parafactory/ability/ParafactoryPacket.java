@@ -380,6 +380,7 @@ public class ParafactoryPacket {
                     var infestedPlayerClone = ModEntities.INFESTED_PLAYER.get().create(level);
                     if (infestedPlayerClone == null) break;
                     infestedPlayerClone.copyFromPlayer(player);
+                    infestedPlayerClone.setPos(player.position());
                     level.addFreshEntity(infestedPlayerClone);
 
                     var packet = new ParafactoryPacket();
