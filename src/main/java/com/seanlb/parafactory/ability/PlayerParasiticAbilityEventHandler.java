@@ -163,7 +163,7 @@ public class PlayerParasiticAbilityEventHandler {
             var capability = capabilityOptional.get();
 
             if (capability.biomass < Config.beckonBiomassShare) {
-                player.displayClientMessage(Component.translatable("message.parafactory.interop.beckon_share_biomass.not_enough", Config.beckonBiomassShare), true);
+                player.displayClientMessage(Component.translatable("message.parafactory.beckon_share_biomass.not_enough", Config.beckonBiomassShare), true);
                 return;
             }
             capability.biomass -= Config.beckonBiomassShare;
@@ -178,7 +178,7 @@ public class PlayerParasiticAbilityEventHandler {
             else if (target instanceof StageIIBeckon stageIIBeckon) ((StageIIBeckonAccessor) stageIIBeckon).parafactory$spawnBiomass();
 
             level.playSound(null, player.blockPosition(), ModSoundEvents.INCOMPLETE_FORM_IDLE3.get(), SoundSource.PLAYERS);
-            player.displayClientMessage(Component.translatable("message.parafactory.interop.beckon_share_biomass.success", Config.beckonBiomassShare), true);
+            player.displayClientMessage(Component.translatable("message.parafactory.beckon_share_biomass.success", Config.beckonBiomassShare), true);
         }
         else {                          // Beckon mode configuration
             if (!(target instanceof StageIBeckon || target instanceof StageIIBeckon)) return;
@@ -190,7 +190,7 @@ public class PlayerParasiticAbilityEventHandler {
             configurationData++; configurationData %= 0b100;
             target.getPersistentData().putInt("parafactory_beckon_configuration", configurationData);
 
-            player.displayClientMessage(Component.translatable("message.parafactory.interop.beckon_configuration_" + configurationData), true);
+            player.displayClientMessage(Component.translatable("message.parafactory.beckon_configuration_" + configurationData), true);
         }
     }
 
