@@ -2,7 +2,7 @@ package com.seanlb.parafactory.blockentity;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.seanlb.parafactory.Parafactory;
-import com.seanlb.parafactory.graphics.ParafactoryGraphics;
+import com.seanlb.parafactory.graphics.FluidSpriteDrawer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -104,7 +104,7 @@ public class BiomassDissolverScreen extends AbstractContainerScreen<BiomassDisso
                     (color & 0xFF) / 255f,
                     ((color >> 24) & 0xFF) / 255f
             );
-            ParafactoryGraphics.drawTiledSprite(graphics, this.leftPos + 30 + 24 * i, this.topPos + 89, 16, renderHeight, sprite);
+            FluidSpriteDrawer.drawTiledSprite(graphics, this.leftPos + 30 + 24 * i, this.topPos + 89, 16, renderHeight, sprite);
         }
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
 

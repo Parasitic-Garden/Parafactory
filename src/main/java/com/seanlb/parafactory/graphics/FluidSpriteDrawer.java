@@ -10,7 +10,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Matrix4f;
 
 @OnlyIn(Dist.CLIENT)
-public class ParafactoryGraphics {
+public class FluidSpriteDrawer {
     // Stolen from https://github.com/mekanism/Mekanism/blob/release/1.20.x/src/main/java/mekanism/client/gui/GuiUtils.java#L99. With changes.
     public static void drawTiledSprite(GuiGraphics guiGraphics, int leftX, int bottomY, int desiredWidth, int desiredHeight, TextureAtlasSprite sprite) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
