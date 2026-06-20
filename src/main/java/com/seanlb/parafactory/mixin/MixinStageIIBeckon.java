@@ -57,7 +57,7 @@ public abstract class MixinStageIIBeckon extends PathfinderMob {
                 if (this.groundConversionTimer <= 0) {
                     var configurationData = this.getPersistentData().contains("parafactory_beckon_configuration") ? this.getPersistentData().getInt("parafactory_beckon_configuration") : 0;
                     if ((configurationData & 0b01) == 0) {
-                        this.groundConversionTimer = 10;  // @changed(seanlb): stage II buff (20 -> 10)
+                        this.groundConversionTimer = 20;
                         this.convertGroundBlock();
                     }
                 } else {
