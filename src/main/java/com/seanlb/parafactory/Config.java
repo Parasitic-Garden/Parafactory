@@ -50,6 +50,10 @@ public class Config
             .comment("How much biomass does the player have to share with a beckon for it to spawn parasites immediately?")
             .defineInRange("epca-options.beckonBiomassShare", 300, Integer.MIN_VALUE, Integer.MAX_VALUE);
     public static int beckonBiomassShare;
+    public static final ForgeConfigSpec.IntValue CONFIGURATION_SPEC_CLONE_INFESTED_SELF_BIOMASS_COST = BUILDER
+            .comment("How much biomass does an infested player clone cost?")
+            .defineInRange("epca-options.cloneInfestedSelfBiomassCost", 1000, Integer.MIN_VALUE, Integer.MAX_VALUE);
+    public static int cloneInfestedSelfBiomassCost;
 
 
 
@@ -65,6 +69,7 @@ public class Config
         parasiteHelpPlayerMoveSpeed = CONFIGURATION_SPEC_PARASITE_HELP_MOVE_SPEED.get();
 
         beckonBiomassShare = CONFIGURATION_SPEC_BECKON_BIOMASS_SHARE.get();
+        cloneInfestedSelfBiomassCost = CONFIGURATION_SPEC_CLONE_INFESTED_SELF_BIOMASS_COST.get();
     }
 
 

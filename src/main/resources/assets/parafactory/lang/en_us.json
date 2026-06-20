@@ -91,7 +91,7 @@
   "message.parafactory.attract_parasites.disabled": "Parasites will not follow you.",
   "message.parafactory.attract_parasites.insufficient_evolution_stage": "Parasites will be able to follow you after evolution stage %s.",
 
-
+  "message.parafactory.clone_infested_self.insufficient_biomass": "You need at least %s biomass to clone an infested version of yourself!",
 
   "message.parafactory.interop.totemic_knife_cut": "You don't have enough biomass to cut off! (Minimum: 20)",
 
@@ -121,6 +121,7 @@
   "key.parafactory.hivemind_target": "Alert nearby parasites to target",
   "key.parafactory.attract_parasites": "Toggle parasites following",
   "key.parafactory.consume_entity": "Consume entity",
+  "key.parafactory.clone_infested_self": "Summon an infested player",
 
 
 

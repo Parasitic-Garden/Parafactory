@@ -26,6 +26,7 @@ import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.PacketDistributor;
 import org.tdddd.epca.impl.data.EvolutionManager;
 import org.tdddd.epca.impl.entity.IParasite;
+import org.tdddd.epca.impl.entity.ModEntities;
 import org.tdddd.epca.impl.sounds.ModSoundEvents;
 
 import java.util.ArrayList;
@@ -358,6 +359,35 @@ public class ParafactoryPacket {
                     break;
                 }
 
+                case ClientToServer_CloneInfestedSelf: {
+                    assert !isDirectionServerToClient;
+                    var player = context.getSender();
+                    assert player != null;
+
+                    var level = player.level();
+                    assert level instanceof ServerLevel;
+
+                    var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE).resolve();
+                    if (capabilityOptional.isEmpty()) break;
+                    var capability = capabilityOptional.get();
+                    if (capability.biomass < Config.cloneInfestedSelfBiomassCost) {
+                        player.displayClientMessage(Component.translatable("message.parafactory.clone_infested_self.insufficient_biomass"), true);
+                        break;
+                    }
+
+                    level.playSound(null, player.blockPosition(), ModSoundEvents.SMALL_EXPLOSION1.get(), SoundSource.PLAYERS);
+
+                    var infestedPlayerClone = ModEntities.INFESTED_PLAYER.get().create(level);
+                    if (infestedPlayerClone == null) break;
+                    infestedPlayerClone.copyFromPlayer(player);
+                    level.addFreshEntity(infestedPlayerClone);
+
+                    var packet = new ParafactoryPacket();
+                    packet.type = ParafactoryPacketType.ServerToClient_UpdateBiomass;
+                    packet.biomass = capability.biomass - Config.cloneInfestedSelfBiomassCost;
+                    Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+                }
+
                 case Undefined: {
                     Parafactory.LOGGER.error("Received a ParafactoryPacket with ParafactoryPacketType.Undefined. That is, there is a failure with discriminated union. This should not happen, and you should consider reporting this issue.");
                     break;
@@ -385,5 +415,6 @@ public class ParafactoryPacket {
         ClientToServer_HivemindTarget,
         ClientToServer_SetAttractParasitesToggle,
         ClientToServer_ConsumeEntity,
+        ClientToServer_CloneInfestedSelf,
     }
 }

@@ -45,6 +45,14 @@ public class KeybindRegisterHandler {
             GLFW.GLFW_KEY_C,
             "key.categories.parafactory"
     ));
+    public static final Lazy<KeyMapping> KEYMAPPING_CLONE_INFESTED_SELF = Lazy.of(() -> new KeyMapping(
+            "key.parafactory.clone_infested_self",
+            KeyConflictContext.IN_GAME,
+            KeyModifier.CONTROL,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_C,
+            "key.categories.parafactory"
+    ));
 
     @SubscribeEvent
     public static void registerBindings(RegisterKeyMappingsEvent event) {
@@ -52,5 +60,6 @@ public class KeybindRegisterHandler {
         event.register(KEYMAPPING_HIVEMIND_TARGET.get());
         event.register(KEYMAPPING_ATTRACT_PARASITES.get());
         event.register(KEYMAPPING_CONSUME_ENTITY.get());
+        event.register(KEYMAPPING_CLONE_INFESTED_SELF.get());
     }
 }

@@ -51,6 +51,12 @@ public class KeybindEventHandler {
                 packet.consumeEntityTarget = targetEntity.getUUID();
                 Parafactory.NETWORK_CHANNEL.sendToServer(packet);
             }
+
+            while (KeybindRegisterHandler.KEYMAPPING_CLONE_INFESTED_SELF.get().consumeClick()) {
+                var packet = new ParafactoryPacket();
+                packet.type = ParafactoryPacket.ParafactoryPacketType.ClientToServer_CloneInfestedSelf;
+                Parafactory.NETWORK_CHANNEL.sendToServer(packet);
+            }
         }
     }
 }
