@@ -371,7 +371,7 @@ public class ParafactoryPacket {
                     if (capabilityOptional.isEmpty()) break;
                     var capability = capabilityOptional.get();
                     if (capability.biomass < Config.cloneInfestedSelfBiomassCost) {
-                        player.displayClientMessage(Component.translatable("message.parafactory.clone_infested_self.insufficient_biomass"), true);
+                        player.displayClientMessage(Component.translatable("message.parafactory.clone_infested_self.insufficient_biomass", Config.cloneInfestedSelfBiomassCost), true);
                         break;
                     }
 
