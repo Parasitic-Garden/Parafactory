@@ -178,9 +178,11 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
                 }
             }
 
-            var modelSlot = this.mobModelSlot.getStackInSlot(0);
-            if (!modelSlot.isEmpty())
-                DataModelItem.setData(modelSlot, DataModelItem.getData(modelSlot) + 1);
+            if (this.currentRecipe.dataModelMobId != null) {
+                var modelSlot = this.mobModelSlot.getStackInSlot(0);
+                if (!modelSlot.isEmpty())
+                    DataModelItem.setData(modelSlot, DataModelItem.getData(modelSlot) + 1);
+            }
 
             this.recipeProgressTicks = 0;
             this.currentRecipe = null;
