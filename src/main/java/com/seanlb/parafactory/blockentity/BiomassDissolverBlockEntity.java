@@ -142,9 +142,11 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
             if (!modelSlot.isEmpty())
                 container.dataModelMobId = DataModelItem.getStoredModel(modelSlot).getId();
 
-            var recipeOptional = level.getRecipeManager().getRecipeFor(BiomassDissolverRecipe.TYPE, container, level);
-            if (recipeOptional.isEmpty()) return;
-            var recipe = recipeOptional.get();
+            var matchedRecipes = level.getRecipeManager().getRecipesFor(BiomassDissolverRecipe.TYPE, container, level);
+            if (matchedRecipes.isEmpty()) return;
+            var recipe = matchedRecipes.get(0);
+            for (var it : matchedRecipes) if (it.dataModelMobId != null) recipe = it;  // Prioritize recipes with model.
+
 
             var emptyOutputSlotCount = 0;
             for (var it : this.inventory.getItemStacks()) if (it.isEmpty()) emptyOutputSlotCount++;  // The input is not empty, so we don't need to care about it.
