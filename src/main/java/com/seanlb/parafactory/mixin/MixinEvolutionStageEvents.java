@@ -34,8 +34,11 @@ public abstract class MixinEvolutionStageEvents {
 //    @Inject(method = "onWorldTick", at = @At("HEAD"))
 //    private static void onWorldTick(TickEvent.LevelTickEvent event, CallbackInfo callbackInfo) { }
 
+    @Inject(method = "onEntitySpawn", at = @At("HEAD"), cancellable = true)
+    private static void parafactory$onEntitySpawn(EntityJoinLevelEvent event, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
+
     @Inject(method = "onLivingDrops", at = @At("HEAD"), cancellable = true)
-    private static void onLivingDrops(LivingDropsEvent event, CallbackInfo callbackInfo) {
+    private static void parafactory$onLivingDrops(LivingDropsEvent event, CallbackInfo callbackInfo) {
         callbackInfo.cancel();  // @balance
     }
 
@@ -92,51 +95,6 @@ public abstract class MixinEvolutionStageEvents {
 //
     }
 
-    /**
-     * @author seanlb
-     * @reason bad code
-     */
-    @SubscribeEvent
-    @Overwrite
-    public static void onEntitySpawn(EntityJoinLevelEvent event) {
-        var entity = event.getEntity();
-        if (!(entity instanceof LivingEntity livingEntity)) return;
-        var level = event.getLevel();
-        if (level.isClientSide()) return;
-
-        if (isSpawnerSpawn(livingEntity) && livingEntity instanceof IParasite) event.setCanceled(true);
-        // @balance: The original function also add cofh to entities. I'm not sure whether this will work out in the design.
-    }
-
-    @Inject(method = "onCropGrow", at = @At("HEAD"), cancellable = true)
-    private static void onCropGrow(BlockEvent.CropGrowEvent.Pre event, CallbackInfo callbackInfo) {
-        // @balance: this might force players to change to simulated machines, which might be good in design.
-        // But for now we're just going to disable this funny mechanic.
-        callbackInfo.cancel();
-    }
-
-    @Inject(method = "onLivingExperienceDrop", at = @At("HEAD"), cancellable = true)
-    private static void onLivingExperienceDrop(LivingExperienceDropEvent event, CallbackInfo callbackInfo) {
-        callbackInfo.cancel();  // @balance
-    }
-
-
-    /**
-     * @author seanlb
-     * @reason bad code
-     */
-    @SubscribeEvent
-    @Overwrite
-    public static void onLivingHeal(LivingHealEvent event) {
-        var entity = event.getEntity();
-        var level = entity.level();
-        int stage = EvolutionManager.getStageForDimension(level);
-
-        // @balance
-        if (stage >= 7 && !(entity instanceof IParasite)) event.setAmount(event.getAmount() * 0.5F);
-    }
-
     @Shadow @Final private static Random RANDOM;
     @Shadow private static LivingEntity findNearestTarget(Fins fins, double radius) { throw new AssertionError(); }
-    @Shadow private static boolean isSpawnerSpawn(LivingEntity entity) { throw new AssertionError(); }  // @note: I doubt this method will work properly.
 }

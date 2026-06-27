@@ -128,7 +128,7 @@ public class PlayerParasiticAbilityEventHandler {
             if (parasiteGatherCount == 0) player.displayClientMessage(Component.translatable("message.parafactory.parasite_command_stick.gather_failure"), true);
             else player.displayClientMessage(Component.translatable("message.parafactory.parasite_command_stick.gather_success", parasiteGatherCount), true);
 
-            level.playSound(null, player.blockPosition(), ModSoundEvents.INFESTED_ENDERMAN_SCREAM1.get(), SoundSource.PLAYERS);
+            level.playSound(null, player.blockPosition(), ModSoundEvents.INFESTED_ENDERMAN_SCREAM.get(), SoundSource.PLAYERS);
 
             event.cancel();
         }
@@ -177,7 +177,7 @@ public class PlayerParasiticAbilityEventHandler {
             if (target instanceof StageIBeckon stageIBeckon) ((StageIBeckonAccessor) stageIBeckon).parafactory$spawnBiomass();
             else if (target instanceof StageIIBeckon stageIIBeckon) ((StageIIBeckonAccessor) stageIIBeckon).parafactory$spawnBiomass();
 
-            level.playSound(null, player.blockPosition(), ModSoundEvents.INCOMPLETE_FORM_IDLE3.get(), SoundSource.PLAYERS);
+            level.playSound(null, player.blockPosition(), ModSoundEvents.INCOMPLETE_FORM_IDLE.get(), SoundSource.PLAYERS);
             player.displayClientMessage(Component.translatable("message.parafactory.beckon_share_biomass.success", Config.beckonBiomassShare), true);
         }
         else {                          // Beckon mode configuration

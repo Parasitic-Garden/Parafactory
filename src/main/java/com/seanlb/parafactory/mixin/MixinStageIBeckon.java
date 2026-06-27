@@ -23,9 +23,9 @@ public abstract class MixinStageIBeckon extends PathfinderMob {
      */
     @Overwrite
     public void tick() {
-        int currentTick = (Integer)this.entityData.get(TICK_COUNT);
+        int currentTick = this.entityData.get(TICK_COUNT);
         this.entityData.set(TICK_COUNT, currentTick + 1);
-        if ((Boolean)this.entityData.get(IS_RISING)) {
+        if (this.entityData.get(IS_RISING)) {
             this.handleRiseAnimation();
             super.tick();
         } else {
@@ -36,7 +36,7 @@ public abstract class MixinStageIBeckon extends PathfinderMob {
             super.tick();
             this.hasTargets = this.hasValidTargets();
             this.updateAnimationState();
-            if (this.level().isClientSide && (Integer)this.entityData.get(ANIMATION_STATE) == 2) {
+            if (this.level().isClientSide && this.entityData.get(ANIMATION_STATE) == 2) {
                 this.spawnIdleOpenParticles(currentTick);
             }
 
@@ -47,14 +47,21 @@ public abstract class MixinStageIBeckon extends PathfinderMob {
                     return;
                 }
 
-                if (this.groundConversionTimer <= 0) {
-                    var configurationData = this.getPersistentData().contains("parafactory_beckon_configuration") ? this.getPersistentData().getInt("parafactory_beckon_configuration") : 0;
-                    if ((configurationData & 0b01) == 0) {
+                var configurationData = this.getPersistentData().contains("parafactory_beckon_configuration") ? this.getPersistentData().getInt("parafactory_beckon_configuration") : 0;
+                if ((configurationData & 0b01) == 0) {
+                    if (this.groundConversionTimer <= 0) {
                         this.groundConversionTimer = 20;
                         this.convertGroundBlock();
+                    } else {
+                        --this.groundConversionTimer;
                     }
-                } else {
-                    --this.groundConversionTimer;
+
+                    if (this.random.nextFloat() < 0.125F) {
+                        // @update(0.3.5h): In previous versions, infested block spread is handled in a more OOP approach; where infested blocks try to spread.
+                        // However, the dev decided to make this process more "functional" because now it's the beckon that handles the block spread.
+                        // Note that this might tank performance because it is trying to perform 20 rolls every single tick.
+                        this.convertOneBlockByContact();
+                    }
                 }
 
                 // @changed(seanlb): we don't care about leaves.
@@ -83,7 +90,6 @@ public abstract class MixinStageIBeckon extends PathfinderMob {
 
                 if (this.hasTargets && this.attackCooldown <= 0) {
                     if (this.attackCount < 2) {
-                        var configurationData = this.getPersistentData().contains("parafactory_beckon_configuration") ? this.getPersistentData().getInt("parafactory_beckon_configuration") : 0;
                         if ((configurationData & 0b10) == 0) {
                             this.spawnBiomass();
                             ++this.attackCount;
@@ -120,4 +126,5 @@ public abstract class MixinStageIBeckon extends PathfinderMob {
     @Shadow private void convertGroundBlock() { throw new AssertionError(); }
     @Shadow private void destroyBlocksAround(BlockPos center) { throw new AssertionError(); }
     @Shadow private void spawnBiomass() { throw new AssertionError(); }
+    @Shadow private void convertOneBlockByContact() { throw new AssertionError(); }
 }

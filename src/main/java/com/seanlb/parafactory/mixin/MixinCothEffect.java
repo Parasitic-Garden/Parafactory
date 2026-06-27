@@ -20,7 +20,7 @@ import org.tdddd.epca.impl.effects.debuff.CothEffect;
 
 import static org.tdddd.epca.impl.effects.debuff.CothEffect.tryConvertEntity;
 
-@Mixin(CothEffect.class)
+@Mixin(value = CothEffect.class, remap = false)
 public abstract class MixinCothEffect {
     @Inject(method = "applyEffectTick", at = @At("HEAD"), cancellable = true)
     public void parafactory$applyEffectTick(@NotNull LivingEntity entity, int amplifier, CallbackInfo callbackInfo) {

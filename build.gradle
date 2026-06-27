@@ -153,7 +153,10 @@ dependencies {
     // implementation fg.deobf("blank:coolmod-${mc_version}:${coolmod_version}")
 
     // FUCK YOU. This is how you actually add dependencies. Thank you this article so much: https://ore-game.com/minecraft/post/moddev-mod-install/
-    implementation fg.deobf("curse.maven:epca-1293410:8271551")
+    implementation fg.deobf("curse.maven:epca-1293410:8323094")
+    implementation fg.deobf("curse.maven:ldlib-626676:7809449")
+    implementation fg.deobf("curse.maven:photon-871522:7501597")
+    implementation fg.deobf("curse.maven:yawningnekoapi-1555219:8245916")
     implementation fg.deobf("curse.maven:geckolib-388172:7553267")
     implementation fg.deobf("curse.maven:classic-bars-317642:5983897")
     implementation fg.deobf("curse.maven:totemic-237541:7195146")
