@@ -206,7 +206,7 @@ public class PlayerParasiticAbilityEventHandler {
         if (capabilityOptional.isEmpty()) return;
         var capability = capabilityOptional.get();
 
-        var range = new AABB(player.blockPosition()).inflate(24);
+        var range = new AABB(player.blockPosition()).inflate(48);
         var parasites = level.getEntities(player, range, entity -> entity instanceof IParasite && entity instanceof PathfinderMob);
         if (capability.attractParasitesToggle) {
             for (var it : parasites) {
