@@ -20,7 +20,7 @@ import org.tdddd.epca.impl.effects.debuff.CothEffect;
 
 import static org.tdddd.epca.impl.effects.debuff.CothEffect.tryConvertEntity;
 
-@Mixin(value = CothEffect.class, remap = false)
+@Mixin(CothEffect.class)  // @note: This is intentionally remap = true! The method `applyEffectTick` is inherited from Minecraft, so it needs remap. This is different from rest of the mixins!!!
 public abstract class MixinCothEffect {
     @Inject(method = "applyEffectTick", at = @At("HEAD"), cancellable = true)
     public void parafactory$applyEffectTick(@NotNull LivingEntity entity, int amplifier, CallbackInfo callbackInfo) {
