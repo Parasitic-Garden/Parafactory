@@ -1,6 +1,6 @@
-This is the core mod of the modpack **"Divine Journey 3"** (name pending).
+This is the core mod of the modpack **"Parasitic Garden"**.
 
-***
+---
 
 **Important:** Although it's technically fine to use this mod in other modpacks (I'm personally ok with this),
 it's very important to note that **this mod is specifically design for my modpack**.
@@ -8,7 +8,9 @@ it's very important to note that **this mod is specifically design for my modpac
 Therefore, I will **only** accept issues and PRs that actually contribute to the modpack. This is not SRP:C.
 This is a mod specifically designed for the modpack.
 
-***
+Feel free to fork this repository and remove all modpack specific features. Credit me and that'll be ok!
+
+---
 
 **Mod Architecture**
 
