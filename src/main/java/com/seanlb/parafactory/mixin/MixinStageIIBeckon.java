@@ -1,7 +1,10 @@
 package com.seanlb.parafactory.mixin;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.level.Level;
@@ -10,6 +13,8 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
+import org.tdddd.epca.impl.blocks.BlockConversionManager;
+import org.tdddd.epca.impl.blocks.InfestedBlockInterface;
 import org.tdddd.epca.impl.data.EvolutionManager;
 import org.tdddd.epca.impl.entity.entity.link.StageIIBeckon;
 
@@ -113,10 +118,52 @@ public abstract class MixinStageIIBeckon extends PathfinderMob {
         }
     }
 
+    /**
+     * @author seanlb
+     * @reason bad code
+     */
+    @Overwrite
+    private void convertOneBlockByContact() {
+        Level var2 = this.level();
+        if (var2 instanceof ServerLevel serverLevel) {
+            BlockPos var17 = this.blockPosition();
+            byte radius = 32;  // @changed: radius buff.
+            RandomSource random = this.random;
+            byte attempts = 20;
+
+            for(int i = 0; i < attempts; ++i) {
+                int dx = random.nextInt(2 * radius + 1) - radius;
+                int dy = random.nextInt(2 * radius + 1) - radius;
+                int dz = random.nextInt(2 * radius + 1) - radius;
+                BlockPos targetPos = var17.offset(dx, dy, dz);
+                if (!(serverLevel.getBlockState(targetPos).getBlock() instanceof InfestedBlockInterface)) {
+                    boolean hasInfestedNeighbor = false;
+
+                    for(Direction dir : Direction.values()) {
+                        BlockPos neighbor = targetPos.relative(dir);
+                        if (serverLevel.getBlockState(neighbor).getBlock() instanceof InfestedBlockInterface) {
+                            hasInfestedNeighbor = true;
+                            break;
+                        }
+                    }
+
+                    if (hasInfestedNeighbor) {
+                        boolean converted = this.conversionManager.convertBlockUsingStageIConfig(serverLevel, targetPos, serverLevel.getBlockState(targetPos));
+                        if (converted) {
+                            this.conversionManager.convertPlantsInRangeForStageI(serverLevel, targetPos);
+                        }
+                    }
+                }
+            }
+
+        }
+    }
+
 
     @Shadow @Final private static EntityDataAccessor<Integer> TICK_COUNT;
     @Shadow @Final private static EntityDataAccessor<Integer> ANIMATION_STATE;
     @Shadow @Final private static EntityDataAccessor<Boolean> IS_RISING;
+    @Shadow @Final private BlockConversionManager conversionManager;
     @Shadow private int groundConversionTimer;
     @Shadow private int suffocationCooldown;
     @Shadow private int attackCooldown;
@@ -135,5 +182,4 @@ public abstract class MixinStageIIBeckon extends PathfinderMob {
     @Shadow private void destroyBlocksAround(BlockPos center) { throw new AssertionError(); }
     @Shadow private void spawnBiomass() { throw new AssertionError(); }
     @Shadow private void spawnRandomUpwardParticles() { throw new AssertionError(); }
-    @Shadow private void convertOneBlockByContact() { throw new AssertionError(); }
 }
