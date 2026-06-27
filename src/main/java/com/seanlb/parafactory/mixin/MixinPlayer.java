@@ -79,6 +79,11 @@ public abstract class MixinPlayer extends LivingEntity implements IParasite {
                 || effect instanceof SolidifyEffect
                 || effect instanceof EnderErosionEffect
                 || effect.equals(MobEffects.POISON)
+                || effect.equals(MobEffects.WEAKNESS)
+                || effect.equals(MobEffects.BLINDNESS)
+                || effect.equals(MobEffects.CONFUSION)
+                || effect.equals(MobEffects.DARKNESS)
+                || effect.equals(MobEffects.WITHER)
                 || effect.equals(MobEffects.MOVEMENT_SLOWDOWN)
                 || effect.equals(MobEffects.HUNGER)) return false;
 
