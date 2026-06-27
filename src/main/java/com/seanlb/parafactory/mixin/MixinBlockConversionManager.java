@@ -61,14 +61,14 @@ public abstract class MixinBlockConversionManager {
         callbackInfoReturnable.setReturnValue(true);
     }
 
-    @Inject(method = "convertPlantsInRange", at = @At("HEAD"), cancellable = true)
-    public void parafactory$convertPlantsInRange(ServerLevel level, BlockPos centerPos, int radius, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
+//    @Inject(method = "convertPlantsInRange", at = @At("HEAD"), cancellable = true)
+//    public void parafactory$convertPlantsInRange(ServerLevel level, BlockPos centerPos, int radius, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
 
-    @Inject(method = "convertPlantAtPosition", at = @At("HEAD"), cancellable = true)
-    public void parafactory$convertPlantAtPosition(ServerLevel level, BlockPos pos, BlockState state, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
+//    @Inject(method = "convertPlantAtPosition", at = @At("HEAD"), cancellable = true)
+//    public void parafactory$convertPlantAtPosition(ServerLevel level, BlockPos pos, BlockState state, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
 
-    @Inject(method = "convertVineToInfested", at = @At("HEAD"), cancellable = true)
-    public void parafactory$convertVineToInfested(Level level, BlockPos pos, BlockState vineState, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
+//    @Inject(method = "convertVineToInfested", at = @At("HEAD"), cancellable = true)
+//    public void parafactory$convertVineToInfested(Level level, BlockPos pos, BlockState vineState, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
 
     @Inject(method = "scheduleLeavesConversion", at = @At("HEAD"), cancellable = true)
     public void scheduleLeavesConversion(ServerLevel level, BlockPos pos, int interval, int radius, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
