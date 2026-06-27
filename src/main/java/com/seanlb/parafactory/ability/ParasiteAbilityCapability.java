@@ -116,6 +116,22 @@ public class ParasiteAbilityCapability {
     }
 
     @SubscribeEvent
+    public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        var player = event.getEntity();
+        if (player.level().isClientSide()) return;
+
+        ParafactoryPacket.sendInitPacketToPlayer(player);
+    }
+
+    @SubscribeEvent
+    public static void onChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        var player = event.getEntity();
+        if (player.level().isClientSide()) return;
+
+        ParafactoryPacket.sendInitPacketToPlayer(player);
+    }
+
+    @SubscribeEvent
     public static void onClone(PlayerEvent.Clone event) {
         if (!event.isWasDeath()) return;  // Returning from end will not annihilate the player's capability. No need to copy. https://docs.minecraftforge.net/en/1.21.x/datastorage/capabilities/#persisting-across-player-deaths
 
@@ -137,13 +153,5 @@ public class ParasiteAbilityCapability {
         newCapability.maxHivemindTargetRange = oldCapability.maxHivemindTargetRange;
 
         original.invalidateCaps();  // WTF?
-    }
-
-    @SubscribeEvent
-    public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
-        var player = event.getEntity();
-        if (player.level().isClientSide()) return;
-
-        ParafactoryPacket.sendInitPacketToPlayer(player);
     }
 }
