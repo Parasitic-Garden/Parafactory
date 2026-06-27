@@ -200,7 +200,7 @@ public class PlayerParasiticAbilityEventHandler {
         var level = player.level();
         if (level.isClientSide()) return;
 
-        if (player.tickCount % 40 != 0) return;  // Performance optimization. Do this every 2 seconds.
+        if (player.tickCount % 20 != 0) return;  // Performance optimization. Do this every second instead of every tick.
 
         var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE).resolve();
         if (capabilityOptional.isEmpty()) return;
@@ -212,8 +212,8 @@ public class PlayerParasiticAbilityEventHandler {
             for (var it : parasites) {
                 var pathfinderMob = (PathfinderMob)it;
                 if (pathfinderMob.goalSelector.getAvailableGoals().stream().anyMatch(goal -> goal.getGoal() instanceof ParasiteFollowPlayerGoal)) continue;
-                // @note: 4 is just lower than important things (2: MeleeAttackGoal) and higher than other useless things (5: RandomLookAroundGoal). We might change it to be configurable.
-                pathfinderMob.goalSelector.addGoal(4, new ParasiteFollowPlayerGoal(player, 1.3, pathfinderMob));
+                // @note: Reference. 2: MeleeAttackGoal, 5: RandomLookAroundGoal. We might change it to be configurable.
+                pathfinderMob.goalSelector.addGoal(1, new ParasiteFollowPlayerGoal(player, 1.3, pathfinderMob));
             }
         }
         else {
