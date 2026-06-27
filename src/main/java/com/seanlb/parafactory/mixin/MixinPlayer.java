@@ -105,8 +105,7 @@ public abstract class MixinPlayer extends LivingEntity implements IParasite {
         if (this.level().isClientSide()) return;
         assert this.getClass().isInstance(ServerPlayer.class);
 
-        // COTH effect handling
-        // @note: this will spawn a creature when the player dies, which might not be something desired for the modpack. Might change later.
+        /* -------- PLAYER EFFECTS -------- */
         var cothEffect = ModEffects.COTH.get();
         var cothEffectInstance = this.getEffect(cothEffect);
         if (cothEffectInstance == null) this.addEffect(new MobEffectInstance(cothEffect, Integer.MAX_VALUE, 3, false, false, false));
@@ -119,7 +118,7 @@ public abstract class MixinPlayer extends LivingEntity implements IParasite {
         /* -------- BIOMASS -------- */
         var shouldSendBiomassPacket = false;
         // Biomass burning
-        if (this.isOnFire() && biomassCapability.biomass != 0) {  // != is enough here because if it's negative by accident, we will catch it.
+        if (this.isOnFire() && biomassCapability.biomass != 0 && this.getEffect(MobEffects.FIRE_RESISTANCE) == null) {  // != is enough here because if it's negative by accident, we will catch it.
             if (this.parafactory$lastBiomassBurnTick >= 5) {
                 this.parafactory$lastBiomassBurnTick = 0;
                 biomassCapability.biomass -= 5;
