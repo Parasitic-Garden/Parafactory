@@ -118,8 +118,19 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
     public int recipeProgressTicks = 0;  // @hack: We intentionally don't reset recipeProgressTicks when a recipe is found. By this, we can allow continuous recipe processing.
     public int waitForRecipeTicks = 0;
 
+    public int idleUpdateTick = 0;
+
     public void tick(Level level, BlockPos position, BlockState blockState) {
         if (level.isClientSide()) return;
+
+        idleUpdateTick++;
+        if (idleUpdateTick > 100) {
+            // @cleanup(seanlb): This will take up a lot of network.
+            //                   We are doing this only because we want players to update the biomass dissolver content when the first join the server.
+            //                   If there is a clever way to do this, we will definitely remove this thing.
+            this.idleUpdateTick = 0;
+            this.syncData();
+        }
 
         if (currentRecipe == null) {
             if (this.waitForRecipeTicks < 10) {
@@ -197,5 +208,9 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
         else this.recipeProgressTicks = Math.max(this.recipeProgressTicks - 1, 0);
         this.syncData();
         this.setChanged();
+    }
+
+    public int getRecipeProgressTicks() {
+        return recipeProgressTicks;
     }
 }
