@@ -300,7 +300,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
             graphics.blit(this.backgroundLocation, 238, 102, 0, 259, 118, 10, 74, 280, 256);
 
             this.progressBar.draw(graphics, 30, 13);
-            this.additionalItemBar.draw(graphics, 14, 25);
+            if (!recipe.additionalItemInputs.isEmpty()) this.additionalItemBar.draw(graphics, 14, 25);
             for (int i = 0; i < recipe.fluidInputs.size(); i++) this.fluidInjectAnimation.get(i).draw(graphics, 47 + 24 * i, 20);
 
             if (mouseX >= 238 && mouseX <= 247 && mouseY >= 102 && mouseY <= 175)
