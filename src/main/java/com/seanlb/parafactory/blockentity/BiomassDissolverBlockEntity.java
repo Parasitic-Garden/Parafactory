@@ -209,8 +209,4 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
         this.syncData();
         this.setChanged();
     }
-
-    public int getRecipeProgressTicks() {
-        return recipeProgressTicks;
-    }
 }
