@@ -128,5 +128,8 @@
 
 
 
-  "config.jade.plugin_parafactory.beckon_configuration": "Beckon configuration"
+  "config.jade.plugin_parafactory.beckon_configuration": "Beckon configuration",
+
+
+  "config.jade.plugin_epca.kill_count_info": "Parasite kill count"
 }
