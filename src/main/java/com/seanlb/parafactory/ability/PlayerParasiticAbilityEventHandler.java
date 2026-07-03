@@ -30,6 +30,7 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.PacketDistributor;
+import org.tdddd.epca.impl.data.EntityKillCountManager;
 import org.tdddd.epca.impl.data.EvolutionManager;
 import org.tdddd.epca.impl.effects.ModEffects;
 import org.tdddd.epca.impl.entity.IParasite;
@@ -174,8 +175,10 @@ public class PlayerParasiticAbilityEventHandler {
             assert player instanceof ServerPlayer;
             Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer)player), packet);
 
-            if (target instanceof StageIBeckon stageIBeckon) ((StageIBeckonAccessor) stageIBeckon).parafactory$spawnBiomass();
-            else if (target instanceof StageIIBeckon stageIIBeckon) ((StageIIBeckonAccessor) stageIIBeckon).parafactory$spawnBiomass();
+            // @hack: We are not calling the spawnBiomass method directly. We are manually setting the beckon biomass to the limit,
+            //        so it will start a round of rapid parasite summoning.
+            if (target instanceof StageIBeckon stageIBeckon) EntityKillCountManager.setKillCount(stageIBeckon, 64);
+            else if (target instanceof StageIIBeckon stageIIBeckon) EntityKillCountManager.setKillCount(stageIIBeckon, 128);
 
             level.playSound(null, player.blockPosition(), ModSoundEvents.INCOMPLETE_FORM_IDLE.get(), SoundSource.PLAYERS);
             player.displayClientMessage(Component.translatable("message.parafactory.beckon_share_biomass.success", Config.beckonBiomassShare), true);
