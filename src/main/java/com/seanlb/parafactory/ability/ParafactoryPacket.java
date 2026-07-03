@@ -20,6 +20,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.network.NetworkEvent;
@@ -54,6 +55,7 @@ public class ParafactoryPacket {
     public BlockPos biomassDissolverPosition = BlockPos.ZERO;
     public ArrayList<FluidStack> biomassDissolverFluidStorageFluidStacks = new ArrayList<>();
     public int biomassDissolverStoredEnergy = 0;
+    public ItemStack biomassDissolverMobModel = ItemStack.EMPTY;
     public ResourceLocation biomassDissolverCurrentRecipeId = null;
     public int biomassDissolverRecipeProgressTicks = 0;
 
@@ -76,6 +78,7 @@ public class ParafactoryPacket {
         this.biomassDissolverPosition = buffer.readBlockPos();
         var biomassDissolverFluidStorageFluidStacksCount = buffer.readInt();
         for (int i = 0; i < biomassDissolverFluidStorageFluidStacksCount; i++) this.biomassDissolverFluidStorageFluidStacks.add(buffer.readFluidStack());
+        this.biomassDissolverMobModel = buffer.readItem();
         this.biomassDissolverStoredEnergy = buffer.readInt();
 
         this.biomassDissolverRecipeProgressTicks = buffer.readInt();
@@ -98,6 +101,7 @@ public class ParafactoryPacket {
         buffer.writeBlockPos(this.biomassDissolverPosition);
         buffer.writeInt(this.biomassDissolverFluidStorageFluidStacks.size());
         for (var it : this.biomassDissolverFluidStorageFluidStacks) buffer.writeFluidStack(it);
+        buffer.writeItemStack(this.biomassDissolverMobModel, true);
         buffer.writeInt(this.biomassDissolverStoredEnergy);
         buffer.writeInt(this.biomassDissolverRecipeProgressTicks);
         if (this.biomassDissolverCurrentRecipeId != null) {
@@ -221,6 +225,7 @@ public class ParafactoryPacket {
                     for (int i = 0; i < this.biomassDissolverFluidStorageFluidStacks.size(); i++)
                         biomassDissolverBlockEntity.fluidStorage.fluidStacks.set(i, this.biomassDissolverFluidStorageFluidStacks.get(i));
 
+                    biomassDissolverBlockEntity.mobModelSlot.setStackInSlot(0, this.biomassDissolverMobModel);
                     biomassDissolverBlockEntity.recipeProgressTicks = this.biomassDissolverRecipeProgressTicks;
                     biomassDissolverBlockEntity.currentRecipe = (BiomassDissolverRecipe)level.getRecipeManager().byKey(this.biomassDissolverCurrentRecipeId).orElse(null);
 

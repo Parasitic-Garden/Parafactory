@@ -105,6 +105,7 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
         packet.biomassDissolverPosition = this.worldPosition;
         packet.biomassDissolverFluidStorageFluidStacks = this.fluidStorage.fluidStacks;
         packet.biomassDissolverStoredEnergy = this.energyStorage.getEnergyStored();
+        packet.biomassDissolverMobModel = this.mobModelSlot.getStackInSlot(0);
         if (this.currentRecipe != null) {
             packet.biomassDissolverCurrentRecipeId = this.currentRecipe.id;
             packet.biomassDissolverRecipeProgressTicks = this.recipeProgressTicks;
