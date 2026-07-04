@@ -32,7 +32,7 @@ public abstract class MixinReshapeYelloweye extends PathfinderMob {
      * @reason bad code
      */
     // @changed: This mob will take up a lot of tick time purely for pathfinding, so we need to optimize for speed.
-    //           Currently we are doing a very hacky fix to only find a path every 5 seconds. May need to do a different logic.
+    //           Currently, we are doing a very hacky fix to only find a path every 5 seconds. May need to do a different logic.
     @Overwrite
     public void tick() {
         super.tick();
@@ -241,13 +241,9 @@ public abstract class MixinReshapeYelloweye extends PathfinderMob {
     @Shadow private int gassingTimer;
     @Shadow private int gassingCooldown;
     @Shadow private boolean hasGassingPush;
-    @Shadow private List<BlockPos> blocksToDestroy;
-    @Shadow private int blockBreakTimer;
     @Shadow private int clientBoomTimer;
 
     @Shadow public boolean isExploding() { throw new AssertionError(); }
-    @Shadow private void handleBlockBreaking() { throw new AssertionError(); }
-    @Shadow private void destroyNextBlock() { throw new AssertionError(); }
     @Shadow private void executeExplosionEffects() { throw new AssertionError(); }
     @Shadow private void triggerExplosionDeath(DamageSource source) { throw new AssertionError(); }
     @Shadow private void shootAcidBullet(LivingEntity target) { throw new AssertionError(); }
