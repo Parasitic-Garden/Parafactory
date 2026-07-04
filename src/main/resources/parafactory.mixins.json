@@ -15,6 +15,7 @@
     "MixinFoodData",
     "MixinGoToBeckonCoreGoal",
     "MixinIInfested",
+    "MixinInfestedSilverfish",
     "MixinInfestedSkeleton",
     "MixinMobEffectInstance",
     "MixinMonster",
