@@ -2,6 +2,8 @@ package com.seanlb.parafactory.mixin;
 
 import com.seanlb.parafactory.ability.ParasiteAbilityCapability;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
@@ -10,6 +12,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -24,6 +27,8 @@ import tfar.classicbar.util.ModUtils;
 @Mixin(value = Hunger.class, remap = false)
 public abstract class MixinHunger extends BarOverlayImpl {
     public MixinHunger() { super("food"); }
+
+    @Unique private static final ResourceLocation BIOMASS_ICON_RESOURCE_LOCATION = ResourceLocation.parse("epca:textures/item/biomass_count_icon.png");
 
     /**
      * @author seanlb
@@ -140,7 +145,8 @@ public abstract class MixinHunger extends BarOverlayImpl {
 
     @Inject(method = "getSecondaryBarColor", at = @At("HEAD"), cancellable = true)
     public void parafactory$getSecondaryBarColor(int index, Player player, CallbackInfoReturnable<Color> callbackInfoReturnable) {
-        if (player.isOnFire()) callbackInfoReturnable.setReturnValue(ConfigCache.hungerDebuff);
+        if (player.isOnFire()) callbackInfoReturnable.setReturnValue(ConfigCache.hunger);
+        else callbackInfoReturnable.setReturnValue(ConfigCache.hungerDebuff);
     }
 
     /**
@@ -160,5 +166,18 @@ public abstract class MixinHunger extends BarOverlayImpl {
 
         int c = this.getSecondaryBarColor(0, player).colorToText();
         this.textHelper(graphics, xStart, yStart, hunger, c);
+    }
+
+    /**
+     * @author seanlb
+     * @reason lazy
+     */
+    @Overwrite
+    public void renderIcon(GuiGraphics graphics, Player player, int width, int height, int vOffset) {
+        int xStart = width / 2 + this.getIconOffset();
+        int yStart = height - vOffset;
+
+        graphics.setColor(1, 1, 1, 1);
+        graphics.blit(BIOMASS_ICON_RESOURCE_LOCATION, xStart, yStart, 0, 0, 0, 9, 9, 9, 9);
     }
 }
