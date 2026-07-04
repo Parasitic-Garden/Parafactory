@@ -166,26 +166,59 @@ public abstract class MixinStageIIBeckon extends PathfinderMob {
      * @reason bad code
      */
     @Overwrite
-    private void convertOneBlockByContact() {
-        if (!(this.level() instanceof ServerLevel serverLevel)) return;
+    private void convertOneBlockByContact() {  // See MixinStageIBeckon comment.
+        Level var2 = this.level();
+        if (var2 instanceof ServerLevel serverLevel) {
+            BlockPos var17 = this.blockPosition();
+            byte radius = 32;  // @changed: radius buff.
+            RandomSource random = this.random;
+            byte attempts = 20;
 
-        var convertedBlockPosition = this.blockPosition().below();
-        var isTowardsXPositive = this.random.nextBoolean();
-        var isTowardsYPositive = this.random.nextBoolean();
-        var isTowardsZPositive = this.random.nextBoolean();
-        for (int i = 0; i < 32; i++) {
-            convertedBlockPosition = convertedBlockPosition.offset(
-                    new Vec3i(
-                            isTowardsXPositive ? random.nextInt(0, 3) : random.nextInt(-2, 1),
-                            isTowardsYPositive ? random.nextInt(0, 3) : random.nextInt(-2, 1),
-                            isTowardsZPositive ? random.nextInt(0, 3) : random.nextInt(-2, 1)));
-            var currentTargetedBlockState = serverLevel.getBlockState(convertedBlockPosition);
-            if (!(currentTargetedBlockState.getBlock() instanceof InfestedBlockInterface)) {
-                if (this.conversionManager.convertBlockUsingStageIIConfig(serverLevel, convertedBlockPosition, currentTargetedBlockState))
-                    this.conversionManager.convertPlantsInRangeForStageII(serverLevel, convertedBlockPosition);
-                break;
+            for(int i = 0; i < attempts; ++i) {
+                int dx = random.nextInt(2 * radius + 1) - radius;
+                int dy = random.nextInt(2 * radius + 1) - radius;
+                int dz = random.nextInt(2 * radius + 1) - radius;
+                BlockPos targetPos = var17.offset(dx, dy, dz);
+                if (!(serverLevel.getBlockState(targetPos).getBlock() instanceof InfestedBlockInterface)) {
+                    boolean hasInfestedNeighbor = false;
+
+                    for(Direction dir : Direction.values()) {
+                        BlockPos neighbor = targetPos.relative(dir);
+                        if (serverLevel.getBlockState(neighbor).getBlock() instanceof InfestedBlockInterface) {
+                            hasInfestedNeighbor = true;
+                            break;
+                        }
+                    }
+
+                    if (hasInfestedNeighbor) {
+                        boolean converted = this.conversionManager.convertBlockUsingStageIConfig(serverLevel, targetPos, serverLevel.getBlockState(targetPos));
+                        if (converted) {
+                            this.conversionManager.convertPlantsInRangeForStageI(serverLevel, targetPos);
+                        }
+                    }
+                }
             }
+
         }
+//        if (!(this.level() instanceof ServerLevel serverLevel)) return;
+//
+//        var convertedBlockPosition = this.blockPosition().below();
+//        var isTowardsXPositive = this.random.nextBoolean();
+//        var isTowardsYPositive = this.random.nextBoolean();
+//        var isTowardsZPositive = this.random.nextBoolean();
+//        for (int i = 0; i < 32; i++) {
+//            convertedBlockPosition = convertedBlockPosition.offset(
+//                    new Vec3i(
+//                            isTowardsXPositive ? random.nextInt(0, 3) : random.nextInt(-2, 1),
+//                            isTowardsYPositive ? random.nextInt(0, 3) : random.nextInt(-2, 1),
+//                            isTowardsZPositive ? random.nextInt(0, 3) : random.nextInt(-2, 1)));
+//            var currentTargetedBlockState = serverLevel.getBlockState(convertedBlockPosition);
+//            if (!(currentTargetedBlockState.getBlock() instanceof InfestedBlockInterface)) {
+//                if (this.conversionManager.convertBlockUsingStageIIConfig(serverLevel, convertedBlockPosition, currentTargetedBlockState))
+//                    this.conversionManager.convertPlantsInRangeForStageII(serverLevel, convertedBlockPosition);
+//                break;
+//            }
+//        }
     }
 
 
