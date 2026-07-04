@@ -19,6 +19,7 @@
     "MixinMobEffectInstance",
     "MixinMonster",
     "MixinMycelialReactorTile",
+    "MixinNaturalSpawnProtection",
     "MixinParasiteAttractionManager",
     "MixinPlaceBeckonCoreGoal",
     "MixinPlayer",
