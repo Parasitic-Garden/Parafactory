@@ -81,7 +81,7 @@ public abstract class MixinFlyingCarrier extends PathfinderMob {
                 --this.boomAnimationTimer;
                 LivingEntity target = this.getTarget();
                 if (target != null && target.isAlive() && !this.level().isClientSide) {
-                    this.getNavigation().moveTo(target, 1.2);
+                    if (this.tickCount % 100 == 0) this.getNavigation().moveTo(target, 1.2);  // :Navigation  // @changed
                 }
 
                 if (this.boomAnimationTimer <= 0) {
@@ -107,7 +107,7 @@ public abstract class MixinFlyingCarrier extends PathfinderMob {
                         this.isBoomTriggered = true;
                         this.boomAnimationTimer = 20;
                         this.entityData.set(DATA_IS_BOOMING, true);
-                        this.getNavigation().moveTo(target, 1.2);
+                        this.getNavigation().moveTo(target, 1.2);  // :Navigation
                     }
                 }
 
@@ -153,7 +153,7 @@ public abstract class MixinFlyingCarrier extends PathfinderMob {
 
                             dodgeDir = dodgeDir.normalize();
                             Vec3 dodgeTarget = this.position().add(dodgeDir.scale((double)10.0F));
-                            this.getNavigation().moveTo(dodgeTarget.x, dodgeTarget.y, dodgeTarget.z, (double)1.5F);
+                            if (this.tickCount % 100 == 0) this.getNavigation().moveTo(dodgeTarget.x, dodgeTarget.y, dodgeTarget.z, (double)1.5F);  // :Navigation  // @changed
                             this.isDodging = true;
                         }
                     }
@@ -183,13 +183,13 @@ public abstract class MixinFlyingCarrier extends PathfinderMob {
                             }
                         } else {
                             if (this.isRetreating && distance >= (double)11.0F) {
-                                this.stopRetreating();
+                                this.stopRetreating();  // :Navigation
                             }
 
                             if (!this.isRetreating) {
                                 if (distance > (double)10.0F) {
                                     Vec3 targetPos = new Vec3(this.getX(), target.getY() + (double)5.0F, this.getZ());
-                                    this.getNavigation().moveTo(targetPos.x, targetPos.y, targetPos.z, (double)1.0F);
+                                    if (this.tickCount % 100 == 0) this.getNavigation().moveTo(targetPos.x, targetPos.y, targetPos.z, (double)1.0F);  // :Navigation  // @changed
                                     if (this.gnatSpawnTimer <= 0) {
                                         int gnatCount = 1 + this.random.nextInt(2);
 
@@ -207,7 +207,7 @@ public abstract class MixinFlyingCarrier extends PathfinderMob {
                                         --this.gnatSpawnTimer;
                                     }
                                 } else {
-                                    this.getNavigation().moveTo(target, (double)1.0F);
+                                    this.getNavigation().moveTo(target, (double)1.0F);  // :Navigation
                                 }
                             }
                         }
