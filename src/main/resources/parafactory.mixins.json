@@ -18,6 +18,7 @@
     "MixinMycelialReactorTile",
     "MixinParasiteAttractionManager",
     "MixinPlayer",
+    "MixinReshapeYelloweye",
     "MixinSlaughterFactoryTile",
     "MixinStageIBeckon",
     "MixinStageIIBeckon",
