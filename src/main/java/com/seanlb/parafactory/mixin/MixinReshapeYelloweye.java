@@ -31,11 +31,10 @@ public abstract class MixinReshapeYelloweye extends PathfinderMob {
      * @author seanlb
      * @reason bad code
      */
+    // @changed: This mob will take up a lot of tick time purely for pathfinding, so we need to optimize for speed.
+    //           Currently we are doing a very hacky fix to only find a path every 5 seconds. May need to do a different logic.
     @Overwrite
     public void tick() {
-        // @changed: Most of the things here are changed.
-        //           The motivation is that this mob will take up a lot of tick time purely for pathfinding, so we need to optimize for speed.
-        //           But since we're cleaning this up, we might as well change the logic around a bit for cleaner code.
         super.tick();
         if (this.blockBreakTimer > 0) {
             --this.blockBreakTimer;
