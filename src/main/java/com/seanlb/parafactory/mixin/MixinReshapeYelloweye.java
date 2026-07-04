@@ -36,17 +36,8 @@ public abstract class MixinReshapeYelloweye extends PathfinderMob {
     @Overwrite
     public void tick() {
         super.tick();
-        if (this.blockBreakTimer > 0) {
-            --this.blockBreakTimer;
-        }
 
-        if (!this.isExploding() && this.blockBreakTimer <= 0) {
-            this.handleBlockBreaking();
-        }
-
-        if (!this.blocksToDestroy.isEmpty() && this.blockBreakTimer <= 0 && !this.isExploding()) {
-            this.destroyNextBlock();
-        }
+        // @changed: everything related to block breaking has been removed. Please don't tear down my tech base.
 
         if (this.level().isClientSide) {
             if ((Boolean)this.entityData.get(DATA_IS_BOOMING)) {
@@ -76,7 +67,7 @@ public abstract class MixinReshapeYelloweye extends PathfinderMob {
             --this.boomAnimationTimer;
             LivingEntity target = this.getTarget();
             if (target != null && target.isAlive() && !this.level().isClientSide) {
-                this.getNavigation().moveTo(target, 1.2);
+                if (this.tickCount % 100 == 0) this.getNavigation().moveTo(target, 1.2);  // :Navigation  // @changed
             }
 
             if (this.boomAnimationTimer <= 0) {
@@ -205,7 +196,7 @@ public abstract class MixinReshapeYelloweye extends PathfinderMob {
                         }
                     } else {
                         if (this.isRetreating && distance >= currentSafeDistance + (double)3.0F) {
-                            this.stopRetreating();
+                            if (this.tickCount % 100 == 0) this.stopRetreating();  // :Navigation  // @changed
                         }
 
                         if (!this.isRetreating) {
@@ -215,10 +206,12 @@ public abstract class MixinReshapeYelloweye extends PathfinderMob {
                                 targetY = maxAllowed - (double)1.0F;
                             }
 
-                            if (distance > (double)10.0F) {
-                                this.getNavigation().moveTo(target.getX(), targetY, target.getZ(), (double)1.0F);
-                            } else {
-                                this.getNavigation().moveTo(target, (double)1.0F);
+                            if (this.tickCount % 100 == 0) {  // @changed
+                                if (distance > (double)10.0F) {
+                                    this.getNavigation().moveTo(target.getX(), targetY, target.getZ(), (double)1.0F);  // :Navigation
+                                } else {
+                                    this.getNavigation().moveTo(target, (double)1.0F);  // :Navigation
+                                }
                             }
                         }
                     }
