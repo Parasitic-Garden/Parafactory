@@ -11,6 +11,7 @@
     "MixinEpcaPlayerDeathEventHandler",
     "MixinEvolutionManager",
     "MixinEvolutionStageEvents",
+    "MixinFlyingCarrier",
     "MixinFoodData",
     "MixinIInfested",
     "MixinMobEffectInstance",
