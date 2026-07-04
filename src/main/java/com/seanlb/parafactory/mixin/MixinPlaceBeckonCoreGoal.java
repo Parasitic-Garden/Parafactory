@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.tdddd.epca.impl.entity.ai.PlaceBeckonCoreGoal;
 
-@Mixin(value = PlaceBeckonCoreGoal.class, remap = false)
+@Mixin(value = PlaceBeckonCoreGoal.class)  // Intentional remap = true. See MixinCothEffect.
 public abstract class MixinPlaceBeckonCoreGoal {
     @Inject(method = "canUse", at = @At("HEAD"), cancellable = true)
     public void parafactory$canUse(CallbackInfoReturnable<Boolean> callbackInfoReturnable) { callbackInfoReturnable.setReturnValue(false); }
