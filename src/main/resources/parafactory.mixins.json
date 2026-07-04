@@ -15,6 +15,7 @@
     "MixinFoodData",
     "MixinGoToBeckonCoreGoal",
     "MixinIInfested",
+    "MixinInfestedSkeleton",
     "MixinMobEffectInstance",
     "MixinMonster",
     "MixinMycelialReactorTile",
