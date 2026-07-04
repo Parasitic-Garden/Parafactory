@@ -131,7 +131,7 @@ public abstract class MixinInfestedSkeleton extends PathfinderMob {
 
                     if (distance < (double)0.0F && this.retreatCooldown <= 0) {
                         this.startRetreating(target);
-                        this.retreatCooldown = 5;
+                        this.retreatCooldown = 100;  // @changed: slowed down. Original is 5.
                     }
 
                     if (distance > (double)2.0F && !this.isRetreating) {
