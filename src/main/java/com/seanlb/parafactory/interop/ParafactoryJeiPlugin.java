@@ -2,10 +2,7 @@ package com.seanlb.parafactory.interop;
 
 import com.seanlb.parafactory.Parafactory;
 import com.seanlb.parafactory.blockentity.BiomassDissolverScreen;
-import com.seanlb.parafactory.recipe.BeckonBlockConversionRecipe;
-import com.seanlb.parafactory.recipe.BiomassDissolverRecipe;
-import com.seanlb.parafactory.recipe.EntityConsumingRecipe;
-import com.seanlb.parafactory.recipe.ParasiteTradingRecipe;
+import com.seanlb.parafactory.recipe.*;
 import dev.shadowsoffire.hostilenetworks.Hostile;
 import dev.shadowsoffire.hostilenetworks.data.DataModelRegistry;
 import dev.shadowsoffire.hostilenetworks.item.DataModelItem;
@@ -17,6 +14,7 @@ import mezz.jei.api.gui.drawable.IDrawableAnimated;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
+import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
@@ -51,6 +49,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
     public EntityConsumingRecipeCategory entityConsumingRecipeCategory;
     public BeckonBlockConversionRecipeCategory beckonBlockConversionRecipeCategory;
     public BiomassDissolverRecipeCategory biomassDissolverRecipeCategory;
+    public HotPlateRecipeCategory hotPlateRecipeCategory;
 
     @Override
     public void registerRecipes(@NotNull IRecipeRegistration registration) {
@@ -63,6 +62,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
         registration.addRecipes(EntityConsumingRecipeCategory.TYPE, recipeManager.getAllRecipesFor(EntityConsumingRecipe.TYPE));
         registration.addRecipes(BeckonBlockConversionRecipeCategory.TYPE, recipeManager.getAllRecipesFor(BeckonBlockConversionRecipe.TYPE));
         registration.addRecipes(BiomassDissolverRecipeCategory.TYPE, recipeManager.getAllRecipesFor(BiomassDissolverRecipe.TYPE));
+        registration.addRecipes(HotPlateRecipeCategory.TYPE, recipeManager.getAllRecipesFor(HotPlateRecipe.TYPE));
     }
 
     @Override
@@ -73,18 +73,21 @@ public class ParafactoryJeiPlugin implements IModPlugin {
         registration.addRecipeCategories(this.entityConsumingRecipeCategory = new EntityConsumingRecipeCategory(guiHelper));
         registration.addRecipeCategories(this.beckonBlockConversionRecipeCategory = new BeckonBlockConversionRecipeCategory(guiHelper));
         registration.addRecipeCategories(this.biomassDissolverRecipeCategory = new BiomassDissolverRecipeCategory(guiHelper));
+        registration.addRecipeCategories(this.hotPlateRecipeCategory = new HotPlateRecipeCategory(guiHelper));
     }
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(new ItemStack(Parafactory.PARASITE_COMMAND_STICK.get()),
-                ParasiteTradingRecipeCategory.TYPE, EntityConsumingRecipeCategory.TYPE, BeckonBlockConversionRecipeCategory.TYPE);
+                ParasiteTradingRecipeCategory.TYPE, EntityConsumingRecipeCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(Parafactory.BIOMASS_DISSOLVER_BLOCK.get()),
                 BiomassDissolverRecipeCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModItems.STAGE_I_BECKON_SPAWN.get()),
                 BeckonBlockConversionRecipeCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModItems.STAGE_II_BECKON_SPAWN.get()),
                 BeckonBlockConversionRecipeCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(Parafactory.HOT_PLATE_BLOCK.get()),
+                HotPlateRecipeCategory.TYPE);
     }
 
     @Override
@@ -148,7 +151,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
 
         public EntityConsumingRecipeCategory(IGuiHelper guiHelper) {
             this.title = Component.translatable("message.parafactory.jei.entity_consuming");
-            this.icon = guiHelper.createDrawableItemLike(Parafactory.PARASITE_COMMAND_STICK.get());
+            this.icon = guiHelper.createDrawableItemLike(ModItems.BIOMASS_COUNT_ICON.get());
             this.font = Minecraft.getInstance().font;
         }
 
@@ -316,6 +319,61 @@ public class ParafactoryJeiPlugin implements IModPlugin {
                 graphics.renderTooltip(this.font,
                         Component.translatable("message.parafactory.jei.time_requirement", recipe.durationTicks / 20.0),
                         (int)mouseX, (int)mouseY);
+        }
+    }
+
+    public static class HotPlateRecipeCategory implements IRecipeCategory<HotPlateRecipe> {
+        public static final RecipeType<HotPlateRecipe> TYPE = RecipeType.create(Parafactory.MODID, "hot_plate", HotPlateRecipe.class);
+        public Component title;
+        public IDrawable icon;
+        public Font font;
+
+        public ResourceLocation backgroundLocation = ResourceLocation.parse("parafactory:textures/gui/hot_plate_jei.png");
+
+        public HotPlateRecipeCategory(IGuiHelper guiHelper) {
+            this.title = Component.translatable("message.parafactory.jei.hot_plate");
+            this.icon = guiHelper.createDrawableItemLike(Parafactory.HOT_PLATE_BLOCK.get());
+            this.font = Minecraft.getInstance().font;
+        }
+
+        @Override public @NotNull RecipeType<HotPlateRecipe> getRecipeType() { return TYPE; }
+        @Override public @NotNull Component getTitle() { return this.title; }
+        @Override public @Nullable IDrawable getIcon() { return this.icon; }
+        @Override public int getWidth() { return 140; }
+        @Override public int getHeight() { return 80; }
+
+        @Override
+        public void setRecipe(@NotNull IRecipeLayoutBuilder builder, @NotNull HotPlateRecipe recipe, @NotNull IFocusGroup focuses) {
+            var inputBlock = ForgeRegistries.BLOCKS.getValue(recipe.inputBlockId); if (inputBlock == null) return;
+            var outputBlock = ForgeRegistries.BLOCKS.getValue(recipe.outputBlockId); if (outputBlock == null) return;
+
+            builder.addInputSlot(5, 30).addItemStack(new ItemStack(inputBlock.asItem()));
+            builder.addSlot(RecipeIngredientRole.CATALYST).setPosition(5, 46).addItemStack(new ItemStack(Parafactory.HOT_PLATE_BLOCK.get()));
+
+            builder.addInputSlot(24, 30).setFluidRenderer(4000, true, 16, 32).addFluidStack(recipe.fluid.getFluid(), recipe.fluid.getAmount());
+
+            builder.addOutputSlot(118, 6).addItemStack(new ItemStack(outputBlock.asItem()));
+        }
+
+        @Override
+        public void draw(@NotNull HotPlateRecipe recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphics graphics, double mouseX, double mouseY) {
+            graphics.blit(this.backgroundLocation, 0, 0, 0, 0, 0, 140, 80, 280, 256);
+
+            var entity = ParafactoryJeiPlugin.ENTITY_CACHE_MAP.get(recipe.entity);
+            if (entity == null) {
+                var level = Minecraft.getInstance().level;
+                assert level != null;
+                entity = recipe.entity.create(level);
+                assert entity != null;
+                ParafactoryJeiPlugin.ENTITY_CACHE_MAP.put(recipe.entity, entity);
+            }
+            InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, 13, 28, (int)(20 / entity.getBbHeight()), (float)(13 - mouseX), (float)(28 - mouseY), (LivingEntity) entity);
+
+            graphics.drawString(this.font, entity.getName(), 24, 6, 0xFFFFFF);
+
+            var evolutionStageRequirement = Component.translatable("message.parafactory.jei.evolution_stage_requirement", recipe.evolutionStageRequirement);
+            var evolutionStageRequirementWidth = font.width(evolutionStageRequirement);
+            graphics.drawString(font, evolutionStageRequirement, 135 - evolutionStageRequirementWidth, 50, 0xFFFFFF);
         }
     }
 }

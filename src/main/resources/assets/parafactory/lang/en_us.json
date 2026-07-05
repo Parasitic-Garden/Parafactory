@@ -111,6 +111,7 @@
   "message.parafactory.jei.entity_consuming": "Entity Consuming",
   "message.parafactory.jei.beckon_block_conversion": "Beckon Block Conversion",
   "message.parafactory.jei.biomass_dissolver": "Biomass Dissolving",
+  "message.parafactory.jei.hot_plate": "Hot Plate",
 
   "message.parafactory.jei.entity_consuming.biomass_gain": "Biomass: %s",
   "message.parafactory.jei.evolution_stage_requirement": "Required stage: %s",
