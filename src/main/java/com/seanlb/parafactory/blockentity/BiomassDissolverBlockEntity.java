@@ -38,7 +38,7 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
 
 
 
-    public final ParafactoryEnergyStorage energyStorage = new ParafactoryEnergyStorage(this, 200000000, 10000000);
+    public final ParafactoryEnergyStorage energyStorage = new ParafactoryEnergyStorage(this, 2000000000, 100000000);
     public final LazyOptional<IEnergyStorage> energyCapability = LazyOptional.of(() -> this.energyStorage);
 
     public final ParafactoryItemStorage inventory = new ParafactoryItemStorage(this, 4, 9);
