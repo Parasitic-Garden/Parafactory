@@ -28,7 +28,7 @@ public class BeckonBlockConversionRecipe implements Recipe<BeckonBlockConversion
         if (level.isClientSide()) return false;
 
         if (container.isEmpty()) return false;
-        var inputBlockId = container.resourceLocation;
+        var inputBlockId = container.blockResourceLocation;
         // @warn: before you actually perform the trade, additional check on evolution stage & target parasite type is necessary.
         return this.inputBlockId.equals(inputBlockId);
     }
@@ -75,17 +75,17 @@ public class BeckonBlockConversionRecipe implements Recipe<BeckonBlockConversion
     }
 
     public static class BeckonBlockConversionRecipeContainer implements Container {
-        @Nullable public ResourceLocation resourceLocation;
+        @Nullable public ResourceLocation blockResourceLocation;
 
         // Stolen from: https://github.com/JDKDigital/productive-bees/blob/dev-1.20.0/src/main/java/cy/jdkdigital/productivebees/util/BeeHelper.java#L660
         @Override public int getContainerSize() { return 1; }
-        @Override public boolean isEmpty() { return this.resourceLocation == null; }
+        @Override public boolean isEmpty() { return this.blockResourceLocation == null; }
         @Nonnull @Override public ItemStack getItem(int i) { return ItemStack.EMPTY; }
         @Nonnull @Override public ItemStack removeItem(int i, int i1) { return ItemStack.EMPTY; }
         @Nonnull @Override public ItemStack removeItemNoUpdate(int i) { return ItemStack.EMPTY; }
         @Override public void setItem(int i, @Nonnull ItemStack itemStack) { }
         @Override public void setChanged() { }
         @Override public boolean stillValid(@Nonnull Player playerEntity) { return false; }
-        @Override public void clearContent() { this.resourceLocation = null; }
+        @Override public void clearContent() { this.blockResourceLocation = null; }
     }
 }
