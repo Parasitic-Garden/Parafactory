@@ -38,7 +38,7 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
 
 
 
-    public final ParafactoryEnergyStorage energyStorage = new ParafactoryEnergyStorage(this, 2000000000, 100000000);
+    public final ParafactoryEnergyStorage energyStorage = new ParafactoryEnergyStorage(this, 2_000_000_000, 100_000_000);
     public final LazyOptional<IEnergyStorage> energyCapability = LazyOptional.of(() -> this.energyStorage);
 
     public final ParafactoryItemStorage inventory = new ParafactoryItemStorage(this, 4, 9);
@@ -50,7 +50,7 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
     public final ParafactoryItemStorage mobModelSlot = new ParafactoryItemStorage(this, 1, 0);
 
     @Override
-    public <T> @NotNull LazyOptional<T> getCapability(@NotNull final Capability<T> capability, final @Nullable Direction side) {
+    public @NotNull <T> LazyOptional<T> getCapability(@NotNull final Capability<T> capability, final @Nullable Direction side) {
         if (capability == ForgeCapabilities.ENERGY) return this.energyCapability.cast();
         if (capability == ForgeCapabilities.ITEM_HANDLER) return this.inventoryCapability.cast();
         if (capability == ForgeCapabilities.FLUID_HANDLER) return this.fluidCapability.cast();
