@@ -5,10 +5,7 @@ import com.seanlb.parafactory.ability.ParafactoryPacket;
 import com.seanlb.parafactory.blockentity.*;
 import com.seanlb.parafactory.item.DebugProbeItem;
 import com.seanlb.parafactory.item.ParasiteCommandWand;
-import com.seanlb.parafactory.recipe.BeckonBlockConversionRecipe;
-import com.seanlb.parafactory.recipe.BiomassDissolverRecipe;
-import com.seanlb.parafactory.recipe.EntityConsumingRecipe;
-import com.seanlb.parafactory.recipe.ParasiteTradingRecipe;
+import com.seanlb.parafactory.recipe.*;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -49,6 +46,7 @@ public class Parafactory
     public static final RegistryObject<EntityConsumingRecipe.EntityConsumingRecipeSerializer> ENTITY_CONSUMING_RECIPE_SERIALIZER = RECIPE_SERIALIZERS.register("entity_consuming", EntityConsumingRecipe.EntityConsumingRecipeSerializer::new);
     public static final RegistryObject<BeckonBlockConversionRecipe.BeckonBlockConversionRecipeSerializer> BECKON_BLOCK_CONVERSION_RECIPE_SERIALIZER = RECIPE_SERIALIZERS.register("beckon_block_conversion", BeckonBlockConversionRecipe.BeckonBlockConversionRecipeSerializer::new);
     public static final RegistryObject<BiomassDissolverRecipe.BiomassDissolverRecipeSerializer> BIOMASS_DISSOLVER_RECIPE_SERIALIZER = RECIPE_SERIALIZERS.register("biomass_dissolver", BiomassDissolverRecipe.BiomassDissolverRecipeSerializer::new);
+    public static final RegistryObject<HotPlateRecipe.HotPlateRecipeSerializer> HOT_PLATE_RECIPE_SERIALIZER = RECIPE_SERIALIZERS.register("hot_plate", HotPlateRecipe.HotPlateRecipeSerializer::new);
 
     /* -------- ITEMS -------- */
     public static final RegistryObject<Item> DEBUG_PROBE = ITEMS.register("debug_probe", () -> new DebugProbeItem(new Item.Properties()));

@@ -1,0 +1,8 @@
+{
+  "type": "parafactory:hot_plate",
+  "stage": 0,
+  "entity": "epca:infested_drowned",
+  "inputBlockId": "minecraft:coal_ore",
+  "outputBlockId": "epca:infested_coal_ore",
+  "fluid": { "fluid": "epca:acid_solution", "amount": 1000 }
+}
