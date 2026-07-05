@@ -36,6 +36,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.tdddd.epca.impl.items.ModItems;
 
 import java.util.*;
 
@@ -80,6 +81,10 @@ public class ParafactoryJeiPlugin implements IModPlugin {
                 ParasiteTradingRecipeCategory.TYPE, EntityConsumingRecipeCategory.TYPE, BeckonBlockConversionRecipeCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(Parafactory.BIOMASS_DISSOLVER_BLOCK.get()),
                 BiomassDissolverRecipeCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModItems.STAGE_I_BECKON_SPAWN.get()),
+                BeckonBlockConversionRecipeCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModItems.STAGE_II_BECKON_SPAWN.get()),
+                BeckonBlockConversionRecipeCategory.TYPE);
     }
 
     @Override
