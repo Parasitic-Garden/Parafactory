@@ -3,6 +3,7 @@ package com.seanlb.parafactory.ability;
 import com.seanlb.parafactory.Config;
 import com.seanlb.parafactory.Parafactory;
 import com.seanlb.parafactory.blockentity.BiomassDissolverBlockEntity;
+import com.seanlb.parafactory.blockentity.HotPlateBlockEntity;
 import com.seanlb.parafactory.mixininterface.IParafactoryEvolutionManager;
 import com.seanlb.parafactory.mixininterface.IParasitePlayerFoodData;
 import com.seanlb.parafactory.recipe.BiomassDissolverRecipe;
@@ -58,6 +59,10 @@ public class ParafactoryPacket {
     public ItemStack biomassDissolverMobModel = ItemStack.EMPTY;
     public ResourceLocation biomassDissolverCurrentRecipeId = null;
     public int biomassDissolverRecipeProgressTicks = 0;
+
+    public BlockPos hotPlatePosition = BlockPos.ZERO;
+    public FluidStack hotPlateFluidStorage = FluidStack.EMPTY;
+    public int hotPlateStoredEnergy = 0;
 
     public Map<ResourceLocation, Integer> damageAdaption = new HashMap<>();
 
@@ -228,6 +233,19 @@ public class ParafactoryPacket {
                     biomassDissolverBlockEntity.mobModelSlot.setStackInSlot(0, this.biomassDissolverMobModel);
                     biomassDissolverBlockEntity.recipeProgressTicks = this.biomassDissolverRecipeProgressTicks;
                     biomassDissolverBlockEntity.currentRecipe = (BiomassDissolverRecipe)level.getRecipeManager().byKey(this.biomassDissolverCurrentRecipeId).orElse(null);
+
+                    break;
+                }
+
+                case ServerToClient_SynchronizeBlockEntityData_HotPlate: {
+                    assert isDirectionServerToClient;
+                    var level = Minecraft.getInstance().level;
+                    assert level != null;
+                    var hotPlateBlockEntity = (HotPlateBlockEntity)level.getBlockEntity(this.hotPlatePosition);
+                    if (hotPlateBlockEntity == null) break;
+
+                    hotPlateBlockEntity.energyStorage.setEnergy(this.hotPlateStoredEnergy);
+                    hotPlateBlockEntity.fluidStorage.fluidStacks.set(0, this.hotPlateFluidStorage);
 
                     break;
                 }
@@ -416,6 +434,7 @@ public class ParafactoryPacket {
         ServerToClient_UpdateAttractParasitesToggle,
 
         ServerToClient_SynchronizeBlockEntityData_BiomassDissolver,
+        ServerToClient_SynchronizeBlockEntityData_HotPlate,
 
         ClientToServer_ConfigureAdaption,
         ClientToServer_HivemindTarget,

@@ -2,9 +2,7 @@ package com.seanlb.parafactory;
 
 import com.mojang.logging.LogUtils;
 import com.seanlb.parafactory.ability.ParafactoryPacket;
-import com.seanlb.parafactory.blockentity.BiomassDissolverBlock;
-import com.seanlb.parafactory.blockentity.BiomassDissolverBlockEntity;
-import com.seanlb.parafactory.blockentity.BiomassDissolverMenu;
+import com.seanlb.parafactory.blockentity.*;
 import com.seanlb.parafactory.item.DebugProbeItem;
 import com.seanlb.parafactory.item.ParasiteCommandWand;
 import com.seanlb.parafactory.recipe.BeckonBlockConversionRecipe;
@@ -14,7 +12,6 @@ import com.seanlb.parafactory.recipe.ParasiteTradingRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -67,6 +64,13 @@ public class Parafactory
             Parafactory.BLOCK_ENTITIES.register("biomass_dissolver", () -> BlockEntityType.Builder.of(BiomassDissolverBlockEntity::new, BIOMASS_DISSOLVER_BLOCK.get()).build(null));
     public static final RegistryObject<MenuType<BiomassDissolverMenu>> BIOMASS_DISSOLVER_MENU =
             Parafactory.MENUS.register("biomass_dissolver", () -> IForgeMenuType.create(BiomassDissolverMenu::new));
+
+    public static final RegistryObject<Block> HOT_PLATE_BLOCK =
+            Parafactory.BLOCKS.register("hot_plate", () -> new HotPlateBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)));
+    public static final RegistryObject<Item> HOT_PLATE_BLOCK_ITEM =
+            Parafactory.ITEMS.register("hot_plate", () -> new BlockItem(HOT_PLATE_BLOCK.get(), new Item.Properties()));
+    public static final RegistryObject<BlockEntityType<HotPlateBlockEntity>> HOT_PLATE_BLOCK_ENTITY =
+            Parafactory.BLOCK_ENTITIES.register("hot_plate", () -> BlockEntityType.Builder.of(HotPlateBlockEntity::new, HOT_PLATE_BLOCK.get()).build(null));
     /* -------- BLOCKS AND BLOCK ENTITIES -------- */
 
     public static final RegistryObject<CreativeModeTab> PARAFACTORY_TAB = CREATIVE_MODE_TABS.register("parafactory", () -> CreativeModeTab.builder()
