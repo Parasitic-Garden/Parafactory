@@ -2,21 +2,26 @@ package com.seanlb.parafactory.blockentity;
 
 import com.seanlb.parafactory.Parafactory;
 import com.seanlb.parafactory.ability.ParafactoryPacket;
+import com.seanlb.parafactory.recipe.HotPlateRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -96,7 +101,26 @@ public class HotPlateBlockEntity extends BlockEntity implements ISynchronizedPar
 
         if (this.energyStorage.getEnergyStored() < this.energyStorage.getMaxEnergyStored()) return;
 
+        var container = new HotPlateRecipe.HotPlateRecipeContainer();
+        container.fluid = this.fluidStorage.fluidStacks.get(0);
+        var entityCandidates = level.getEntities((Entity) null, new AABB(position.above(2 + 3)).inflate(1, 3, 1), entity -> true);
+        container.entities.addAll(entityCandidates);
+        container.blockResourceLocation = ForgeRegistries.BLOCKS.getKey(level.getBlockState(position.above()).getBlock());
+
+        var matchedRecipes = level.getRecipeManager().getRecipesFor(HotPlateRecipe.TYPE, container, level);
+        if (matchedRecipes.isEmpty()) return;
+        var recipe = matchedRecipes.get(0);
+        var block = ForgeRegistries.BLOCKS.getValue(recipe.outputBlockId); if (block == null) return;
+
+        for (var it : entityCandidates) {
+            if (it.getType().equals(recipe.entity)) {
+                it.remove(Entity.RemovalReason.DISCARDED); break;
+            }
+        }
+
         this.energyStorage.setEnergy(0);
+        this.fluidStorage.drain(recipe.fluid, IFluidHandler.FluidAction.EXECUTE);
+        level.setBlock(position.above(), block.defaultBlockState(), Block.UPDATE_NEIGHBORS | Block.UPDATE_CLIENTS);  // @gippity: this bitwise OR is reverse-engineered from the original value 3.
         level.playSound(null, position, SoundEvents.ZOMBIE_VILLAGER_CONVERTED, SoundSource.BLOCKS);
         this.syncData();
         this.setChanged();

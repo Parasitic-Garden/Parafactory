@@ -41,10 +41,7 @@ public class HotPlateRecipe implements Recipe<HotPlateRecipe.HotPlateRecipeConta
         var inputBlockId = container.blockResourceLocation;
         if (!this.inputBlockId.equals(inputBlockId)) return false;
 
-        if (container.entities.isEmpty()) return false;
-        var targetEntity = container.entities.get(0);
-        assert level instanceof ServerLevel;
-        if (!targetEntity.getType().equals(this.entity)) return false;
+        if (container.entities.stream().noneMatch(entity -> entity.getType().equals(this.entity))) return false;
 
         // @warn: before you actually perform the trade, additional check on evolution stage & target parasite type is necessary.
         return container.fluid.getFluid().isSame(this.fluid.getFluid()) && container.fluid.getAmount() >= this.fluid.getAmount();
