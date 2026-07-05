@@ -58,23 +58,24 @@ public class EntityConsumingRecipe implements Recipe<EntityConsumingRecipe.Entit
             recipe.evolutionStageRequirement = jsonObject.get("stage").getAsInt();
             recipe.entity = ForgeRegistries.ENTITY_TYPES.getValue(ResourceLocation.parse(jsonObject.get("entity").getAsString()));
             recipe.biomass = jsonObject.get("biomass").getAsInt();
+
             return recipe;
         }
 
         @Override
         public @Nullable EntityConsumingRecipe fromNetwork(@NotNull ResourceLocation id, FriendlyByteBuf buffer) {
             var recipe = new EntityConsumingRecipe();
-            recipe.id = buffer.readResourceLocation();
+            recipe.id = id;
             recipe.evolutionStageRequirement = buffer.readInt();
             recipe.biomass = buffer.readInt();
             recipe.entity = ForgeRegistries.ENTITY_TYPES.getValue(buffer.readResourceLocation());
             assert recipe.entity != null;
+
             return recipe;
         }
 
         @Override
         public void toNetwork(FriendlyByteBuf buffer, EntityConsumingRecipe recipe) {
-            buffer.writeResourceLocation(recipe.id);
             buffer.writeInt(recipe.evolutionStageRequirement);
             buffer.writeInt(recipe.biomass);
             var entityResourceLocation = ForgeRegistries.ENTITY_TYPES.getKey(recipe.entity);
