@@ -158,7 +158,9 @@ public class PlayerParasiticAbilityEventHandler {
         if (!item.isEmpty()) return;
 
         var target = event.getTarget();
-        if (player.isShiftKeyDown()) {  // Biomass sharing
+        if (player.isShiftKeyDown()) {  // Biomass sharing to beckon
+            if (!(target instanceof StageIBeckon) && !(target instanceof StageIIBeckon)) return;
+
             var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE).resolve();
             if (capabilityOptional.isEmpty()) return;
             var capability = capabilityOptional.get();
