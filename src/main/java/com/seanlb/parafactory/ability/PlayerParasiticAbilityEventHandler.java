@@ -186,7 +186,7 @@ public class PlayerParasiticAbilityEventHandler {
             player.displayClientMessage(Component.translatable("message.parafactory.beckon_share_biomass.success", Config.beckonBiomassShare), true);
         }
         else {                          // Beckon mode configuration
-            if (!(target instanceof StageIBeckon || target instanceof StageIIBeckon)) return;
+            if (!(target instanceof StageIBeckon) && !(target instanceof StageIIBeckon)) return;
 
             // This is a 2-bit data. Default is 0b00.
             // value & 0b10 == 0 -> parasite spawning.
