@@ -81,7 +81,6 @@
 
   "message.parafactory.parasite_command_stick.clear_bound_all": "Cleared all bound parasites.",
 
-  "message.parafactory.parasite_trading.incorrect_parasite": "The trade \"%s -> %s\" is provided by %s, not the %s you're looking at.",
   "message.parafactory.parasite_trading.insufficient_evolution_stage": "The trade \"%s -> %s\" is available at evolution stage %s, but currently it's %s in this dimension.",
 
   "message.parafactory.entity_consuming.recipe_not_found": "You cannot consume this entity %s.",
