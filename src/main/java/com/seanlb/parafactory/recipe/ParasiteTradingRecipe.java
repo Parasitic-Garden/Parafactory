@@ -81,7 +81,7 @@ public class ParasiteTradingRecipe implements Recipe<ParasiteTradingRecipe.Paras
         if (container.entity == null) return false;
         if (!container.entity.getType().equals(this.entity)) return false;
 
-        var inputStack = container.getItem(0);
+        var inputStack = container.item;
         // @warn: before you actually perform the trade, additional check on evolution stage & target parasite type is necessary.
         return inputStack.is(this.input.getItem()) && inputStack.getCount() >= this.input.getCount();
     }
