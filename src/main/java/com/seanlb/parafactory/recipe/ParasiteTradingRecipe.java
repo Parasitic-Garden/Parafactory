@@ -79,7 +79,7 @@ public class ParasiteTradingRecipe implements Recipe<ParasiteTradingRecipe.Paras
         if (level.isClientSide()) return false;
 
         if (container.entity == null) return false;
-        if (container.entity.getType().equals(this.entity)) return false;
+        if (!container.entity.getType().equals(this.entity)) return false;
 
         if (container.getContainerSize() == 0) return false;
         var inputStack = container.getItem(0);
