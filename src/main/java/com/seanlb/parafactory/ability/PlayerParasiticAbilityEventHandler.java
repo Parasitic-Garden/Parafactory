@@ -33,6 +33,7 @@ import org.tdddd.epca.impl.overworld.data.EvolutionManager;
 import org.tdddd.epca.impl.overworld.registry.ModEffects;
 import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
 import org.tdddd.epca.impl.overworld.registry.entities.IParasite;
+import org.tdddd.epca.impl.overworld.registry.entities.ai.ParasiteAttractionManager;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.link.StageIBeckon;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.link.StageIIBeckon;
 
@@ -140,7 +141,8 @@ public class PlayerParasiticAbilityEventHandler {
             if (stage >= Config.playerCothSpreadEvolutionStage && handItem.isEmpty() && playerAttackTarget instanceof LivingEntity livingEntityTarget)
                 livingEntityTarget.addEffect(new MobEffectInstance(ModEffects.COTH.get(), 20, 1, false, false, true));
 
-            ((IParasite) player).onAttacked(playerAttackTargetLivingEntity);  // @hack: The player isn't really attacked, but this will go to the AttractionManager.
+            var parasitePlayer = (IParasite)player;
+            if (!parasitePlayer.isFriendlyParasite(playerAttackTargetLivingEntity)) ParasiteAttractionManager.onParasiteAttacked(player, playerAttackTargetLivingEntity);
         }
     }
 

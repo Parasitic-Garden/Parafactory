@@ -23,7 +23,7 @@ public abstract class MixinParasiteAttractionManager {
     @Unique
     private static Object parafactory$createAttractionData(long time) {
         try {
-            Class<?> dynamic = Class.forName("org.tdddd.epca.impl.entity.ai.ParasiteAttractionManager$AttractionData");
+            Class<?> dynamic = Class.forName("org.tdddd.epca.impl.overworld.registry.entities.ai.ParasiteAttractionManager$AttractionData");
             Constructor<?> ctor = dynamic.getDeclaredConstructor(long.class);
             ctor.setAccessible(true);
             return ctor.newInstance(time);
