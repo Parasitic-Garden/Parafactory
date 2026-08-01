@@ -72,12 +72,13 @@ public abstract class MixinPlayer extends LivingEntity implements IParasite {
 
         var effect = mobEffectInstance.getEffect();
         if (effect instanceof BleedingEffect  // This is in order with ModEffects of epca.
-                || effect instanceof ViralEffect
-                || effect instanceof FearEffect
                 || effect instanceof CorrosiveEffect
+                || effect instanceof ContemptInorganicEffect
+                || effect instanceof EnderErosionEffect
+                || effect instanceof FearEffect
                 || effect instanceof NeedlerEffect
                 || effect instanceof SolidifyEffect
-                || effect instanceof EnderErosionEffect
+                || effect instanceof ViralEffect
                 || effect.equals(MobEffects.POISON)
                 || effect.equals(MobEffects.WEAKNESS)
                 || effect.equals(MobEffects.BLINDNESS)
