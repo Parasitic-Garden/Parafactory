@@ -1,5 +1,7 @@
 package com.seanlb.parafactory.mixin;
 
+import com.hollingsworth.arsnouveau.api.source.SourcelinkEventQueue;
+import com.hollingsworth.arsnouveau.common.block.tile.VitalicSourcelinkTile;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -11,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.tdddd.epca.impl.ModConfig;
+import org.tdddd.epca.impl.overworld.data.EntityConversionManager;
 import org.tdddd.epca.impl.overworld.registry.ModEffects;
 import org.tdddd.epca.impl.overworld.registry.effects.debuff.CothEffect;
 
@@ -61,6 +64,11 @@ public abstract class MixinCothEffect {
                 tryConvertEntity(entity, amplifier, false);
             }
         }
+    }
+
+    @Inject(method = "performConversion(Lnet/minecraft/world/entity/LivingEntity;Lorg/tdddd/epca/impl/overworld/data/EntityConversionManager$EntityConversionRule;Lnet/minecraft/nbt/CompoundTag;ZZ)V", at = @At("HEAD"), remap = false)
+    private static void parafactory$performConversion(LivingEntity entity, EntityConversionManager.EntityConversionRule rule, CompoundTag nbt, boolean isSmallEntity, boolean isLargeEntity, CallbackInfo callbackInfo) {
+        SourcelinkEventQueue.addManaEvent(entity.level(), VitalicSourcelinkTile.class, (isLargeEntity ? 4000 : (isSmallEntity ? 400 : 1000)), null, entity.blockPosition());
     }
 
     @Shadow(remap = false)

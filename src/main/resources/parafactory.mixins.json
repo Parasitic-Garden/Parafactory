@@ -27,6 +27,7 @@
     "MixinSlaughterFactoryTile",
     "MixinStageIBeckon",
     "MixinStageIIBeckon",
+    "MixinVitalicSourcelinkTile",
     "StageIBeckonAccessor",
     "StageIIBeckonAccessor"
   ],
