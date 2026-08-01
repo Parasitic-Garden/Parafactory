@@ -8,6 +8,7 @@
     "AttractionDataAccessor",
     "MixinBlockConversionManager",
     "MixinCothEffect",
+    "MixinDifficultyEvents",
     "MixinEpcaPlayerDeathEventHandler",
     "MixinEvolutionManager",
     "MixinEvolutionStageEvents",
