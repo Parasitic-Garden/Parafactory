@@ -26,10 +26,10 @@ import net.minecraft.world.phys.AABB;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.PacketDistributor;
-import org.tdddd.epca.impl.data.EvolutionManager;
-import org.tdddd.epca.impl.entity.IParasite;
-import org.tdddd.epca.impl.entity.ModEntities;
-import org.tdddd.epca.impl.sounds.ModSoundEvents;
+import org.tdddd.epca.impl.overworld.data.EvolutionManager;
+import org.tdddd.epca.impl.overworld.registry.ModEntities;
+import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
+import org.tdddd.epca.impl.overworld.registry.entities.IParasite;
 
 import java.util.ArrayList;
 import java.util.HashMap;

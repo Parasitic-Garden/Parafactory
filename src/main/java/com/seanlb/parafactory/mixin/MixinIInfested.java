@@ -4,10 +4,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import org.tdddd.epca.impl.entity.IInfested;
+import org.tdddd.epca.impl.overworld.registry.entities.IInfested;
 
 @Mixin(value = IInfested.class, remap = false)
 public interface MixinIInfested {

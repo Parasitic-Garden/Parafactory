@@ -19,7 +19,7 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
-import org.tdddd.epca.impl.entity.IParasite;
+import org.tdddd.epca.impl.overworld.registry.entities.IParasite;
 
 @Mixin(value = SlaughterFactoryTile.class, remap = false)
 public abstract class MixinSlaughterFactoryTile extends IndustrialAreaWorkingTile<SlaughterFactoryTile> {

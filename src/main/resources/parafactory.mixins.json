@@ -16,7 +16,6 @@
     "MixinGoToBeckonCoreGoal",
     "MixinIInfested",
     "MixinInfestedSilverfish",
-    "MixinInfestedSkeleton",
     "MixinMobEffectInstance",
     "MixinMonster",
     "MixinMycelialReactorTile",

@@ -5,7 +5,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import org.tdddd.epca.impl.entity.ai.GoToBeckonCoreGoal;
+import org.tdddd.epca.impl.overworld.registry.entities.ai.GoToBeckonCoreGoal;
 
 @Mixin(value = GoToBeckonCoreGoal.class)  // Intentional remap = true. See MixinCothEffect.
 public abstract class MixinGoToBeckonCoreGoal {

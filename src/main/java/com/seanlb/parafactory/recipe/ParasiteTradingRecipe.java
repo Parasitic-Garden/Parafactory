@@ -25,8 +25,8 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.tdddd.epca.impl.data.EvolutionManager;
-import org.tdddd.epca.impl.entity.IParasite;
+import org.tdddd.epca.impl.overworld.data.EvolutionManager;
+import org.tdddd.epca.impl.overworld.registry.entities.IParasite;
 
 import javax.annotation.Nonnull;
 

@@ -7,7 +7,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
-import org.tdddd.epca.impl.entity.IParasite;
+import org.tdddd.epca.impl.overworld.registry.entities.IParasite;
 
 public class DebugProbeItem extends Item {
     public DebugProbeItem(Properties properties) {

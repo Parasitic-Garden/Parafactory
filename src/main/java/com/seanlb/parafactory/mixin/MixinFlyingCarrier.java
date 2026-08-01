@@ -14,10 +14,10 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
-import org.tdddd.epca.impl.entity.IParasite;
-import org.tdddd.epca.impl.entity.ModEntities;
-import org.tdddd.epca.impl.entity.entity.onesent.FlyingCarrier;
-import org.tdddd.epca.impl.particle.ModParticles;
+import org.tdddd.epca.impl.overworld.registry.ModEntities;
+import org.tdddd.epca.impl.overworld.registry.ModParticles;
+import org.tdddd.epca.impl.overworld.registry.entities.IParasite;
+import org.tdddd.epca.impl.overworld.registry.entities.entity.onesent.FlyingCarrier;
 
 import java.util.List;
 

@@ -10,8 +10,8 @@ import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
-import org.tdddd.epca.impl.blocks.InfestedBlockInterface;
-import org.tdddd.epca.impl.entity.entity.infested.InfestedSilverfish;
+import org.tdddd.epca.impl.overworld.registry.blocks.InfestedBlockInterface;
+import org.tdddd.epca.impl.overworld.registry.entities.entity.infested.InfestedSilverfish;
 
 @Mixin(value = InfestedSilverfish.class, remap = false)
 public abstract class MixinInfestedSilverfish extends PathfinderMob {

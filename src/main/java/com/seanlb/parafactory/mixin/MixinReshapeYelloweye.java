@@ -1,6 +1,5 @@
 package com.seanlb.parafactory.mixin;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
@@ -17,9 +16,9 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
-import org.tdddd.epca.impl.effects.ModEffects;
-import org.tdddd.epca.impl.entity.IParasite;
-import org.tdddd.epca.impl.entity.entity.reshape.ReshapeYelloweye;
+import org.tdddd.epca.impl.overworld.registry.ModEffects;
+import org.tdddd.epca.impl.overworld.registry.entities.IParasite;
+import org.tdddd.epca.impl.overworld.registry.entities.entity.reshape.ReshapeYelloweye;
 
 import java.util.List;
 

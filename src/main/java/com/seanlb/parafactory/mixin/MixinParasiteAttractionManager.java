@@ -7,9 +7,9 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import org.spongepowered.asm.mixin.*;
-import org.tdddd.epca.impl.data.EvolutionManager;
-import org.tdddd.epca.impl.entity.IParasite;
-import org.tdddd.epca.impl.entity.ai.ParasiteAttractionManager;
+import org.tdddd.epca.impl.overworld.data.EvolutionManager;
+import org.tdddd.epca.impl.overworld.registry.entities.IParasite;
+import org.tdddd.epca.impl.overworld.registry.entities.ai.ParasiteAttractionManager;
 
 import java.lang.reflect.Constructor;
 import java.util.*;

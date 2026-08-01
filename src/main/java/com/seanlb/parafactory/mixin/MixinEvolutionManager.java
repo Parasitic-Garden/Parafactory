@@ -8,8 +8,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import org.tdddd.epca.impl.data.EvolutionDataStorage;
-import org.tdddd.epca.impl.data.EvolutionManager;
+import org.tdddd.epca.impl.overworld.data.EvolutionDataStorage;
+import org.tdddd.epca.impl.overworld.data.EvolutionManager;
 
 // To completely disable the vanilla evolution mechanics, we have quite a bit of workaround.
 // (a) the stage is universal across all dimensions. This is accomplished by returning the data for overworld regardless of the parameter.

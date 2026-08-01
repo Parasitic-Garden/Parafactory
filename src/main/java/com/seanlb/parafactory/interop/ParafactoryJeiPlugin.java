@@ -34,7 +34,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.tdddd.epca.impl.items.ModItems;
+import org.tdddd.epca.impl.overworld.registry.ModItems;
 
 import java.util.*;
 

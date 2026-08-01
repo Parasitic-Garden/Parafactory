@@ -3,8 +3,6 @@ package com.seanlb.parafactory.ability;
 import com.seanlb.parafactory.Config;
 import com.seanlb.parafactory.Parafactory;
 import com.seanlb.parafactory.item.ParasiteCommandWand;
-import com.seanlb.parafactory.mixin.StageIBeckonAccessor;
-import com.seanlb.parafactory.mixin.StageIIBeckonAccessor;
 import com.seanlb.parafactory.mixininterface.IParafactoryEvolutionManager;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -30,13 +28,13 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.PacketDistributor;
-import org.tdddd.epca.impl.data.EntityKillCountManager;
-import org.tdddd.epca.impl.data.EvolutionManager;
-import org.tdddd.epca.impl.effects.ModEffects;
-import org.tdddd.epca.impl.entity.IParasite;
-import org.tdddd.epca.impl.entity.entity.link.StageIBeckon;
-import org.tdddd.epca.impl.entity.entity.link.StageIIBeckon;
-import org.tdddd.epca.impl.sounds.ModSoundEvents;
+import org.tdddd.epca.impl.overworld.data.EntityKillCountManager;
+import org.tdddd.epca.impl.overworld.data.EvolutionManager;
+import org.tdddd.epca.impl.overworld.registry.ModEffects;
+import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
+import org.tdddd.epca.impl.overworld.registry.entities.IParasite;
+import org.tdddd.epca.impl.overworld.registry.entities.entity.link.StageIBeckon;
+import org.tdddd.epca.impl.overworld.registry.entities.entity.link.StageIIBeckon;
 
 // The parasite damage and adaptation is handled in DamageAdaptation::onLivingHurt
 // Currently, the player will not be affected because getEntityConfig(entity) will return null.

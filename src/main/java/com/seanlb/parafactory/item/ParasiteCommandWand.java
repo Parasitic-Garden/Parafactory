@@ -18,8 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
-import org.tdddd.epca.impl.entity.IParasite;
-import org.tdddd.epca.impl.sounds.ModSoundEvents;
+import org.tdddd.epca.impl.overworld.registry.entities.IParasite;
 
 // Used for precise coordination of parasites. Parasite helping player code belong to Mixin and event handlers.
 //

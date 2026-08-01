@@ -3,8 +3,8 @@ package com.seanlb.parafactory.interop;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import org.tdddd.epca.impl.entity.entity.link.StageIBeckon;
-import org.tdddd.epca.impl.entity.entity.link.StageIIBeckon;
+import org.tdddd.epca.impl.overworld.registry.entities.entity.link.StageIBeckon;
+import org.tdddd.epca.impl.overworld.registry.entities.entity.link.StageIIBeckon;
 import snownee.jade.api.*;
 import snownee.jade.api.config.IPluginConfig;
 

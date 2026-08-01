@@ -25,9 +25,9 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import org.tdddd.epca.impl.effects.ModEffects;
-import org.tdddd.epca.impl.effects.debuff.*;
-import org.tdddd.epca.impl.entity.IParasite;
+import org.tdddd.epca.impl.overworld.registry.ModEffects;
+import org.tdddd.epca.impl.overworld.registry.effects.debuff.*;
+import org.tdddd.epca.impl.overworld.registry.entities.IParasite;
 
 // @hack: We are directly modifying the player to be IParasite.
 // This might not be the best way because other classes might extend Player

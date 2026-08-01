@@ -8,18 +8,13 @@ import com.seanlb.parafactory.mixininterface.IParafactoryEvolutionManager;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.registries.RegistryObject;
-import org.tdddd.epca.impl.data.EvolutionManager;
-import org.tdddd.epca.impl.sounds.ModSoundEvents;
+import org.tdddd.epca.impl.overworld.data.EvolutionManager;
+import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
 
 @Mod.EventBusSubscriber(modid = Parafactory.MODID)
 public class ParafactoryCommands {

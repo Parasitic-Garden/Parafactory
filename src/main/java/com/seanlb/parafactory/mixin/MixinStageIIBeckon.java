@@ -2,7 +2,6 @@ package com.seanlb.parafactory.mixin;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Vec3i;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -14,11 +13,11 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
-import org.tdddd.epca.impl.blocks.BlockConversionManager;
-import org.tdddd.epca.impl.blocks.InfestedBlockInterface;
-import org.tdddd.epca.impl.data.EntityKillCountManager;
-import org.tdddd.epca.impl.data.EvolutionManager;
-import org.tdddd.epca.impl.entity.entity.link.StageIIBeckon;
+import org.tdddd.epca.impl.overworld.data.EntityKillCountManager;
+import org.tdddd.epca.impl.overworld.data.EvolutionManager;
+import org.tdddd.epca.impl.overworld.registry.blocks.BlockConversionManager;
+import org.tdddd.epca.impl.overworld.registry.blocks.InfestedBlockInterface;
+import org.tdddd.epca.impl.overworld.registry.entities.entity.link.StageIIBeckon;
 
 @Mixin(value = StageIIBeckon.class, remap = false)
 public abstract class MixinStageIIBeckon extends PathfinderMob {

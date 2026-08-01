@@ -11,7 +11,7 @@ import java.util.UUID;
 // This is a very weird method to bypass the restriction of mixin.
 // This is also one of the many reasons I now don't like people who passionately advocate OOP and encapsulation.
 // Why would you want something to be private???
-@Mixin(targets = "org.tdddd.epca.impl.entity.ai.ParasiteAttractionManager$AttractionData", remap = false)
+@Mixin(targets = "org.tdddd.epca.impl.overworld.registry.entities.ai.ParasiteAttractionManager$AttractionData", remap = false)
 public interface AttractionDataAccessor {
     @Accessor
     void setStartTime(long time);

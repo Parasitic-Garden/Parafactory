@@ -1,24 +1,20 @@
 package com.seanlb.parafactory.mixin;
 
-import com.seanlb.parafactory.Parafactory;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.tdddd.epca.impl.ModConfig;
-import org.tdddd.epca.impl.effects.ModEffects;
-import org.tdddd.epca.impl.effects.debuff.CothEffect;
+import org.tdddd.epca.impl.overworld.registry.ModEffects;
+import org.tdddd.epca.impl.overworld.registry.effects.debuff.CothEffect;
 
-import static org.tdddd.epca.impl.effects.debuff.CothEffect.tryConvertEntity;
+import static org.tdddd.epca.impl.overworld.registry.effects.debuff.CothEffect.tryConvertEntity;
 
 @Mixin(CothEffect.class)  // @note: This is intentionally remap = true! The method `applyEffectTick` is inherited from Minecraft, so it needs remap. This is different from rest of the mixins!!!
 public abstract class MixinCothEffect {
