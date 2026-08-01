@@ -18,8 +18,8 @@ import java.util.*;
 // There is nothing we can do to unfuck the mess.
 @Mixin(value = ParasiteAttractionManager.class, remap = false)
 public abstract class MixinParasiteAttractionManager {
-    @Shadow @Final
-    private static Map<UUID, Object> ATTRACTION_MAP;
+    @Shadow @Final private static Map<UUID, Object> ATTRACTION_MAP;
+
     @Unique
     private static Object parafactory$createAttractionData(long time) {
         try {
@@ -71,8 +71,6 @@ public abstract class MixinParasiteAttractionManager {
         }
     }
 
-    @Shadow
-    private static void attractParasite(Mob parasite, LivingEntity target, String type) { throw new AssertionError(); }
-    @Shadow
-    private static String getParasiteType(Mob parasite) { throw new AssertionError(); }
+    @Shadow private static void attractParasite(Mob parasite, LivingEntity target, String type) { throw new AssertionError(); }
+    @Shadow private static String getParasiteType(Mob parasite) { throw new AssertionError(); }
 }
