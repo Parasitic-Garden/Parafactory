@@ -68,7 +68,7 @@ public abstract class MixinCothEffect {
 
     @Inject(method = "performConversion(Lnet/minecraft/world/entity/LivingEntity;Lorg/tdddd/epca/impl/overworld/data/EntityConversionManager$EntityConversionRule;Lnet/minecraft/nbt/CompoundTag;ZZ)V", at = @At("HEAD"), remap = false)
     private static void parafactory$performConversion(LivingEntity entity, EntityConversionManager.EntityConversionRule rule, CompoundTag nbt, boolean isSmallEntity, boolean isLargeEntity, CallbackInfo callbackInfo) {
-        SourcelinkEventQueue.addManaEvent(entity.level(), VitalicSourcelinkTile.class, (isLargeEntity ? 4000 : (isSmallEntity ? 400 : 1000)), null, entity.blockPosition());
+        SourcelinkEventQueue.addManaEvent(entity.level(), VitalicSourcelinkTile.class, (isLargeEntity ? 10000 : (isSmallEntity ? 1500 : 4000)), null, entity.blockPosition());
     }
 
     @Shadow(remap = false)
