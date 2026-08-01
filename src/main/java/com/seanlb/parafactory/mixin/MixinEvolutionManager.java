@@ -94,6 +94,19 @@ public abstract class MixinEvolutionManager implements IParafactoryEvolutionMana
         callbackInfoReturnable.setReturnValue(radius);
     }
 
+    @Inject(method = "getParasiteDamageMultiplier", at = @At("HEAD"), cancellable = true)
+    public void parafactory$getParasiteDamageMultiplier(CallbackInfoReturnable<Double> callbackInfoReturnable) {  // @balance
+        int stage = this.getStage();
+        switch (stage) {
+            case 5: { callbackInfoReturnable.setReturnValue(1.2); return; }
+            case 6: { callbackInfoReturnable.setReturnValue(1.4); return; }
+            case 7: { callbackInfoReturnable.setReturnValue(1.6); return; }
+            case 8: { callbackInfoReturnable.setReturnValue(2.0); return; }
+            case 9, 10: { callbackInfoReturnable.setReturnValue(3.0); return; }
+            default: { callbackInfoReturnable.setReturnValue(1.0); return; }
+        }
+    }
+
     /**
      * @author seanlb
      * @reason bad code
