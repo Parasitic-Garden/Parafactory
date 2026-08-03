@@ -17,7 +17,7 @@ import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.core.animatable.GeoAnimatable;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-// @note: This is a purely preventive measure because somehow infested enderman render can crash the game because "this.animatable is null"???
+// @hack: This is a purely preventive measure because somehow infested enderman render can crash the game because "this.animatable is null"???
 @Mixin(value = GeoEntityRenderer.class, remap = false)
 public abstract class MixinGeoEntityRenderer<T extends Entity & GeoAnimatable> extends EntityRenderer<T> {
     @Shadow protected T animatable;
