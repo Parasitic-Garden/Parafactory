@@ -26,7 +26,9 @@ public abstract class MixinGeoEntityRenderer<T extends Entity & GeoAnimatable> e
 
     @Inject(method = "renderRecursively(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/entity/Entity;Lsoftware/bernie/geckolib/cache/object/GeoBone;Lnet/minecraft/client/renderer/RenderType;Lnet/minecraft/client/renderer/MultiBufferSource;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZFIIFFFF)V", at = @At("HEAD"), cancellable = true)
     public void parafactory$renderRecursively(PoseStack poseStack, T animatable, GeoBone bone, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha, CallbackInfo callbackInfo) {
-        if (this.animatable == null) callbackInfo.cancel();
-        Parafactory.LOGGER.warn("We have successfully prevented a game crash. -> null pointer encountered when rendering [{}] because this.animatable is [{}].", animatable, this.animatable);
+        if (this.animatable == null) {
+            Parafactory.LOGGER.warn("We have successfully prevented a game crash. -> null pointer encountered when rendering [{}] because this.animatable is null.", animatable);
+            callbackInfo.cancel();
+        }
     }
 }
