@@ -99,6 +99,10 @@
   "message.parafactory.beckon_configuration_1": "Parasite spawn only",
   "message.parafactory.beckon_configuration_2": "Block conversion only",
   "message.parafactory.beckon_configuration_3": "Disabled",
+  "message.parafactory.interop.beckon_configuration_0": "Parasite spawn and block conversion",
+  "message.parafactory.interop.beckon_configuration_1": "Parasite spawn only",
+  "message.parafactory.interop.beckon_configuration_2": "Block conversion only",
+  "message.parafactory.interop.beckon_configuration_3": "Disabled",
 
 
 
@@ -117,7 +121,6 @@
   "message.parafactory.jei.energy_requirement": "Required energy: %s RF/t",
   "message.parafactory.jei.time_requirement": "Duration: %s seconds",
   "message.parafactory.jei.chance_output": "Output chance: %s%%",
-
 
 
   "key.categories.parafactory": "Parafactory",
