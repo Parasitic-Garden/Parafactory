@@ -217,8 +217,8 @@ public class PlayerParasiticAbilityEventHandler {
             for (var it : parasites) {
                 var pathfinderMob = (PathfinderMob)it;
                 if (pathfinderMob.goalSelector.getAvailableGoals().stream().anyMatch(goal -> goal.getGoal() instanceof ParasiteFollowPlayerGoal)) continue;
-                // @note: Reference. 2: MeleeAttackGoal, 5: RandomLookAroundGoal. We might change it to be configurable.
-                pathfinderMob.goalSelector.addGoal(1, new ParasiteFollowPlayerGoal(player, 1.3, pathfinderMob));
+                // @note: Reference. 1: MeleeAttackGoal, 5: RandomLookAroundGoal. We might change it to be configurable.
+                pathfinderMob.goalSelector.addGoal(0, new ParasiteFollowPlayerGoal(player, 1.3, pathfinderMob));
             }
         }
         else {
@@ -243,7 +243,7 @@ public class PlayerParasiticAbilityEventHandler {
         @Override
         public boolean canUse() {
             if (this.player == null) return false;  // Player can leave the server!
-            if (parasite.getTarget() != null || parasite.distanceToSqr(this.player) < 10.0d) return false;  // This should be bigger than the number in ::tick() because you need to leave room for collision
+            if (parasite.getTarget() != null) return false;
 
             var capabilityOptional = this.player.getCapability(ParasiteAbilityCapability.TYPE).resolve();
             if (capabilityOptional.isEmpty()) return false;
@@ -262,14 +262,17 @@ public class PlayerParasiticAbilityEventHandler {
             return capability.attractParasitesToggle;
         }
 
+        public int lastNavigationTickCount = 0;
         @Override
         public void tick() {
             if (this.player == null) return;  // Player can leave the server!
 
+            lastNavigationTickCount++; if (lastNavigationTickCount < 40) return;
+            lastNavigationTickCount = 0;
             // The key is to not cram everything into the player's position. We want parasites to be at the back of players.
             var playerPosition = this.player.position();
-            var playerBackDirection = this.player.getDirection().getOpposite();
-            var idealParasitePosition = playerPosition.add(Vec3.atLowerCornerOf(playerBackDirection.getNormal().multiply(5)));
+            var normalizedDisplacementDirection = playerPosition.subtract(this.parasite.position()).normalize();
+            var idealParasitePosition = playerPosition.subtract(normalizedDisplacementDirection.scale(5));
             parasite.getNavigation().moveTo(idealParasitePosition.x(), idealParasitePosition.y(), idealParasitePosition.z(), speed);
         }
     }
