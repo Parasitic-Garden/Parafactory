@@ -50,6 +50,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
     public BeckonBlockConversionRecipeCategory beckonBlockConversionRecipeCategory;
     public BiomassDissolverRecipeCategory biomassDissolverRecipeCategory;
     public HotPlateRecipeCategory hotPlateRecipeCategory;
+    public DimensionalWormholeProjectorRecipeCategory dimensionalWormholeProjectorRecipeCategory;
 
     @Override
     public void registerRecipes(@NotNull IRecipeRegistration registration) {
@@ -63,6 +64,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
         registration.addRecipes(BeckonBlockConversionRecipeCategory.TYPE, recipeManager.getAllRecipesFor(BeckonBlockConversionRecipe.TYPE));
         registration.addRecipes(BiomassDissolverRecipeCategory.TYPE, recipeManager.getAllRecipesFor(BiomassDissolverRecipe.TYPE));
         registration.addRecipes(HotPlateRecipeCategory.TYPE, recipeManager.getAllRecipesFor(HotPlateRecipe.TYPE));
+        registration.addRecipes(DimensionalWormholeProjectorRecipeCategory.TYPE, recipeManager.getAllRecipesFor((DimensionalWormholeProjectorRecipe.TYPE)));
     }
 
     @Override
@@ -74,20 +76,17 @@ public class ParafactoryJeiPlugin implements IModPlugin {
         registration.addRecipeCategories(this.beckonBlockConversionRecipeCategory = new BeckonBlockConversionRecipeCategory(guiHelper));
         registration.addRecipeCategories(this.biomassDissolverRecipeCategory = new BiomassDissolverRecipeCategory(guiHelper));
         registration.addRecipeCategories(this.hotPlateRecipeCategory = new HotPlateRecipeCategory(guiHelper));
+        registration.addRecipeCategories(this.dimensionalWormholeProjectorRecipeCategory = new DimensionalWormholeProjectorRecipeCategory(guiHelper));
     }
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
-        registration.addRecipeCatalyst(new ItemStack(Parafactory.PARASITE_COMMAND_STICK.get()),
-                ParasiteTradingRecipeCategory.TYPE, EntityConsumingRecipeCategory.TYPE);
-        registration.addRecipeCatalyst(new ItemStack(Parafactory.BIOMASS_DISSOLVER_BLOCK.get()),
-                BiomassDissolverRecipeCategory.TYPE);
-        registration.addRecipeCatalyst(new ItemStack(ModItems.STAGE_I_BECKON_SPAWN.get()),
-                BeckonBlockConversionRecipeCategory.TYPE);
-        registration.addRecipeCatalyst(new ItemStack(ModItems.STAGE_II_BECKON_SPAWN.get()),
-                BeckonBlockConversionRecipeCategory.TYPE);
-        registration.addRecipeCatalyst(new ItemStack(Parafactory.HOT_PLATE_BLOCK.get()),
-                HotPlateRecipeCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(Parafactory.PARASITE_COMMAND_STICK.get()), ParasiteTradingRecipeCategory.TYPE, EntityConsumingRecipeCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(Parafactory.BIOMASS_DISSOLVER_BLOCK.get()), BiomassDissolverRecipeCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModItems.STAGE_I_BECKON_SPAWN.get()), BeckonBlockConversionRecipeCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModItems.STAGE_II_BECKON_SPAWN.get()), BeckonBlockConversionRecipeCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(Parafactory.HOT_PLATE_BLOCK.get()), HotPlateRecipeCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(Parafactory.DIMENSIONAL_WORMHOLE_PROJECTOR_BLOCK.get()), DimensionalWormholeProjectorRecipeCategory.TYPE);
     }
 
     @Override
@@ -374,6 +373,53 @@ public class ParafactoryJeiPlugin implements IModPlugin {
             var evolutionStageRequirement = Component.translatable("message.parafactory.jei.evolution_stage_requirement", recipe.evolutionStageRequirement);
             var evolutionStageRequirementWidth = font.width(evolutionStageRequirement);
             graphics.drawString(font, evolutionStageRequirement, 135 - evolutionStageRequirementWidth, 50, 0xFFFFFF);
+        }
+    }
+
+    public static class DimensionalWormholeProjectorRecipeCategory implements IRecipeCategory<DimensionalWormholeProjectorRecipe> {
+        public static final RecipeType<DimensionalWormholeProjectorRecipe> TYPE = RecipeType.create(Parafactory.MODID, "dimensional_wormhole_projector", DimensionalWormholeProjectorRecipe.class);
+        public Component title;
+        public IDrawable icon;
+        public Font font;
+
+        public ResourceLocation backgroundLocation = ResourceLocation.parse("parafactory:textures/gui/dimensional_wormhole_projector_jei.png");
+
+        public IDrawableAnimated progressBarAnimation;
+
+        public DimensionalWormholeProjectorRecipeCategory(IGuiHelper guiHelper) {
+            this.title = Component.translatable("message.parafactory.jei.dimensional_wormhole_projector");
+            this.icon = guiHelper.createDrawableItemLike(Parafactory.DIMENSIONAL_WORMHOLE_PROJECTOR_BLOCK.get());
+            this.font = Minecraft.getInstance().font;
+
+            this.progressBarAnimation = guiHelper.createAnimatedDrawable(
+                    guiHelper.drawableBuilder(this.backgroundLocation, 30, 192, 160, 6).setTextureSize(280, 256).build(),
+                    100, IDrawableAnimated.StartDirection.LEFT, false);
+        }
+
+        @Override public @NotNull RecipeType<DimensionalWormholeProjectorRecipe> getRecipeType() { return TYPE; }
+        @Override public @NotNull Component getTitle() { return this.title; }
+        @Override public @Nullable IDrawable getIcon() { return this.icon; }
+        @Override public int getWidth() { return 256; }
+        @Override public int getHeight() { return 184; }
+
+        @Override
+        public void setRecipe(@NotNull IRecipeLayoutBuilder builder, @NotNull DimensionalWormholeProjectorRecipe recipe, @NotNull IFocusGroup focuses) {
+            var activatorBlock = ForgeRegistries.BLOCKS.getValue(recipe.activatorBlockResourceLocation);
+            assert activatorBlock != null;
+            builder.addInputSlot(8, 8).addItemStack(new ItemStack(activatorBlock));
+
+            for (int i = 0; i < recipe.outputs.size(); i++) builder.addOutputSlot(196 + (i % 3) * 18, 8 + (i / 3) * 18).addItemStack(recipe.outputs.get(i));
+        }
+
+        @Override
+        public void draw(@NotNull DimensionalWormholeProjectorRecipe recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphics graphics, double mouseX, double mouseY) {
+            graphics.blit(this.backgroundLocation, 0, 0, 0, 0, 0, 256, 184, 280, 256);
+            this.progressBarAnimation.draw(graphics, 30, 13);
+
+            if (mouseX >= 30 && mouseX <= 189 && mouseY >= 13 && mouseY <= 18)
+                graphics.renderTooltip(this.font,
+                        Component.translatable("message.parafactory.jei.time_requirement", recipe.durationTicks / 20.0),
+                        (int)mouseX, (int)mouseY);
         }
     }
 }

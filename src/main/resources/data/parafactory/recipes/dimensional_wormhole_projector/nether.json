@@ -22,6 +22,17 @@
     { "item": "epca:infested_gold_ore", "count": 64 },
     { "item": "epca:infested_gold_ore", "count": 64 },
     { "item": "epca:infested_gold_ore", "count": 64 },
-    { "item": "epca:infested_gold_ore", "count": 64 }
+    { "item": "epca:infested_gold_ore", "count": 64 },
+    { "item": "minecraft:obsidian", "count": 64 },
+    { "item": "minecraft:obsidian", "count": 64 },
+    { "item": "minecraft:obsidian", "count": 64 },
+    { "item": "minecraft:obsidian", "count": 64 },
+    { "item": "minecraft:netherrack", "count": 64 },
+    { "item": "minecraft:netherrack", "count": 64 },
+    { "item": "minecraft:netherrack", "count": 64 },
+    { "item": "minecraft:netherrack", "count": 64 },
+    { "item": "minecraft:netherrack", "count": 64 },
+    { "item": "minecraft:netherrack", "count": 64 },
+    { "item": "minecraft:ancient_debris", "count": 32 }
   ]
 }
