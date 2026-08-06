@@ -270,8 +270,11 @@ public class PlayerParasiticAbilityEventHandler {
             lastNavigationTickCount++; if (lastNavigationTickCount < 40) return;
             lastNavigationTickCount = 0;
             // The key is to not cram everything into the player's position. We want parasites to be at the back of players.
-            var playerPosition = this.player.position();
-            var normalizedDisplacementDirection = playerPosition.subtract(this.parasite.position()).normalize();
+            var playerPosition = this.player.position(); var parasitePosition = this.parasite.position();
+            var playerParasiteDistance = playerPosition.distanceTo(parasitePosition);
+            if (playerParasiteDistance < 5.0) return;
+
+            var normalizedDisplacementDirection = playerPosition.subtract(parasitePosition).normalize();
             var idealParasitePosition = playerPosition.subtract(normalizedDisplacementDirection.scale(5));
             parasite.getNavigation().moveTo(idealParasitePosition.x(), idealParasitePosition.y(), idealParasitePosition.z(), speed);
         }
