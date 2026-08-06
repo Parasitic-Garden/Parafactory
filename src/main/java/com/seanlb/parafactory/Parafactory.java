@@ -69,6 +69,15 @@ public class Parafactory
             Parafactory.ITEMS.register("hot_plate", () -> new BlockItem(HOT_PLATE_BLOCK.get(), new Item.Properties()));
     public static final RegistryObject<BlockEntityType<HotPlateBlockEntity>> HOT_PLATE_BLOCK_ENTITY =
             Parafactory.BLOCK_ENTITIES.register("hot_plate", () -> BlockEntityType.Builder.of(HotPlateBlockEntity::new, HOT_PLATE_BLOCK.get()).build(null));
+
+    public static final RegistryObject<Block> DIMENSIONAL_WORMHOLE_PROJECTOR_BLOCK =
+            Parafactory.BLOCKS.register("dimensional_wormhole_projector", () -> new DimensionalWormholeProjectorBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)));
+    public static final RegistryObject<Item> DIMENSIONAL_WORMHOLE_PROJECTOR_BLOCK_ITEM =
+            Parafactory.ITEMS.register("dimensional_wormhole_projector", () -> new BlockItem(DIMENSIONAL_WORMHOLE_PROJECTOR_BLOCK.get(), new Item.Properties()));
+    public static final RegistryObject<BlockEntityType<DimensionalWormholeProjectorBlockEntity>> DIMENSIONAL_WORMHOLE_PROJECTOR_BLOCK_ENTITY =
+            Parafactory.BLOCK_ENTITIES.register("dimensional_wormhole_projector", () -> BlockEntityType.Builder.of(DimensionalWormholeProjectorBlockEntity::new, DIMENSIONAL_WORMHOLE_PROJECTOR_BLOCK.get()).build(null));
+    public static final RegistryObject<MenuType<DimensionalWormholeProjectorMenu>> DIMENSIONAL_WORMHOLE_PROJECTOR_MENU =
+            Parafactory.MENUS.register("dimensional_wormhole_projector", () -> IForgeMenuType.create(DimensionalWormholeProjectorMenu::new));
     /* -------- BLOCKS AND BLOCK ENTITIES -------- */
 
     public static final RegistryObject<CreativeModeTab> PARAFACTORY_TAB = CREATIVE_MODE_TABS.register("parafactory", () -> CreativeModeTab.builder()

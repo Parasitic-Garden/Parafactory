@@ -3,6 +3,7 @@ package com.seanlb.parafactory.ability;
 import com.seanlb.parafactory.Config;
 import com.seanlb.parafactory.Parafactory;
 import com.seanlb.parafactory.blockentity.BiomassDissolverBlockEntity;
+import com.seanlb.parafactory.blockentity.DimensionalWormholeProjectorBlockEntity;
 import com.seanlb.parafactory.blockentity.HotPlateBlockEntity;
 import com.seanlb.parafactory.mixininterface.IParafactoryEvolutionManager;
 import com.seanlb.parafactory.mixininterface.IParasitePlayerFoodData;
@@ -64,6 +65,9 @@ public class ParafactoryPacket {
     public FluidStack hotPlateFluidStorage = FluidStack.EMPTY;
     public int hotPlateStoredEnergy = 0;
 
+    public BlockPos dimensionalWormholeProjectorPosition = BlockPos.ZERO;
+    public int dimensionalWormholeProjectorStoredEnergy = 0;
+
     public Map<ResourceLocation, Integer> damageAdaption = new HashMap<>();
 
 
@@ -92,6 +96,9 @@ public class ParafactoryPacket {
         this.hotPlatePosition = buffer.readBlockPos();
         this.hotPlateFluidStorage = buffer.readFluidStack();
         this.hotPlateStoredEnergy = buffer.readInt();
+
+        this.dimensionalWormholeProjectorPosition = buffer.readBlockPos();
+        this.dimensionalWormholeProjectorStoredEnergy = buffer.readInt();
 
         var damageAdaptionEntryCount = buffer.readInt();
         for (int i = 0; i < damageAdaptionEntryCount; i++) this.damageAdaption.put(buffer.readResourceLocation(), buffer.readInt());
@@ -122,6 +129,9 @@ public class ParafactoryPacket {
         buffer.writeBlockPos(this.hotPlatePosition);
         buffer.writeFluidStack(this.hotPlateFluidStorage);
         buffer.writeInt(this.hotPlateStoredEnergy);
+
+        buffer.writeBlockPos(this.dimensionalWormholeProjectorPosition);
+        buffer.writeInt(this.dimensionalWormholeProjectorStoredEnergy);
 
         buffer.writeInt(this.damageAdaption.size());
         for (var it : this.damageAdaption.entrySet()) {
@@ -254,6 +264,18 @@ public class ParafactoryPacket {
 
                     hotPlateBlockEntity.energyStorage.setEnergy(this.hotPlateStoredEnergy);
                     hotPlateBlockEntity.fluidStorage.fluidStacks.set(0, this.hotPlateFluidStorage);
+
+                    break;
+                }
+
+                case ServerToClient_SynchronizeBlockEntityData_DimensionalWormholeProjector: {
+                    assert isDirectionServerToClient;
+                    var level = Minecraft.getInstance().level;
+                    assert level != null;
+                    var dimensionalWormholeProjectorBlockEntity = (DimensionalWormholeProjectorBlockEntity)level.getBlockEntity(this.dimensionalWormholeProjectorPosition);
+                    if (dimensionalWormholeProjectorBlockEntity == null) break;
+
+                    dimensionalWormholeProjectorBlockEntity.energyStorage.setEnergy(this.dimensionalWormholeProjectorStoredEnergy);
 
                     break;
                 }
@@ -443,6 +465,7 @@ public class ParafactoryPacket {
 
         ServerToClient_SynchronizeBlockEntityData_BiomassDissolver,
         ServerToClient_SynchronizeBlockEntityData_HotPlate,
+        ServerToClient_SynchronizeBlockEntityData_DimensionalWormholeProjector,
 
         ClientToServer_ConfigureAdaption,
         ClientToServer_HivemindTarget,
