@@ -3,6 +3,8 @@ package com.seanlb.parafactory.ability;
 import com.seanlb.parafactory.Config;
 import com.seanlb.parafactory.Parafactory;
 import com.seanlb.parafactory.item.ParasiteCommandWand;
+import com.seanlb.parafactory.mixin.StageIBeckonAccessor;
+import com.seanlb.parafactory.mixin.StageIIBeckonAccessor;
 import com.seanlb.parafactory.mixininterface.IParafactoryEvolutionManager;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -177,10 +179,8 @@ public class PlayerParasiticAbilityEventHandler {
             assert player instanceof ServerPlayer;
             Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer)player), packet);
 
-            // @hack: We are not calling the spawnBiomass method directly. We are manually setting the beckon biomass to the limit,
-            //        so it will start a round of rapid parasite summoning.
-            if (target instanceof StageIBeckon stageIBeckon) EntityKillCountManager.setKillCount(stageIBeckon, 64);
-            else if (target instanceof StageIIBeckon stageIIBeckon) EntityKillCountManager.setKillCount(stageIIBeckon, 128);
+            if (target instanceof StageIBeckon stageIBeckon) ((StageIBeckonAccessor)stageIBeckon).parafactory$spawnBiomass();
+            else if (target instanceof StageIIBeckon stageIIBeckon) ((StageIIBeckonAccessor)stageIIBeckon).parafactory$spawnBiomass();
 
             level.playSound(null, player.blockPosition(), ModSoundEvents.INCOMPLETE_FORM_IDLE.get(), SoundSource.PLAYERS);
             player.displayClientMessage(Component.translatable("message.parafactory.beckon_share_biomass.success", Config.beckonBiomassShare), true);
