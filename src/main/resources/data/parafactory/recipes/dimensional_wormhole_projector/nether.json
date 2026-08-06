@@ -1,0 +1,26 @@
+{
+  "type": "parafactory:dimensional_wormhole_projector",
+  "activator_block": "minecraft:crying_obsidian",
+  "entities": [
+    ["epca:infested_slime_size0", "epca:infested_slime_size1", "epca:infested_slime_size3"],
+    ["epca:infested_slime_size0", "epca:infested_slime_size1", "epca:infested_slime_size3"],
+    ["epca:infested_slime_size0", "epca:infested_slime_size1", "epca:infested_slime_size3"],
+    ["epca:infested_enderman"],
+    ["epca:infested_enderman"],
+    ["epca:ripper"],
+    ["epca:ripper"],
+    ["epca:ripper"],
+    ["epca:ripper"],
+    ["epca:ripper"]
+  ],
+  "results": [
+    { "item": "epca:infested_emerald_ore", "count": 64 },
+    { "item": "epca:infested_emerald_ore", "count": 64 },
+    { "item": "epca:infested_diamond_ore", "count": 64 },
+    { "item": "epca:infested_diamond_ore", "count": 64 },
+    { "item": "epca:infested_gold_ore", "count": 64 },
+    { "item": "epca:infested_gold_ore", "count": 64 },
+    { "item": "epca:infested_gold_ore", "count": 64 },
+    { "item": "epca:infested_gold_ore", "count": 64 }
+  ]
+}
