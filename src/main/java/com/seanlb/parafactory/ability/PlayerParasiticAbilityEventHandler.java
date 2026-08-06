@@ -267,7 +267,7 @@ public class PlayerParasiticAbilityEventHandler {
         public void tick() {
             if (this.player == null) return;  // Player can leave the server!
 
-            lastNavigationTickCount++; if (lastNavigationTickCount < 40) return;
+            lastNavigationTickCount++; if (lastNavigationTickCount < 20) return;
             lastNavigationTickCount = 0;
             // The key is to not cram everything into the player's position. We want parasites to be at the back of players.
             var playerPosition = this.player.position(); var parasitePosition = this.parasite.position();
