@@ -218,7 +218,7 @@ public class PlayerParasiticAbilityEventHandler {
                 var pathfinderMob = (PathfinderMob)it;
                 if (pathfinderMob.goalSelector.getAvailableGoals().stream().anyMatch(goal -> goal.getGoal() instanceof ParasiteFollowPlayerGoal)) continue;
                 // @note: Reference. 1: MeleeAttackGoal, 5: RandomLookAroundGoal. We might change it to be configurable.
-                pathfinderMob.goalSelector.addGoal(0, new ParasiteFollowPlayerGoal(player, 1.3, pathfinderMob));
+                pathfinderMob.goalSelector.addGoal(0, new ParasiteFollowPlayerGoal(player, 1.75, pathfinderMob));
             }
         }
         else {
@@ -275,7 +275,7 @@ public class PlayerParasiticAbilityEventHandler {
             if (playerParasiteDistance < 5.0) return;
 
             var normalizedDisplacementDirection = playerPosition.subtract(parasitePosition).normalize();
-            var idealParasitePosition = playerPosition.subtract(normalizedDisplacementDirection.scale(5));
+            var idealParasitePosition = playerPosition.subtract(normalizedDisplacementDirection.scale(2.5));
             parasite.getNavigation().moveTo(idealParasitePosition.x(), idealParasitePosition.y(), idealParasitePosition.z(), speed);
         }
     }
