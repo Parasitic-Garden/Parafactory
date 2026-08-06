@@ -89,6 +89,10 @@ public class ParafactoryPacket {
         this.biomassDissolverRecipeProgressTicks = buffer.readInt();
         if (buffer.readBoolean()) this.biomassDissolverCurrentRecipeId = buffer.readResourceLocation();
 
+        this.hotPlatePosition = buffer.readBlockPos();
+        this.hotPlateFluidStorage = buffer.readFluidStack();
+        this.hotPlateStoredEnergy = buffer.readInt();
+
         var damageAdaptionEntryCount = buffer.readInt();
         for (int i = 0; i < damageAdaptionEntryCount; i++) this.damageAdaption.put(buffer.readResourceLocation(), buffer.readInt());
     }
@@ -114,6 +118,10 @@ public class ParafactoryPacket {
             buffer.writeResourceLocation(this.biomassDissolverCurrentRecipeId);
         }
         else buffer.writeBoolean(false);
+
+        buffer.writeBlockPos(this.hotPlatePosition);
+        buffer.writeFluidStack(this.hotPlateFluidStorage);
+        buffer.writeInt(this.hotPlateStoredEnergy);
 
         buffer.writeInt(this.damageAdaption.size());
         for (var it : this.damageAdaption.entrySet()) {
