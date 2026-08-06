@@ -47,6 +47,7 @@ public class Parafactory
     public static final RegistryObject<BeckonBlockConversionRecipe.BeckonBlockConversionRecipeSerializer> BECKON_BLOCK_CONVERSION_RECIPE_SERIALIZER = RECIPE_SERIALIZERS.register("beckon_block_conversion", BeckonBlockConversionRecipe.BeckonBlockConversionRecipeSerializer::new);
     public static final RegistryObject<BiomassDissolverRecipe.BiomassDissolverRecipeSerializer> BIOMASS_DISSOLVER_RECIPE_SERIALIZER = RECIPE_SERIALIZERS.register("biomass_dissolver", BiomassDissolverRecipe.BiomassDissolverRecipeSerializer::new);
     public static final RegistryObject<HotPlateRecipe.HotPlateRecipeSerializer> HOT_PLATE_RECIPE_SERIALIZER = RECIPE_SERIALIZERS.register("hot_plate", HotPlateRecipe.HotPlateRecipeSerializer::new);
+    public static final RegistryObject<DimensionalWormholeProjectorRecipe.DimensionalWormholeProjectorRecipeSerializer> DIMENSIONAL_WORMHOLE_PROJECTOR_RECIPE_SERIALIZER = RECIPE_SERIALIZERS.register("dimensional_wormhole_projector", DimensionalWormholeProjectorRecipe.DimensionalWormholeProjectorRecipeSerializer::new);
 
     /* -------- ITEMS -------- */
     public static final RegistryObject<Item> DEBUG_PROBE = ITEMS.register("debug_probe", () -> new DebugProbeItem(new Item.Properties()));

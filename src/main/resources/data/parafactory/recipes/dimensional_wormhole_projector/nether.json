@@ -1,6 +1,7 @@
 {
   "type": "parafactory:dimensional_wormhole_projector",
   "activator_block": "minecraft:crying_obsidian",
+  "duration_ticks": 200,
   "entities": [
     ["epca:infested_slime_size0", "epca:infested_slime_size1", "epca:infested_slime_size3"],
     ["epca:infested_slime_size0", "epca:infested_slime_size1", "epca:infested_slime_size3"],
