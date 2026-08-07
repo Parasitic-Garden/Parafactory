@@ -107,9 +107,9 @@ public class HotPlateBlockEntity extends BlockEntity implements ISynchronizedPar
         container.entities.addAll(entityCandidates);
         container.blockResourceLocation = ForgeRegistries.BLOCKS.getKey(level.getBlockState(position.above()).getBlock());
 
-        var matchedRecipes = level.getRecipeManager().getRecipesFor(HotPlateRecipe.TYPE, container, level);
+        var matchedRecipes = level.getRecipeManager().getRecipeFor(HotPlateRecipe.TYPE, container, level);
         if (matchedRecipes.isEmpty()) return;
-        var recipe = matchedRecipes.get(0);
+        var recipe = matchedRecipes.get();
         var block = ForgeRegistries.BLOCKS.getValue(recipe.outputBlockId); if (block == null) return;
 
         for (var it : entityCandidates) {
