@@ -127,6 +127,13 @@
   "message.parafactory.jei.entity_consuming.biomass_gain": "Biomass: %s",
   "message.parafactory.jei.dimensional_wormhole_projector.parasite_member_candidate": "[%sx] %s",
 
+  "message.parafactory.ui.dimensional_wormhole_projector.machine_state.idle": "I'm waiting for an activator block above me to start projecting.",
+  "message.parafactory.ui.dimensional_wormhole_projector.machine_state.waiting_for_parasites": "I'm boarding parasites for the mission. Here are all the passengers on board and how many I still need:",
+  "message.parafactory.ui.dimensional_wormhole_projector.machine_state.running.good": "I'm using %s RF/t to project the dimension for your parasites. Mission progress %s%%.",
+  "message.parafactory.ui.dimensional_wormhole_projector.machine_state.running.no_power": "The mission stalled at %s%%. I don't have enough energy (%s RF/t) maintain the projection for your parasites!",
+  "message.parafactory.ui.dimensional_wormhole_projector.current_parasite_member_candidate": "[%s/%s] %s",
+
+
 
   "key.categories.parafactory": "Parafactory",
   "key.parafactory.open_adaption_configuration_screen": "Open adaption configuration screen",

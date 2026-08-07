@@ -2,6 +2,7 @@ package com.seanlb.parafactory.interop;
 
 import com.seanlb.parafactory.Parafactory;
 import com.seanlb.parafactory.blockentity.BiomassDissolverScreen;
+import com.seanlb.parafactory.blockentity.DimensionalWormholeProjectorScreen;
 import com.seanlb.parafactory.recipe.*;
 import dev.shadowsoffire.hostilenetworks.Hostile;
 import dev.shadowsoffire.hostilenetworks.data.DataModelRegistry;
@@ -104,6 +105,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
         registration.addRecipeClickArea(BiomassDissolverScreen.class, 30, 13, 160, 6, BiomassDissolverRecipeCategory.TYPE);
+        registration.addRecipeClickArea(DimensionalWormholeProjectorScreen.class, 4, 0, 172, 16, DimensionalWormholeProjectorRecipeCategory.TYPE);
     }
 
     public static class ParasiteTradingRecipeCategory implements IRecipeCategory<ParasiteTradingRecipe> {
