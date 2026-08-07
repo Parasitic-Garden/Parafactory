@@ -142,7 +142,7 @@ public class ParafactoryPacket {
 
         buffer.writeBlockPos(this.dimensionalWormholeProjectorPosition);
         buffer.writeInt(this.dimensionalWormholeProjectorStoredEnergy);
-        buffer.writeInt(this.biomassDissolverRecipeProgressTicks);
+        buffer.writeInt(this.dimensionalWormholeProjectorRecipeProgressTicks);
         if (this.dimensionalWormholeProjectorCurrentRecipeId != null) {
             buffer.writeBoolean(true);
             buffer.writeResourceLocation(this.dimensionalWormholeProjectorCurrentRecipeId);
