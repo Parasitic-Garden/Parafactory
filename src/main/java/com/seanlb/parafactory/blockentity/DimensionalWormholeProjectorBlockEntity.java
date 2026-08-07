@@ -163,6 +163,7 @@ public class DimensionalWormholeProjectorBlockEntity extends BlockEntity impleme
                     if (!it2.isSlotFilled && it2.acceptedParasites.stream().anyMatch(type -> it.getType() == type)) {
                         it2.isSlotFilled = true; it.remove(Entity.RemovalReason.DISCARDED);
                         level.playSound(null, position, SoundEvents.CHORUS_FRUIT_TELEPORT, SoundSource.BLOCKS);
+                        break;
                     }
                 }
             }
