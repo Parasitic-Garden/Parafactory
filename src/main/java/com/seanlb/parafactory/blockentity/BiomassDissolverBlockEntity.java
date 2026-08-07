@@ -82,18 +82,28 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
     }
 
     @Override
+    public void onLoad() {
+        super.onLoad();
+
+        if (this.level == null || this.level.isClientSide()) return;
+
+        this.energyStorage.deserializeNBT(this.pendingPersistenceTag.get("parafactory_energy"));
+        this.inventory.deserializeNBT(this.pendingPersistenceTag.getCompound("parafactory_inventory"));
+        this.fluidStorage.deserializeNBT(this.pendingPersistenceTag.getList("parafactory_fluid", Tag.TAG_COMPOUND));
+        this.mobModelSlot.deserializeNBT(this.pendingPersistenceTag.getCompound("parafactory_model"));
+
+        if (this.pendingPersistenceTag.contains("parafactory_recipe_id")) {
+            this.currentRecipe = (BiomassDissolverRecipe)this.level.getRecipeManager().byKey(ResourceLocation.parse(this.pendingPersistenceTag.getString("parafactory_recipe_id"))).orElse(null);
+            this.recipeProgressTicks = this.pendingPersistenceTag.getInt("parafactory_recipe_progress");
+        }
+
+        this.pendingPersistenceTag = null;
+    }
+    public @Nullable CompoundTag pendingPersistenceTag = null;
+    @Override
     public void load(@NotNull CompoundTag tag) {
         super.load(tag);
-
-        this.energyStorage.deserializeNBT(tag.get("parafactory_energy"));
-        this.inventory.deserializeNBT(tag.getCompound("parafactory_inventory"));
-        this.fluidStorage.deserializeNBT(tag.getList("parafactory_fluid", Tag.TAG_COMPOUND));
-        this.mobModelSlot.deserializeNBT(tag.getCompound("parafactory_model"));
-
-        if (this.level != null && tag.contains("parafactory_recipe_id")) {
-            this.currentRecipe = (BiomassDissolverRecipe)this.level.getRecipeManager().byKey(ResourceLocation.parse(tag.getString("parafactory_recipe_id"))).orElse(null);
-            this.recipeProgressTicks = tag.getInt("parafactory_recipe_progress");
-        }
+        this.pendingPersistenceTag = tag;
     }
 
     public void syncData() {

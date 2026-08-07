@@ -74,20 +74,31 @@ public class DimensionalWormholeProjectorBlockEntity extends BlockEntity impleme
     }
 
     @Override
-    public void load(@NotNull CompoundTag tag) {
-        super.load(tag);
+    public void onLoad() {
+        super.onLoad();
 
-        this.energyStorage.deserializeNBT(tag.get("parafactory_energy"));
+        if (this.level == null || this.level.isClientSide()) return;
+        if (this.pendingPersistenceTag == null) return;
 
-        if (this.level != null && tag.contains("parafactory_recipe_id")) {
-            this.currentRecipe = (DimensionalWormholeProjectorRecipe)this.level.getRecipeManager().byKey(ResourceLocation.parse(tag.getString("parafactory_recipe_id"))).orElse(null);
+        this.energyStorage.deserializeNBT(this.pendingPersistenceTag.get("parafactory_energy"));
+
+        if (this.pendingPersistenceTag.contains("parafactory_recipe_id")) {
+            this.currentRecipe = (DimensionalWormholeProjectorRecipe)this.level.getRecipeManager().byKey(ResourceLocation.parse(this.pendingPersistenceTag.getString("parafactory_recipe_id"))).orElse(null);
             if (this.currentRecipe == null) return;
 
-            this.recipeProgressTicks = tag.getInt("parafactory_recipe_progress");
-            var parasiteSlotsTag = tag.getByteArray("parafactory_parasite_slot_status");
+            this.recipeProgressTicks = this.pendingPersistenceTag.getInt("parafactory_recipe_progress");
+            var parasiteSlotsTag = this.pendingPersistenceTag.getByteArray("parafactory_parasite_slot_status");
             if (this.currentRecipe.parasiteMemberCandidates.size() != parasiteSlotsTag.length) return;
             for (int i = 0; i < parasiteSlotsTag.length; i++) this.currentRecipe.parasiteMemberCandidates.get(i).isSlotFilled = (parasiteSlotsTag[i] != 0);
         }
+
+        this.pendingPersistenceTag = null;
+    }
+    public @Nullable CompoundTag pendingPersistenceTag = null;
+    @Override
+    public void load(@NotNull CompoundTag tag) {
+        super.load(tag);
+        this.pendingPersistenceTag = tag;
     }
 
     public void syncData() {
