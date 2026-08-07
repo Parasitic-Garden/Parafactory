@@ -8,6 +8,7 @@ import com.seanlb.parafactory.blockentity.HotPlateBlockEntity;
 import com.seanlb.parafactory.mixininterface.IParafactoryEvolutionManager;
 import com.seanlb.parafactory.mixininterface.IParasitePlayerFoodData;
 import com.seanlb.parafactory.recipe.BiomassDissolverRecipe;
+import com.seanlb.parafactory.recipe.DimensionalWormholeProjectorRecipe;
 import com.seanlb.parafactory.recipe.EntityConsumingRecipe;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -67,6 +68,9 @@ public class ParafactoryPacket {
 
     public BlockPos dimensionalWormholeProjectorPosition = BlockPos.ZERO;
     public int dimensionalWormholeProjectorStoredEnergy = 0;
+    public ResourceLocation dimensionalWormholeProjectorCurrentRecipeId = null;
+    public ArrayList<Boolean> dimensionalWormholeProjectorRecipeParasiteSlots = new ArrayList<>();
+    public int dimensionalWormholeProjectorRecipeProgressTicks = 0;
 
     public Map<ResourceLocation, Integer> damageAdaption = new HashMap<>();
 
@@ -89,7 +93,6 @@ public class ParafactoryPacket {
         for (int i = 0; i < biomassDissolverFluidStorageFluidStacksCount; i++) this.biomassDissolverFluidStorageFluidStacks.add(buffer.readFluidStack());
         this.biomassDissolverMobModel = buffer.readItem();
         this.biomassDissolverStoredEnergy = buffer.readInt();
-
         this.biomassDissolverRecipeProgressTicks = buffer.readInt();
         if (buffer.readBoolean()) this.biomassDissolverCurrentRecipeId = buffer.readResourceLocation();
 
@@ -99,6 +102,13 @@ public class ParafactoryPacket {
 
         this.dimensionalWormholeProjectorPosition = buffer.readBlockPos();
         this.dimensionalWormholeProjectorStoredEnergy = buffer.readInt();
+        this.dimensionalWormholeProjectorRecipeProgressTicks = buffer.readInt();
+        if (buffer.readBoolean()) {
+            this.dimensionalWormholeProjectorCurrentRecipeId = buffer.readResourceLocation();
+            var dimensionalWormholeProjectorRecipeParasiteSlotsCount = buffer.readInt();
+            for (int i = 0; i < dimensionalWormholeProjectorRecipeParasiteSlotsCount; i++)
+                this.dimensionalWormholeProjectorRecipeParasiteSlots.add(buffer.readBoolean());
+        }
 
         var damageAdaptionEntryCount = buffer.readInt();
         for (int i = 0; i < damageAdaptionEntryCount; i++) this.damageAdaption.put(buffer.readResourceLocation(), buffer.readInt());
@@ -132,6 +142,14 @@ public class ParafactoryPacket {
 
         buffer.writeBlockPos(this.dimensionalWormholeProjectorPosition);
         buffer.writeInt(this.dimensionalWormholeProjectorStoredEnergy);
+        buffer.writeInt(this.biomassDissolverRecipeProgressTicks);
+        if (this.dimensionalWormholeProjectorCurrentRecipeId != null) {
+            buffer.writeBoolean(true);
+            buffer.writeResourceLocation(this.dimensionalWormholeProjectorCurrentRecipeId);
+            buffer.writeInt(this.dimensionalWormholeProjectorRecipeParasiteSlots.size());
+            for (var it : this.dimensionalWormholeProjectorRecipeParasiteSlots) buffer.writeBoolean(it);
+        }
+        else buffer.writeBoolean(false);
 
         buffer.writeInt(this.damageAdaption.size());
         for (var it : this.damageAdaption.entrySet()) {
@@ -276,6 +294,13 @@ public class ParafactoryPacket {
                     if (dimensionalWormholeProjectorBlockEntity == null) break;
 
                     dimensionalWormholeProjectorBlockEntity.energyStorage.setEnergy(this.dimensionalWormholeProjectorStoredEnergy);
+                    dimensionalWormholeProjectorBlockEntity.recipeProgressTicks = this.dimensionalWormholeProjectorRecipeProgressTicks;
+                    dimensionalWormholeProjectorBlockEntity.currentRecipe = (DimensionalWormholeProjectorRecipe)level.getRecipeManager().byKey(this.dimensionalWormholeProjectorCurrentRecipeId).orElse(null);
+
+                    if (dimensionalWormholeProjectorBlockEntity.currentRecipe == null) break;
+                    if (dimensionalWormholeProjectorBlockEntity.currentRecipe.parasiteMemberCandidates.size() != this.dimensionalWormholeProjectorRecipeParasiteSlots.size()) break;
+                    for (int i = 0; i < this.dimensionalWormholeProjectorRecipeParasiteSlots.size(); i++)
+                        dimensionalWormholeProjectorBlockEntity.currentRecipe.parasiteMemberCandidates.get(i).isSlotFilled = this.dimensionalWormholeProjectorRecipeParasiteSlots.get(i);
 
                     break;
                 }

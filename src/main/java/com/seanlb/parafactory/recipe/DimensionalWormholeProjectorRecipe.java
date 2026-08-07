@@ -120,6 +120,6 @@ public class DimensionalWormholeProjectorRecipe implements Recipe<DimensionalWor
 
     public static class ParasiteMemberCandidate {
         public Set<EntityType<?>> acceptedParasites = new HashSet<>();
-        @Nullable public Entity enrolledParasite = null;
+        public boolean isSlotFilled = false;
     }
 }

@@ -2,10 +2,12 @@ package com.seanlb.parafactory.blockentity;
 
 import com.seanlb.parafactory.Parafactory;
 import com.seanlb.parafactory.ability.ParafactoryPacket;
+import com.seanlb.parafactory.recipe.DimensionalWormholeProjectorRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.*;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -20,6 +22,8 @@ import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
 
 public class DimensionalWormholeProjectorBlockEntity extends BlockEntity implements MenuProvider, ISynchronizedParafactoryBlockEntity {
     public DimensionalWormholeProjectorBlockEntity(BlockPos blockPosition, BlockState blockState) { super(Parafactory.DIMENSIONAL_WORMHOLE_PROJECTOR_BLOCK_ENTITY.get(), blockPosition, blockState); }
@@ -51,10 +55,14 @@ public class DimensionalWormholeProjectorBlockEntity extends BlockEntity impleme
 
         tag.put("parafactory_energy", this.energyStorage.serializeNBT());
 
-//        if (this.currentRecipe != null) {
-//            tag.putString("parafactory_recipe_id", this.currentRecipe.id.toString());
-//            tag.putInt("parafactory_recipe_progress", this.recipeProgressTicks);
-//        }
+        if (this.currentRecipe != null) {
+            tag.putString("parafactory_recipe_id", this.currentRecipe.id.toString());
+            tag.putInt("parafactory_recipe_progress", this.recipeProgressTicks);
+
+            var parasiteSlots = new ArrayList<Byte>();
+            for (var it : this.currentRecipe.parasiteMemberCandidates) parasiteSlots.add((byte)(it.isSlotFilled ? 1 : 0));
+            tag.put("parafactory_parasite_slot_status", new ByteArrayTag(parasiteSlots));
+        }
     }
 
     @Override
@@ -63,10 +71,15 @@ public class DimensionalWormholeProjectorBlockEntity extends BlockEntity impleme
 
         this.energyStorage.deserializeNBT(tag.get("parafactory_energy"));
 
-//        if (this.level != null && tag.contains("parafactory_recipe_id")) {
-//            this.currentRecipe = (BiomassDissolverRecipe)this.level.getRecipeManager().byKey(ResourceLocation.parse(tag.getString("parafactory_recipe_id"))).orElse(null);
-//            this.recipeProgressTicks = tag.getInt("parafactory_recipe_progress");
-//        }
+        if (this.level != null && tag.contains("parafactory_recipe_id")) {
+            this.currentRecipe = (DimensionalWormholeProjectorRecipe)this.level.getRecipeManager().byKey(ResourceLocation.parse(tag.getString("parafactory_recipe_id"))).orElse(null);
+            if (this.currentRecipe == null) return;
+
+            this.recipeProgressTicks = tag.getInt("parafactory_recipe_progress");
+            var parasiteSlotsTag = tag.getByteArray("parafactory_parasite_slot_status");
+            if (this.currentRecipe.parasiteMemberCandidates.size() != parasiteSlotsTag.length) return;
+            for (int i = 0; i < parasiteSlotsTag.length; i++) this.currentRecipe.parasiteMemberCandidates.get(i).isSlotFilled = (parasiteSlotsTag[i] != 0);
+        }
     }
 
     public void syncData() {
@@ -77,11 +90,18 @@ public class DimensionalWormholeProjectorBlockEntity extends BlockEntity impleme
         packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_SynchronizeBlockEntityData_DimensionalWormholeProjector;
         packet.dimensionalWormholeProjectorPosition = this.worldPosition;
         packet.dimensionalWormholeProjectorStoredEnergy = this.energyStorage.getEnergyStored();
+        if (this.currentRecipe != null) {
+            packet.dimensionalWormholeProjectorCurrentRecipeId = this.currentRecipe.id;
+            packet.dimensionalWormholeProjectorRecipeProgressTicks = this.recipeProgressTicks;
+            for (var it : this.currentRecipe.parasiteMemberCandidates) packet.dimensionalWormholeProjectorRecipeParasiteSlots.add(it.isSlotFilled);
+        }
         Parafactory.NETWORK_CHANNEL.send(PacketDistributor.TRACKING_CHUNK.with(() -> level.getChunkAt(this.worldPosition)), packet);
     }
 
 
 
+    public @Nullable DimensionalWormholeProjectorRecipe currentRecipe = null;
+    public int recipeProgressTicks = 0;
     public void tick(Level level, BlockPos position, BlockState blockState) {
 
     }
