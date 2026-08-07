@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "parafactory:block/dimensional_wormhole_projector_face_running",
+    "side": "parafactory:block/dimensional_wormhole_projector_case",
+    "top": "parafactory:block/dimensional_wormhole_projector_case"
+  }
+}

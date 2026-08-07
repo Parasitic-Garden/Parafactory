@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "parafactory:biomass_dissolver",
-    "parafactory:hot_plate"
+    "parafactory:hot_plate",
+    "parafactory:dimensional_wormhole_projector"
   ]
 }

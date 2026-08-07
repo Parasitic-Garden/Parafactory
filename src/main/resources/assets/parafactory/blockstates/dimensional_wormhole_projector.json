@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "facing=east,machine_state=0": {
+      "model": "parafactory:block/dimensional_wormhole_projector",
+      "y": 90
+    },
+    "facing=north,machine_state=0": {
+      "model": "parafactory:block/dimensional_wormhole_projector"
+    },
+    "facing=south,machine_state=0": {
+      "model": "parafactory:block/dimensional_wormhole_projector",
+      "y": 180
+    },
+    "facing=west,machine_state=0": {
+      "model": "parafactory:block/dimensional_wormhole_projector",
+      "y": 270
+    },
+
+    "facing=east,machine_state=1": {
+      "model": "parafactory:block/dimensional_wormhole_projector_waiting_for_parasites",
+      "y": 90
+    },
+    "facing=north,machine_state=1": {
+      "model": "parafactory:block/dimensional_wormhole_projector_waiting_for_parasites"
+    },
+    "facing=south,machine_state=1": {
+      "model": "parafactory:block/dimensional_wormhole_projector_waiting_for_parasites",
+      "y": 180
+    },
+    "facing=west,machine_state=1": {
+      "model": "parafactory:block/dimensional_wormhole_projector_waiting_for_parasites",
+      "y": 270
+    },
+
+    "facing=east,machine_state=2": {
+      "model": "parafactory:block/dimensional_wormhole_projector_running",
+      "y": 90
+    },
+    "facing=north,machine_state=2": {
+      "model": "parafactory:block/dimensional_wormhole_projector_running"
+    },
+    "facing=south,machine_state=2": {
+      "model": "parafactory:block/dimensional_wormhole_projector_running",
+      "y": 180
+    },
+    "facing=west,machine_state=2": {
+      "model": "parafactory:block/dimensional_wormhole_projector_running",
+      "y": 270
+    }
+  }
+}

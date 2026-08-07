@@ -8,18 +8,24 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.*;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -102,7 +108,88 @@ public class DimensionalWormholeProjectorBlockEntity extends BlockEntity impleme
 
     public @Nullable DimensionalWormholeProjectorRecipe currentRecipe = null;
     public int recipeProgressTicks = 0;
-    public void tick(Level level, BlockPos position, BlockState blockState) {
+    public int waitForRecipeTicks = 0;
+    public int parasiteCheckTicks = 0;
 
+    public int idleUpdateTick = 0;
+
+    public void tick(Level level, BlockPos position, BlockState blockState) {
+        if (level.isClientSide()) return;
+
+        idleUpdateTick++;
+        if (idleUpdateTick > 100) {
+            // @cleanup(seanlb): This will take up a lot of network.
+            //                   We are doing this only because we want players to update the biomass dissolver content when the first join the server.
+            //                   If there is a clever way to do this, we will definitely remove this thing.
+            this.idleUpdateTick = 0;
+            this.syncData();
+        }
+
+        // 1. Waiting for valid recipe
+        if (currentRecipe == null) {
+            if (this.waitForRecipeTicks < 10) {
+                this.waitForRecipeTicks++; return;
+            }
+
+            this.waitForRecipeTicks = 0;
+
+            var container = new DimensionalWormholeProjectorRecipe.DimensionalWormholeProjectorRecipeContainer();
+            container.activatorBlockResourceLocation = ForgeRegistries.BLOCKS.getKey(level.getBlockState(position.above()).getBlock());
+
+            var matchedRecipes = level.getRecipeManager().getRecipeFor(DimensionalWormholeProjectorRecipe.TYPE, container, level);
+            if (matchedRecipes.isEmpty()) return;
+            this.currentRecipe = matchedRecipes.get();
+            blockState.setValue(DimensionalWormholeProjectorBlock.MACHINE_STATE, 1);
+
+            this.syncData();
+            this.setChanged();
+            return;
+        }
+
+        // 2A. Waiting for parasites
+        if (this.currentRecipe.parasiteMemberCandidates.stream().anyMatch(slot -> !slot.isSlotFilled)) {
+            if (this.parasiteCheckTicks < 10) {
+                this.parasiteCheckTicks++; return;
+            }
+
+            this.parasiteCheckTicks = 0;
+            var entityCandidates = level.getEntities((Entity) null, new AABB(position).inflate(3), entity -> true);
+            for (var it : entityCandidates) {
+                for (var it2: this.currentRecipe.parasiteMemberCandidates) {
+                    if (!it2.isSlotFilled && it2.acceptedParasites.stream().anyMatch(type -> it.getType() == type)) {
+                        it2.isSlotFilled = true; it.remove(Entity.RemovalReason.DISCARDED);
+                        level.playSound(null, position, SoundEvents.CHORUS_FRUIT_TELEPORT, SoundSource.BLOCKS);
+                    }
+                }
+            }
+
+            if (this.currentRecipe.parasiteMemberCandidates.stream().allMatch(slot -> slot.isSlotFilled)) {
+                level.playSound(null, position, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS);
+                blockState.setValue(DimensionalWormholeProjectorBlock.MACHINE_STATE, 2);
+            }
+
+            this.syncData();
+            this.setChanged();
+            return;
+        }
+
+        // 2B. Recipe in progress
+        if (this.currentRecipe.durationTicks > this.recipeProgressTicks) {
+            if (this.energyStorage.machineUseEnergy(100_000_000)) this.recipeProgressTicks++;
+            this.syncData();
+            this.setChanged();
+            return;
+        }
+
+        // 3. Recipe completed
+        level.playSound(null, position, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS);
+        blockState.setValue(DimensionalWormholeProjectorBlock.MACHINE_STATE, 0);
+        for (var it : this.currentRecipe.outputs)
+            level.addFreshEntity(new ItemEntity(level, position.getX(), position.getY() + 3, position.getZ(), it.copy()));
+        this.recipeProgressTicks = 0;
+        this.waitForRecipeTicks = 114514;  // This allows the machine to continuously run if there is already a valid recipe.
+        this.currentRecipe = null;
+        this.syncData();
+        this.setChanged();
     }
 }
