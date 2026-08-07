@@ -118,11 +118,14 @@
   "message.parafactory.jei.hot_plate": "Hot Plate",
   "message.parafactory.jei.dimensional_wormhole_projector": "Parasite Mission",
 
-  "message.parafactory.jei.entity_consuming.biomass_gain": "Biomass: %s",
   "message.parafactory.jei.evolution_stage_requirement": "Required stage: %s",
   "message.parafactory.jei.energy_requirement": "Required energy: %s RF/t",
   "message.parafactory.jei.time_requirement": "Duration: %s seconds",
   "message.parafactory.jei.chance_output": "Output chance: %s%%",
+  "message.parafactory.jei.or": " or ",
+
+  "message.parafactory.jei.entity_consuming.biomass_gain": "Biomass: %s",
+  "message.parafactory.jei.dimensional_wormhole_projector.parasite_member_candidate": "[%sx] %s",
 
 
   "key.categories.parafactory": "Parafactory",

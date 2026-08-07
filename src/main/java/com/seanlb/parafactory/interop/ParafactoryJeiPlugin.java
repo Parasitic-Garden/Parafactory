@@ -26,6 +26,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -35,6 +36,8 @@ import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.tdddd.epca.impl.overworld.registry.ModItems;
+import org.tdddd.epca.impl.overworld.registry.entities.entity.infested.InfestedSlimeSize0;
+import org.tdddd.epca.impl.overworld.registry.entities.entity.infested.InfestedSlimeSize1;
 
 import java.util.*;
 
@@ -396,8 +399,22 @@ public class ParafactoryJeiPlugin implements IModPlugin {
             builder.addInputSlot(8, 8).addItemStack(new ItemStack(activatorBlock));
 
             for (int i = 0; i < recipe.outputs.size(); i++) builder.addOutputSlot(196 + (i % 3) * 18, 8 + (i / 3) * 18).addItemStack(recipe.outputs.get(i));
+
+            var collapsedParasiteRequirements = new HashMap<Set<EntityType<?>>, Integer>();
+            for (var it : recipe.parasiteMemberCandidates) collapsedParasiteRequirements.put(it.acceptedParasites, collapsedParasiteRequirements.getOrDefault(it.acceptedParasites, 0) + 1);
+
+            this.collapsedParasiteRequirementsComponent.clear();
+            for (var it : collapsedParasiteRequirements.entrySet()) {
+                var parasites = it.getKey().stream()
+                        .map(ParafactoryJeiPlugin::getCachedDrawingEntity)
+                        .filter(entity -> !(entity instanceof InfestedSlimeSize0) && !(entity instanceof InfestedSlimeSize1))  // @hack: the infested slime has three sizes, we only keep the largest one.
+                        .map(Entity::getName).map(Component::getString).toList();
+                var parasiteNames = String.join(Component.translatable("message.parafactory.jei.or").getString(), parasites);
+                this.collapsedParasiteRequirementsComponent.add(Component.translatable("message.parafactory.jei.dimensional_wormhole_projector.parasite_member_candidate", it.getValue(), parasiteNames));
+            }
         }
 
+        public List<Component> collapsedParasiteRequirementsComponent = new ArrayList<>();
         @Override
         public void draw(@NotNull DimensionalWormholeProjectorRecipe recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphics graphics, double mouseX, double mouseY) {
             graphics.blit(this.backgroundLocation, 0, 0, 0, 0, 0, 256, 184, 280, 256);
@@ -407,6 +424,9 @@ public class ParafactoryJeiPlugin implements IModPlugin {
                 graphics.renderTooltip(this.font,
                         Component.translatable("message.parafactory.jei.time_requirement", recipe.durationTicks / 20.0),
                         (int)mouseX, (int)mouseY);
+
+            for (int i = 0; i < this.collapsedParasiteRequirementsComponent.size(); i++)
+                graphics.drawString(this.font, this.collapsedParasiteRequirementsComponent.get(i), 10, (int)(28 + i * this.font.lineHeight * 1.5), 0xFFFFFF);
         }
     }
 }
