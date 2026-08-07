@@ -43,7 +43,7 @@ public class DimensionalWormholeProjectorRecipe implements Recipe<DimensionalWor
     @Override public boolean canCraftInDimensions(int width, int height) { return false; }
     @Override public @NotNull ItemStack getResultItem(@NotNull RegistryAccess registryAccess) { return ItemStack.EMPTY; }
     @Override public @NotNull ResourceLocation getId() { return this.id; }
-    @Override public @NotNull RecipeSerializer<?> getSerializer() { return Parafactory.HOT_PLATE_RECIPE_SERIALIZER.get(); }
+    @Override public @NotNull RecipeSerializer<?> getSerializer() { return Parafactory.DIMENSIONAL_WORMHOLE_PROJECTOR_RECIPE_SERIALIZER.get(); }
     @Override public @NotNull RecipeType<?> getType() { return TYPE; }
 
     public static class DimensionalWormholeProjectorRecipeType implements RecipeType<DimensionalWormholeProjectorRecipe> { }
