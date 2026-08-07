@@ -13,5 +13,6 @@ public class ClientGraphicsRegister {
     @SubscribeEvent
     public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(Parafactory.BIOMASS_DISSOLVER_BLOCK_ENTITY.get(), BiomassDissolverRenderer::new);
+        event.registerBlockEntityRenderer(Parafactory.DIMENSIONAL_WORMHOLE_PROJECTOR_BLOCK_ENTITY.get(), DimensionalWormholeProjectorRenderer::new);
     }
 }
