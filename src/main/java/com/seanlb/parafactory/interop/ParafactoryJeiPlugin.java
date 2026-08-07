@@ -41,9 +41,18 @@ import java.util.*;
 @JeiPlugin
 public class ParafactoryJeiPlugin implements IModPlugin {
     public static final ResourceLocation UID = ResourceLocation.parse("parafactory:jei_plugin");
-    @Override public ResourceLocation getPluginUid() { return UID; }
+    @Override public @NotNull ResourceLocation getPluginUid() { return UID; }
 
     public static final Map<EntityType<?>, Entity> ENTITY_CACHE_MAP = new HashMap<>();
+    public static @NotNull Entity getCachedDrawingEntity(EntityType<?> type) {
+        var entity = ParafactoryJeiPlugin.ENTITY_CACHE_MAP.get(type);
+        if (entity == null) {
+            var level = Minecraft.getInstance().level; assert level != null;
+            entity = type.create(level); assert entity != null;
+            ParafactoryJeiPlugin.ENTITY_CACHE_MAP.put(type, entity);
+        }
+        return entity;
+    }
 
     public ParasiteTradingRecipeCategory parasiteTradingRecipeCategory;
     public EntityConsumingRecipeCategory entityConsumingRecipeCategory;
@@ -120,15 +129,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
 
         @Override
         public void draw(@NotNull ParasiteTradingRecipe recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphics graphics, double mouseX, double mouseY) {
-            var entity = ParafactoryJeiPlugin.ENTITY_CACHE_MAP.get(recipe.entity);
-            if (entity == null) {
-                var level = Minecraft.getInstance().level;
-                assert level != null;
-                entity = recipe.entity.create(level);
-                assert entity != null;
-                ParafactoryJeiPlugin.ENTITY_CACHE_MAP.put(recipe.entity, entity);
-            }
-
+            var entity = ParafactoryJeiPlugin.getCachedDrawingEntity(recipe.entity);
             if (!(entity instanceof LivingEntity)) return;
             InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, 100, 70, (int)(40 / entity.getBbHeight()), (float)(100 - mouseX), (float)(70 - mouseY), (LivingEntity) entity);
 
@@ -165,15 +166,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
 
         @Override
         public void draw(@NotNull EntityConsumingRecipe recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphics graphics, double mouseX, double mouseY) {
-            var entity = ParafactoryJeiPlugin.ENTITY_CACHE_MAP.get(recipe.entity);
-            if (entity == null) {
-                var level = Minecraft.getInstance().level;
-                assert level != null;
-                entity = recipe.entity.create(level);
-                assert entity != null;
-                ParafactoryJeiPlugin.ENTITY_CACHE_MAP.put(recipe.entity, entity);
-            }
-
+            var entity = ParafactoryJeiPlugin.getCachedDrawingEntity(recipe.entity);
             if (!(entity instanceof LivingEntity)) return;
             InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, 25, 40, (int)(25 / entity.getBbHeight()), (float)(25 - mouseX), (float)(40 - mouseY), (LivingEntity) entity);
 
@@ -358,14 +351,8 @@ public class ParafactoryJeiPlugin implements IModPlugin {
         public void draw(@NotNull HotPlateRecipe recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphics graphics, double mouseX, double mouseY) {
             graphics.blit(this.backgroundLocation, 0, 0, 0, 0, 0, 140, 80, 280, 256);
 
-            var entity = ParafactoryJeiPlugin.ENTITY_CACHE_MAP.get(recipe.entity);
-            if (entity == null) {
-                var level = Minecraft.getInstance().level;
-                assert level != null;
-                entity = recipe.entity.create(level);
-                assert entity != null;
-                ParafactoryJeiPlugin.ENTITY_CACHE_MAP.put(recipe.entity, entity);
-            }
+            var entity = ParafactoryJeiPlugin.getCachedDrawingEntity(recipe.entity);
+            if (!(entity instanceof LivingEntity)) return;
             InventoryScreen.renderEntityInInventoryFollowsMouse(graphics, 13, 28, (int)(20 / entity.getBbHeight()), (float)(13 - mouseX), (float)(28 - mouseY), (LivingEntity) entity);
 
             graphics.drawString(this.font, entity.getName(), 24, 6, 0xFFFFFF);
