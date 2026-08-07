@@ -152,7 +152,7 @@ public class DimensionalWormholeProjectorBlockEntity extends BlockEntity impleme
             var matchedRecipes = level.getRecipeManager().getRecipeFor(DimensionalWormholeProjectorRecipe.TYPE, container, level);
             if (matchedRecipes.isEmpty()) return;
             this.currentRecipe = matchedRecipes.get();
-            blockState.setValue(DimensionalWormholeProjectorBlock.MACHINE_STATE, 1);
+            level.setBlock(position, blockState.setValue(DimensionalWormholeProjectorBlock.MACHINE_STATE, 1), Block.UPDATE_NEIGHBORS | Block.UPDATE_CLIENTS);
             level.setBlock(position.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_NEIGHBORS | Block.UPDATE_CLIENTS);
             level.playSound(null, position, SoundEvents.END_PORTAL_FRAME_FILL, SoundSource.BLOCKS);
 
@@ -181,7 +181,7 @@ public class DimensionalWormholeProjectorBlockEntity extends BlockEntity impleme
 
             if (this.currentRecipe.parasiteMemberCandidates.stream().allMatch(slot -> slot.isSlotFilled)) {
                 level.playSound(null, position, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS);
-                blockState.setValue(DimensionalWormholeProjectorBlock.MACHINE_STATE, 2);
+                level.setBlock(position, blockState.setValue(DimensionalWormholeProjectorBlock.MACHINE_STATE, 2), Block.UPDATE_NEIGHBORS | Block.UPDATE_CLIENTS);
             }
 
             this.syncData();
@@ -199,7 +199,7 @@ public class DimensionalWormholeProjectorBlockEntity extends BlockEntity impleme
 
         // 3. Recipe completed
         level.playSound(null, position, SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS);
-        blockState.setValue(DimensionalWormholeProjectorBlock.MACHINE_STATE, 0);
+        level.setBlock(position, blockState.setValue(DimensionalWormholeProjectorBlock.MACHINE_STATE, 0), Block.UPDATE_NEIGHBORS | Block.UPDATE_CLIENTS);
         for (var it : this.currentRecipe.outputs)
             level.addFreshEntity(new ItemEntity(level, position.getX(), position.getY() + 3, position.getZ(), it.copy()));
         this.recipeProgressTicks = 0;
