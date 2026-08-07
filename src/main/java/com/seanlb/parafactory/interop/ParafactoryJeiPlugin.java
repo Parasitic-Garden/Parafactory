@@ -401,7 +401,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
             for (int i = 0; i < recipe.outputs.size(); i++) builder.addOutputSlot(196 + (i % 3) * 18, 8 + (i / 3) * 18).addItemStack(recipe.outputs.get(i));
 
             var collapsedParasiteRequirements = new HashMap<Set<EntityType<?>>, Integer>();
-            for (var it : recipe.parasiteMemberCandidates) collapsedParasiteRequirements.put(it.acceptedParasites, collapsedParasiteRequirements.getOrDefault(it.acceptedParasites, 0) + 1);
+            for (var it : recipe.parasiteMemberCandidates) collapsedParasiteRequirements.put(it, collapsedParasiteRequirements.getOrDefault(it, 0) + 1);
 
             this.collapsedParasiteRequirementsComponent.clear();
             for (var it : collapsedParasiteRequirements.entrySet()) {

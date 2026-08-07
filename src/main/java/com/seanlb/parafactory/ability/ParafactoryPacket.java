@@ -299,8 +299,8 @@ public class ParafactoryPacket {
 
                     if (dimensionalWormholeProjectorBlockEntity.currentRecipe == null) break;
                     if (dimensionalWormholeProjectorBlockEntity.currentRecipe.parasiteMemberCandidates.size() != this.dimensionalWormholeProjectorRecipeParasiteSlots.size()) break;
-                    for (int i = 0; i < this.dimensionalWormholeProjectorRecipeParasiteSlots.size(); i++)
-                        dimensionalWormholeProjectorBlockEntity.currentRecipe.parasiteMemberCandidates.get(i).isSlotFilled = this.dimensionalWormholeProjectorRecipeParasiteSlots.get(i);
+                    dimensionalWormholeProjectorBlockEntity.parasiteSlotFilledStatus.clear();
+                    dimensionalWormholeProjectorBlockEntity.parasiteSlotFilledStatus.addAll(this.dimensionalWormholeProjectorRecipeParasiteSlots);
 
                     break;
                 }

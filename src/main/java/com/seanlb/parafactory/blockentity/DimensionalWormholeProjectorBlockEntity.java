@@ -68,7 +68,7 @@ public class DimensionalWormholeProjectorBlockEntity extends BlockEntity impleme
             tag.putInt("parafactory_recipe_progress", this.recipeProgressTicks);
 
             var parasiteSlots = new ArrayList<Byte>();
-            for (var it : this.currentRecipe.parasiteMemberCandidates) parasiteSlots.add((byte)(it.isSlotFilled ? 1 : 0));
+            for (var it : this.parasiteSlotFilledStatus) parasiteSlots.add((byte)(it ? 1 : 0));
             tag.put("parafactory_parasite_slot_status", new ByteArrayTag(parasiteSlots));
         }
     }
@@ -87,9 +87,11 @@ public class DimensionalWormholeProjectorBlockEntity extends BlockEntity impleme
             if (this.currentRecipe == null) return;
 
             this.recipeProgressTicks = this.pendingPersistenceTag.getInt("parafactory_recipe_progress");
+
             var parasiteSlotsTag = this.pendingPersistenceTag.getByteArray("parafactory_parasite_slot_status");
             if (this.currentRecipe.parasiteMemberCandidates.size() != parasiteSlotsTag.length) return;
-            for (int i = 0; i < parasiteSlotsTag.length; i++) this.currentRecipe.parasiteMemberCandidates.get(i).isSlotFilled = (parasiteSlotsTag[i] != 0);
+            this.parasiteSlotFilledStatus.clear();  // @cleanup: might not be necessary.
+            for (byte it : parasiteSlotsTag) this.parasiteSlotFilledStatus.add(it != 0);
         }
 
         this.pendingPersistenceTag = null;
@@ -112,7 +114,7 @@ public class DimensionalWormholeProjectorBlockEntity extends BlockEntity impleme
         if (this.currentRecipe != null) {
             packet.dimensionalWormholeProjectorCurrentRecipeId = this.currentRecipe.id;
             packet.dimensionalWormholeProjectorRecipeProgressTicks = this.recipeProgressTicks;
-            for (var it : this.currentRecipe.parasiteMemberCandidates) packet.dimensionalWormholeProjectorRecipeParasiteSlots.add(it.isSlotFilled);
+            packet.dimensionalWormholeProjectorRecipeParasiteSlots.addAll(this.parasiteSlotFilledStatus);
         }
         Parafactory.NETWORK_CHANNEL.send(PacketDistributor.TRACKING_CHUNK.with(() -> level.getChunkAt(this.worldPosition)), packet);
     }
@@ -120,6 +122,7 @@ public class DimensionalWormholeProjectorBlockEntity extends BlockEntity impleme
 
 
     public @Nullable DimensionalWormholeProjectorRecipe currentRecipe = null;
+    public ArrayList<Boolean> parasiteSlotFilledStatus = new ArrayList<>();
     public int recipeProgressTicks = 0;
     public int waitForRecipeTicks = 0;
     public int parasiteCheckTicks = 0;
@@ -152,6 +155,10 @@ public class DimensionalWormholeProjectorBlockEntity extends BlockEntity impleme
             var matchedRecipes = level.getRecipeManager().getRecipeFor(DimensionalWormholeProjectorRecipe.TYPE, container, level);
             if (matchedRecipes.isEmpty()) return;
             this.currentRecipe = matchedRecipes.get();
+
+            this.parasiteSlotFilledStatus.clear();
+            for (var it : this.currentRecipe.parasiteMemberCandidates) this.parasiteSlotFilledStatus.add(false);
+
             level.setBlock(position, blockState.setValue(DimensionalWormholeProjectorBlock.MACHINE_STATE, 1), Block.UPDATE_NEIGHBORS | Block.UPDATE_CLIENTS);
             level.setBlock(position.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_NEIGHBORS | Block.UPDATE_CLIENTS);
             level.playSound(null, position, SoundEvents.END_PORTAL_FRAME_FILL, SoundSource.BLOCKS);
@@ -162,7 +169,7 @@ public class DimensionalWormholeProjectorBlockEntity extends BlockEntity impleme
         }
 
         // 2A. Waiting for parasites
-        if (this.currentRecipe.parasiteMemberCandidates.stream().anyMatch(slot -> !slot.isSlotFilled)) {
+        if (this.parasiteSlotFilledStatus.stream().anyMatch(slot -> !slot)) {
             if (this.parasiteCheckTicks < 10) {
                 this.parasiteCheckTicks++; return;
             }
@@ -170,16 +177,19 @@ public class DimensionalWormholeProjectorBlockEntity extends BlockEntity impleme
             this.parasiteCheckTicks = 0;
             var entityCandidates = level.getEntities((Entity) null, new AABB(position).inflate(3), entity -> true);
             for (var it : entityCandidates) {
-                for (var it2: this.currentRecipe.parasiteMemberCandidates) {
-                    if (!it2.isSlotFilled && it2.acceptedParasites.stream().anyMatch(type -> it.getType() == type)) {
-                        it2.isSlotFilled = true; it.remove(Entity.RemovalReason.DISCARDED);
+                for (int i = 0; i < this.currentRecipe.parasiteMemberCandidates.size(); i++) {
+                    if (this.parasiteSlotFilledStatus.get(i)) continue;
+
+                    var candidates = this.currentRecipe.parasiteMemberCandidates.get(i);
+                    if (candidates.stream().anyMatch(candidate -> it.getType() == candidate)) {
+                        this.parasiteSlotFilledStatus.set(i, true); it.remove(Entity.RemovalReason.DISCARDED);
                         level.playSound(null, position, SoundEvents.CHORUS_FRUIT_TELEPORT, SoundSource.BLOCKS);
-                        break;
+                        break;  // One parasite should not fill in all slots that apply.
                     }
                 }
             }
 
-            if (this.currentRecipe.parasiteMemberCandidates.stream().allMatch(slot -> slot.isSlotFilled)) {
+            if (this.parasiteSlotFilledStatus.stream().allMatch(slot -> slot)) {
                 level.playSound(null, position, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS);
                 level.setBlock(position, blockState.setValue(DimensionalWormholeProjectorBlock.MACHINE_STATE, 2), Block.UPDATE_NEIGHBORS | Block.UPDATE_CLIENTS);
             }
@@ -205,6 +215,7 @@ public class DimensionalWormholeProjectorBlockEntity extends BlockEntity impleme
         this.recipeProgressTicks = 0;
         this.waitForRecipeTicks = 114514;  // This allows the machine to continuously run if there is already a valid recipe.
         this.currentRecipe = null;
+        this.parasiteSlotFilledStatus.clear();
         this.syncData();
         this.setChanged();
     }

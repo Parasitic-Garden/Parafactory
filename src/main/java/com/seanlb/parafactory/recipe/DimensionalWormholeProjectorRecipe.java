@@ -26,7 +26,7 @@ public class DimensionalWormholeProjectorRecipe implements Recipe<DimensionalWor
     public static final DimensionalWormholeProjectorRecipeType TYPE = new DimensionalWormholeProjectorRecipeType();
     public ResourceLocation id;
     public ResourceLocation activatorBlockResourceLocation;
-    public ArrayList<ParasiteMemberCandidate> parasiteMemberCandidates = new ArrayList<>();
+    public ArrayList<HashSet<EntityType<?>>> parasiteMemberCandidates = new ArrayList<>();
     public ArrayList<ItemStack> outputs = new ArrayList<>();
     public int durationTicks = 0;
 
@@ -56,9 +56,9 @@ public class DimensionalWormholeProjectorRecipe implements Recipe<DimensionalWor
             recipe.activatorBlockResourceLocation = ResourceLocation.parse(jsonObject.get("activator_block").getAsString());
             for (var it : jsonObject.getAsJsonArray("entities"))
             {
-                var parasiteMemberCandidate = new ParasiteMemberCandidate();
+                var parasiteMemberCandidate = new HashSet<EntityType<?>>();
                 for (var it2 : it.getAsJsonArray())
-                    parasiteMemberCandidate.acceptedParasites.add(ForgeRegistries.ENTITY_TYPES.getValue(ResourceLocation.parse(it2.getAsString())));
+                    parasiteMemberCandidate.add(ForgeRegistries.ENTITY_TYPES.getValue(ResourceLocation.parse(it2.getAsString())));
                 recipe.parasiteMemberCandidates.add(parasiteMemberCandidate);
             }
             recipe.outputs.addAll(jsonObject.getAsJsonArray("results").asList().stream().map(itemStack -> CraftingHelper.getItemStack(itemStack.getAsJsonObject(), true, true)).toList());
@@ -74,9 +74,10 @@ public class DimensionalWormholeProjectorRecipe implements Recipe<DimensionalWor
             recipe.activatorBlockResourceLocation = buffer.readResourceLocation();
             var parasiteMemberCandidatesSize = buffer.readInt();
             for (int i = 0; i < parasiteMemberCandidatesSize; i++) {
-                var parasiteMemberCandidate = new ParasiteMemberCandidate();
+                var parasiteMemberCandidate = new HashSet<EntityType<?>>();
                 var candidateSize = buffer.readInt();
-                for (int j = 0; j < candidateSize; j++) parasiteMemberCandidate.acceptedParasites.add(ForgeRegistries.ENTITY_TYPES.getValue(buffer.readResourceLocation()));
+                for (int j = 0; j < candidateSize; j++) parasiteMemberCandidate.add(ForgeRegistries.ENTITY_TYPES.getValue(buffer.readResourceLocation()));
+                recipe.parasiteMemberCandidates.add(parasiteMemberCandidate);
             }
             var outputsSize = buffer.readInt();
             for (int i = 0; i < outputsSize; i++) recipe.outputs.add(buffer.readItem());
@@ -90,8 +91,8 @@ public class DimensionalWormholeProjectorRecipe implements Recipe<DimensionalWor
             buffer.writeResourceLocation(recipe.activatorBlockResourceLocation);
             buffer.writeInt(recipe.parasiteMemberCandidates.size());
             for (var it : recipe.parasiteMemberCandidates) {
-                buffer.writeInt(it.acceptedParasites.size());
-                for (var it2 : it.acceptedParasites) {
+                buffer.writeInt(it.size());
+                for (var it2 : it) {
                     var parasiteResourceLocation = ForgeRegistries.ENTITY_TYPES.getKey(it2);
                     assert parasiteResourceLocation != null;
                     buffer.writeResourceLocation(parasiteResourceLocation);
@@ -116,10 +117,5 @@ public class DimensionalWormholeProjectorRecipe implements Recipe<DimensionalWor
         @Override public void setChanged() { }
         @Override public boolean stillValid(@Nonnull Player playerEntity) { return false; }
         @Override public void clearContent() { this.activatorBlockResourceLocation = null; }
-    }
-
-    public static class ParasiteMemberCandidate {
-        public Set<EntityType<?>> acceptedParasites = new HashSet<>();
-        public boolean isSlotFilled = false;
     }
 }
