@@ -116,7 +116,7 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
 
 
     public BiomassDissolverRecipe currentRecipe = null;
-    public int recipeProgressTicks = 0;  // @hack: We intentionally don't reset recipeProgressTicks when a recipe is found. By this, we can allow continuous recipe processing.
+    public int recipeProgressTicks = 0;
     public int waitForRecipeTicks = 0;
 
     public int idleUpdateTick = 0;
@@ -133,6 +133,7 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
             this.syncData();
         }
 
+        // 1. Waiting for valid recipe
         if (currentRecipe == null) {
             if (this.waitForRecipeTicks < 10) {
                 this.waitForRecipeTicks++; return;
@@ -179,34 +180,37 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
             return;
         }
 
-        if (this.currentRecipe.durationTicks <= this.recipeProgressTicks) {
-            var outputItemStacks = new ArrayList<ItemStack>();
-            for (var it : this.currentRecipe.chanceOutputs)
-                if (level.random.nextDouble() < it.getA()) outputItemStacks.add(it.getB().copy());
-
-            for (var it : outputItemStacks) {
-                var remainingStackToInsert = it.copy();
-                for (int i = 0; i < this.inventory.outputSize; i++) {
-                    remainingStackToInsert = this.inventory.insertItemWithoutIoRestriction(i + 4, remainingStackToInsert, false);
-                    if (remainingStackToInsert.isEmpty()) break;
-                }
-            }
-
-            if (this.currentRecipe.dataModelMobId != null) {
-                var modelSlot = this.mobModelSlot.getStackInSlot(0);
-                if (!modelSlot.isEmpty())
-                    DataModelItem.setData(modelSlot, DataModelItem.getData(modelSlot) + 1);
-            }
-
-            this.recipeProgressTicks = 0;
-            this.currentRecipe = null;
+        // 2. Recipe in progress
+        if (this.currentRecipe.durationTicks > this.recipeProgressTicks) {
+            if (this.energyStorage.machineUseEnergy(this.currentRecipe.energyPerTick)) this.recipeProgressTicks++;
+            else this.recipeProgressTicks = Math.max(this.recipeProgressTicks - 1, 0);
             this.syncData();
             this.setChanged();
             return;
         }
 
-        if (this.energyStorage.machineUseEnergy(this.currentRecipe.energyPerTick)) this.recipeProgressTicks++;
-        else this.recipeProgressTicks = Math.max(this.recipeProgressTicks - 1, 0);
+        // 3. Recipe completed
+        var outputItemStacks = new ArrayList<ItemStack>();
+        for (var it : this.currentRecipe.chanceOutputs)
+            if (level.random.nextDouble() < it.getA()) outputItemStacks.add(it.getB().copy());
+
+        for (var it : outputItemStacks) {
+            var remainingStackToInsert = it.copy();
+            for (int i = 0; i < this.inventory.outputSize; i++) {
+                remainingStackToInsert = this.inventory.insertItemWithoutIoRestriction(i + 4, remainingStackToInsert, false);
+                if (remainingStackToInsert.isEmpty()) break;
+            }
+        }
+
+        if (this.currentRecipe.dataModelMobId != null) {
+            var modelSlot = this.mobModelSlot.getStackInSlot(0);
+            if (!modelSlot.isEmpty())
+                DataModelItem.setData(modelSlot, DataModelItem.getData(modelSlot) + 1);
+        }
+
+        this.recipeProgressTicks = 0;
+        this.waitForRecipeTicks = 114514;  // This allows the machine to continuously run if there is already a valid recipe.
+        this.currentRecipe = null;
         this.syncData();
         this.setChanged();
     }
