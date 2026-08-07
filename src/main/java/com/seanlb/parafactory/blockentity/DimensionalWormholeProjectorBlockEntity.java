@@ -17,6 +17,8 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -140,6 +142,8 @@ public class DimensionalWormholeProjectorBlockEntity extends BlockEntity impleme
             if (matchedRecipes.isEmpty()) return;
             this.currentRecipe = matchedRecipes.get();
             blockState.setValue(DimensionalWormholeProjectorBlock.MACHINE_STATE, 1);
+            level.setBlock(position.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_NEIGHBORS | Block.UPDATE_CLIENTS);
+            level.playSound(null, position, SoundEvents.END_PORTAL_FRAME_FILL, SoundSource.BLOCKS);
 
             this.syncData();
             this.setChanged();
