@@ -86,6 +86,7 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
         super.onLoad();
 
         if (this.level == null || this.level.isClientSide()) return;
+        if (this.pendingPersistenceTag == null) return;
 
         this.energyStorage.deserializeNBT(this.pendingPersistenceTag.get("parafactory_energy"));
         this.inventory.deserializeNBT(this.pendingPersistenceTag.getCompound("parafactory_inventory"));
