@@ -53,9 +53,6 @@ public class DimensionalWormholeProjectorScreen extends AbstractContainerScreen<
 
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        var mouseXInGui = mouseX - this.getGuiLeft();
-        var mouseYInGui = mouseY - this.getGuiTop();
-
         super.render(graphics, mouseX, mouseY, partialTick);
         this.renderTooltip(graphics, mouseX, mouseY);
 
