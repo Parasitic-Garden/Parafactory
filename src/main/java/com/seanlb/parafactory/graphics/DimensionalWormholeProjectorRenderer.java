@@ -39,7 +39,9 @@ public class DimensionalWormholeProjectorRenderer implements BlockEntityRenderer
         // Central cube
         poseStack.pushPose();
         poseStack.translate(0.5, 3.5, 0.5);
-        poseStack.rotateAround(Axis.YP.rotationDegrees(2.0f * (blockEntity.getLevel().getGameTime() + this.minecraft.getPartialTick())), 0, 0, 0);
+        poseStack.rotateAround(Axis.YP.rotationDegrees(2.33f * (blockEntity.getLevel().getGameTime() + this.minecraft.getPartialTick())), 0, 0, 0);
+        poseStack.rotateAround(Axis.ZP.rotationDegrees(0.57f * (blockEntity.getLevel().getGameTime() + this.minecraft.getPartialTick())), 0, 0, 0);
+        poseStack.rotateAround(Axis.XP.rotationDegrees(1.25f * (blockEntity.getLevel().getGameTime() + this.minecraft.getPartialTick())), 0, 0, 0);
         for (int i = 0; i < 6; i++) {
             var pose = poseStack.last();
             buffer.vertex(pose.pose(), 1.0f, 1.0f, 1.0f).color(0xFFFFFFFF).overlayCoords(packedOverlay).uv2(packedLight).normal(pose.normal(), 0, 1, 0).endVertex();
