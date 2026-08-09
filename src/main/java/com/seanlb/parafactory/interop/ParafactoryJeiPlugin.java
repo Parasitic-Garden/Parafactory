@@ -401,6 +401,13 @@ public class ParafactoryJeiPlugin implements IModPlugin {
             builder.addInputSlot(8, 8).addItemStack(new ItemStack(activatorBlock));
 
             for (int i = 0; i < recipe.outputs.size(); i++) builder.addOutputSlot(196 + (i % 3) * 18, 8 + (i / 3) * 18).addItemStack(recipe.outputs.get(i));
+        }
+
+        public List<Component> collapsedParasiteRequirementsComponent = new ArrayList<>();
+        @Override
+        public void draw(@NotNull DimensionalWormholeProjectorRecipe recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphics graphics, double mouseX, double mouseY) {
+            graphics.blit(this.backgroundLocation, 0, 0, 0, 0, 0, 256, 184, 280, 256);
+            this.progressBarAnimation.draw(graphics, 30, 13);
 
             var collapsedParasiteRequirements = new HashMap<Set<EntityType<?>>, Integer>();
             for (var it : recipe.parasiteMemberCandidates) collapsedParasiteRequirements.put(it, collapsedParasiteRequirements.getOrDefault(it, 0) + 1);
@@ -414,13 +421,6 @@ public class ParafactoryJeiPlugin implements IModPlugin {
                 var parasiteNames = String.join(Component.translatable("message.parafactory.jei.or").getString(), parasites);
                 this.collapsedParasiteRequirementsComponent.add(Component.translatable("message.parafactory.jei.dimensional_wormhole_projector.parasite_member_candidate", it.getValue(), parasiteNames));
             }
-        }
-
-        public List<Component> collapsedParasiteRequirementsComponent = new ArrayList<>();
-        @Override
-        public void draw(@NotNull DimensionalWormholeProjectorRecipe recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphics graphics, double mouseX, double mouseY) {
-            graphics.blit(this.backgroundLocation, 0, 0, 0, 0, 0, 256, 184, 280, 256);
-            this.progressBarAnimation.draw(graphics, 30, 13);
 
             if (mouseX >= 30 && mouseX <= 189 && mouseY >= 13 && mouseY <= 18)
                 graphics.renderTooltip(this.font,
