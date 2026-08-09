@@ -1,0 +1,22 @@
+{
+  "type": "parafactory:dimensional_wormhole_projector",
+  "activator_block": "minecraft:end_stone",
+  "duration_ticks": 200,
+  "entities": [
+    ["epca:infested_enderman"],
+    ["epca:infested_enderman"],
+    ["epca:infested_endermite"],
+    ["epca:infested_endermite"],
+    ["epca:infested_endermite"],
+    ["epca:stage_i_beckon", "epca:stage_ii_beckon"]
+  ],
+  "results": [
+    { "item": "epca:infested_diamond_ore", "count": 64 },
+    { "item": "epca:infested_diamond_ore", "count": 64 },
+    { "item": "epca:infested_diamond_ore", "count": 64 },
+    { "item": "epca:infested_diamond_ore", "count": 64 },
+    { "item": "epca:infested_diamond_ore", "count": 64 },
+    { "item": "epca:infested_diamond_ore", "count": 64 },
+    { "item": "minecraft:dragon_egg", "count": 16 }
+  ]
+}
