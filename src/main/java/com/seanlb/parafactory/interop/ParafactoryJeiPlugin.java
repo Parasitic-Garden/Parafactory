@@ -403,7 +403,6 @@ public class ParafactoryJeiPlugin implements IModPlugin {
             for (int i = 0; i < recipe.outputs.size(); i++) builder.addOutputSlot(196 + (i % 3) * 18, 8 + (i / 3) * 18).addItemStack(recipe.outputs.get(i));
         }
 
-        public List<Component> collapsedParasiteRequirementsComponent = new ArrayList<>();
         @Override
         public void draw(@NotNull DimensionalWormholeProjectorRecipe recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphics graphics, double mouseX, double mouseY) {
             graphics.blit(this.backgroundLocation, 0, 0, 0, 0, 0, 256, 184, 280, 256);
@@ -412,14 +411,14 @@ public class ParafactoryJeiPlugin implements IModPlugin {
             var collapsedParasiteRequirements = new HashMap<Set<EntityType<?>>, Integer>();
             for (var it : recipe.parasiteMemberCandidates) collapsedParasiteRequirements.put(it, collapsedParasiteRequirements.getOrDefault(it, 0) + 1);
 
-            this.collapsedParasiteRequirementsComponent.clear();
+            var collapsedParasiteRequirementsComponent = new ArrayList<Component>();
             for (var it : collapsedParasiteRequirements.entrySet()) {
                 var parasites = it.getKey().stream()
                         .map(ParafactoryJeiPlugin::getCachedDrawingEntity)
                         .filter(entity -> !(entity instanceof InfestedSlimeSize0) && !(entity instanceof InfestedSlimeSize1))  // @hack: the infested slime has three sizes, we only keep the largest one.
                         .map(Entity::getName).map(Component::getString).toList();
                 var parasiteNames = String.join(Component.translatable("message.parafactory.jei.or").getString(), parasites);
-                this.collapsedParasiteRequirementsComponent.add(Component.translatable("message.parafactory.jei.dimensional_wormhole_projector.parasite_member_candidate", it.getValue(), parasiteNames));
+                collapsedParasiteRequirementsComponent.add(Component.translatable("message.parafactory.jei.dimensional_wormhole_projector.parasite_member_candidate", it.getValue(), parasiteNames));
             }
 
             if (mouseX >= 30 && mouseX <= 189 && mouseY >= 13 && mouseY <= 18)
@@ -427,8 +426,8 @@ public class ParafactoryJeiPlugin implements IModPlugin {
                         Component.translatable("message.parafactory.jei.time_requirement", recipe.durationTicks / 20.0),
                         (int)mouseX, (int)mouseY);
 
-            for (int i = 0; i < this.collapsedParasiteRequirementsComponent.size(); i++)
-                graphics.drawString(this.font, this.collapsedParasiteRequirementsComponent.get(i), 10, (int)(28 + i * this.font.lineHeight * 1.5), 0xFFFFFF);
+            for (int i = 0; i < collapsedParasiteRequirementsComponent.size(); i++)
+                graphics.drawString(this.font, collapsedParasiteRequirementsComponent.get(i), 10, (int)(28 + i * this.font.lineHeight * 1.5), 0xFFFFFF);
         }
     }
 }
