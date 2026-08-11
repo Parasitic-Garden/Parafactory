@@ -171,6 +171,7 @@ dependencies {
     implementation fg.deobf("curse.maven:natures-aura-306626:4963590")
 
     runtimeOnly(fg.deobf("curse.maven:spark-361579:4738952"))  // Debug profiler.
+    runtimeOnly(fg.deobf("curse.maven:patchouli-306770:7731017"))
     // For more info:
     // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
     // http://www.gradle.org/docs/current/userguide/dependency_management.html
