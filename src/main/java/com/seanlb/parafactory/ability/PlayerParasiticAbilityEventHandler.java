@@ -141,7 +141,7 @@ public class PlayerParasiticAbilityEventHandler {
 
             // we will spread the effect if the player is hitting with bare hands. Otherwise, don't spread. (Similar to Changed mod.)
             if (stage >= Config.playerCothSpreadEvolutionStage && handItem.isEmpty() && playerAttackTarget instanceof LivingEntity livingEntityTarget)
-                livingEntityTarget.addEffect(new MobEffectInstance(ModEffects.COTH.get(), 20, 1, false, false, true));
+                livingEntityTarget.addEffect(new MobEffectInstance(ModEffects.COTH.get(), 20 * 30, 2, false, false, true));
 
             var parasitePlayer = (IParasite)player;
             if (!parasitePlayer.isFriendlyParasite(playerAttackTargetLivingEntity)) ParasiteAttractionManager.onParasiteAttacked(player, playerAttackTargetLivingEntity);
