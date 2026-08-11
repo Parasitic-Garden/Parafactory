@@ -35,6 +35,7 @@ public class DimensionalWormholeProjectorRenderer implements BlockEntityRenderer
         var buffer = bufferSource.getBuffer(RenderType.debugQuads());
 
 
+        // @todo
 
         // Central cube
         poseStack.pushPose();
