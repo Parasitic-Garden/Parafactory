@@ -16,6 +16,7 @@
     "MixinEvolutionStageEvents",
     "MixinFlyingCarrier",
     "MixinFoodData",
+    "MixinGoldenLeaves",
     "MixinGoToBeckonCoreGoal",
     "MixinIInfested",
     "MixinInfestedSilverfish",
