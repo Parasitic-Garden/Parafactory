@@ -412,6 +412,10 @@ public class ParafactoryJeiPlugin implements IModPlugin {
             for (var it : recipe.parasiteMemberCandidates) collapsedParasiteRequirements.put(it, collapsedParasiteRequirements.getOrDefault(it, 0) + 1);
 
             var collapsedParasiteRequirementsComponent = new ArrayList<Component>();
+            collapsedParasiteRequirementsComponent.add(Component.translatable("message.parafactory.jei.dimensional_wormhole_projector.mission_description.time", recipe.durationTicks / 20));
+            collapsedParasiteRequirementsComponent.add(Component.empty());
+            collapsedParasiteRequirementsComponent.add(Component.translatable("message.parafactory.jei.dimensional_wormhole_projector.mission_description.parasites"));
+
             for (var it : collapsedParasiteRequirements.entrySet()) {
                 var parasites = it.getKey().stream()
                         .map(ParafactoryJeiPlugin::getCachedDrawingEntity)

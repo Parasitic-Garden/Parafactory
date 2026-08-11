@@ -126,6 +126,8 @@
 
   "message.parafactory.jei.entity_consuming.biomass_gain": "Biomass: %s",
   "message.parafactory.jei.dimensional_wormhole_projector.parasite_member_candidate": "[%sx] %s",
+  "message.parafactory.jei.dimensional_wormhole_projector.mission_description.time": "Mission duration: %s seconds",
+  "message.parafactory.jei.dimensional_wormhole_projector.mission_description.parasites": "Required parasites:",
 
   "message.parafactory.ui.dimensional_wormhole_projector.machine_state.idle": "I'm waiting for an activator block above me to start projecting.",
   "message.parafactory.ui.dimensional_wormhole_projector.machine_state.waiting_for_parasites": "I'm boarding parasites for the mission.",
