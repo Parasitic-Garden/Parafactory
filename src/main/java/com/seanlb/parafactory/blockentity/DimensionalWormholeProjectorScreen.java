@@ -102,7 +102,8 @@ public class DimensionalWormholeProjectorScreen extends AbstractContainerScreen<
             graphics.drawString(this.font, Component.translatable("message.parafactory.ui.dimensional_wormhole_projector.machine_state.running.good"), this.leftPos + 10, this.topPos + 26, 0xFFFFFF);
 
         graphics.drawString(this.font,
-                Component.translatable("message.parafactory.ui.dimensional_wormhole_projector.machine_state.running.progress", 100.0 * this.menu.blockEntity.recipeProgressTicks / this.menu.blockEntity.currentRecipe.durationTicks),
+                Component.translatable("message.parafactory.ui.dimensional_wormhole_projector.machine_state.running.progress",
+                        String.format("%.02f", 100.0 * this.menu.blockEntity.recipeProgressTicks / this.menu.blockEntity.currentRecipe.durationTicks)),
                 this.leftPos + 10, this.topPos + 26 + (int)(1.5 * this.font.lineHeight), 0xFFFFFF);
         graphics.drawString(this.font,
                 Component.translatable("message.parafactory.ui.dimensional_wormhole_projector.expected_outputs"),
