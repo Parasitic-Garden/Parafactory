@@ -50,4 +50,10 @@ public class ParafactoryItemStorage extends ItemStackHandler {
         if (!simulate && remainingStack.getCount() != stack.getCount()) this.blockEntity.setChanged();
         return remainingStack;
     }
+
+    @Override
+    public void setStackInSlot(int slot, @NotNull ItemStack stack) {
+        super.setStackInSlot(slot, stack);
+        this.blockEntity.setChanged();  // @speed: We may need better logic, but this is fine for now.
+    }
 }
