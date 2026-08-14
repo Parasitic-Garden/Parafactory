@@ -33,9 +33,7 @@ public abstract class MixinEvolutionStageEvents {
     private static void parafactory$onEntitySpawn(EntityJoinLevelEvent event, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
 
     @Inject(method = "onLivingDrops", at = @At("HEAD"), cancellable = true)
-    private static void parafactory$onLivingDrops(LivingDropsEvent event, CallbackInfo callbackInfo) {
-        callbackInfo.cancel();  // @balance
-    }
+    private static void parafactory$onLivingDrops(LivingDropsEvent event, CallbackInfo callbackInfo) { callbackInfo.cancel(); }  // @balance
 
     /**
      * @author seanlb
