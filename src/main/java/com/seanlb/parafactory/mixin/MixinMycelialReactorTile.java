@@ -10,10 +10,10 @@ public abstract class MixinMycelialReactorTile {
      * @author seanlb
      * @reason bad code
      */
-    @Overwrite public int getEnergyProducedEveryTick() { return 200000000; }  // buffed.
+    @Overwrite public int getEnergyProducedEveryTick() { return Integer.MAX_VALUE; }  // buffed.
     /**
      * @author seanlb
      * @reason bad code
      */
-    @Overwrite public int getEnergyCapacity() {         return 2000000000; }  // buffed.
+    @Overwrite public int getEnergyCapacity() { return Integer.MAX_VALUE; }  // buffed.
 }
