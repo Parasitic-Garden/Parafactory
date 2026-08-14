@@ -16,7 +16,7 @@ public class ParafactoryEnergyStorage extends EnergyStorage {
     public boolean machineUseEnergy(int amount) {
         if (super.extractEnergy(amount, true) == amount) {
             super.extractEnergy(amount, false);
-            blockEntity.setChanged();
+            this.blockEntity.setChanged();
             ((ISynchronizedParafactoryBlockEntity)this.blockEntity).syncData();
             return true;
         }
