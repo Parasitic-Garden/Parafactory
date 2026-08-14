@@ -243,7 +243,7 @@ public class PlayerParasiticAbilityEventHandler {
         @Override
         public boolean canUse() {
             if (this.player == null) return false;  // Player can leave the server!
-            if (parasite.getTarget() != null) return false;
+            if (parasite.getTarget() != null && parasite.distanceToSqr(this.player) < 16.0d) return false;
 
             var capabilityOptional = this.player.getCapability(ParasiteAbilityCapability.TYPE).resolve();
             if (capabilityOptional.isEmpty()) return false;
@@ -254,7 +254,7 @@ public class PlayerParasiticAbilityEventHandler {
         @Override
         public boolean canContinueToUse() {
             if (this.player == null) return false;  // Player can leave the server!
-            if (parasite.getTarget() != null || parasite.distanceToSqr(this.player) < 10.0d) return false;  // This should be bigger than the number in ::tick() because you need to leave room for collision
+            if (parasite.getTarget() != null && parasite.distanceToSqr(this.player) < 16.0d) return false;  // This should be bigger than the number in ::tick() because you need to leave room for collision
 
             var capabilityOptional = this.player.getCapability(ParasiteAbilityCapability.TYPE).resolve();
             if (capabilityOptional.isEmpty()) return false;
