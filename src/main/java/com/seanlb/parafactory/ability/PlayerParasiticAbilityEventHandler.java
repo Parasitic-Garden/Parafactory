@@ -234,6 +234,8 @@ public class PlayerParasiticAbilityEventHandler {
         public final Player player;
         public final PathfinderMob parasite;  // Guess why this is here? OOP! The encapsulation boundary is real!
 
+        // @todo: this needs rework to listen to hivemind packets.
+
         public ParasiteFollowPlayerGoal(Player player, double speed, PathfinderMob parasite) {
             this.player = player;
             this.speed = speed;
