@@ -169,6 +169,7 @@ dependencies {
     implementation fg.deobf("curse.maven:ars-nouveau-401955:6688854")
     implementation fg.deobf("curse.maven:curios-309927:6418456")
     implementation fg.deobf("curse.maven:natures-aura-306626:4963590")
+    implementation fg.deobf("curse.maven:splendid-slimes-1240935:8602382")
 
     runtimeOnly(fg.deobf("curse.maven:spark-361579:4738952"))  // Debug profiler.
     runtimeOnly(fg.deobf("curse.maven:patchouli-306770:7731017"))
