@@ -30,6 +30,7 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.PacketDistributor;
+import org.tdddd.epca.impl.ModConfig;
 import org.tdddd.epca.impl.overworld.data.EntityKillCountManager;
 import org.tdddd.epca.impl.overworld.data.EvolutionManager;
 import org.tdddd.epca.impl.overworld.registry.ModEffects;
@@ -136,6 +137,8 @@ public class PlayerParasiticAbilityEventHandler {
         }
         else {
             assert level instanceof ServerLevel;
+            if (ModConfig.isInConversionModImmunityWhitelist(playerAttackTargetLivingEntity)) return;
+
             var evolutionStageManager = EvolutionManager.forDimension((ServerLevel)level);
             var stage = ((IParafactoryEvolutionManager)evolutionStageManager).parafactory$getParafactoryStage();
 
