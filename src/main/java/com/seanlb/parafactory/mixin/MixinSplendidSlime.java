@@ -17,7 +17,7 @@ public abstract class MixinSplendidSlime extends SlimeEntityBase {
 
     public MixinSplendidSlime(EntityType<? extends Slime> entityType, Level level) { super(entityType, level); throw new AssertionError(); }
 
-    @Inject(method = "tick", at = @At("HEAD"))
+    @Inject(method = "tick", at = @At("HEAD"), remap = true)  // Intentional remap = true. See MixinCothEffect.
     public void parafactory$tick(CallbackInfo callbackInfo) {
         if (!this.level().isClientSide() && this.tickCount % 20 == 0 && this.getHunger() > SLIME_HUNGRY_THRESHOLD && this.isOwnerOnline())
             this.setHunger(this.getHunger() - 400);  // @cleanup: this may be a little bit too brute-force.
