@@ -170,9 +170,12 @@ dependencies {
     implementation fg.deobf("curse.maven:curios-309927:6418456")
     implementation fg.deobf("curse.maven:natures-aura-306626:4963590")
     implementation fg.deobf("curse.maven:splendid-slimes-1240935:8602382")
+    implementation fg.deobf("curse.maven:occultism-361026:8194681")
 
     runtimeOnly(fg.deobf("curse.maven:spark-361579:4738952"))  // Debug profiler.
     runtimeOnly(fg.deobf("curse.maven:patchouli-306770:7731017"))
+    runtimeOnly(fg.deobf("curse.maven:modonomicon-538392:7446143"))
+    runtimeOnly(fg.deobf("curse.maven:smartbrainlib-661293:5654964"))
     // For more info:
     // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
     // http://www.gradle.org/docs/current/userguide/dependency_management.html
