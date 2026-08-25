@@ -96,8 +96,8 @@ public class ParafactoryJeiPlugin implements IModPlugin {
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(new ItemStack(Parafactory.PARASITE_COMMAND_STICK.get()), ParasiteTradingRecipeCategory.TYPE, EntityConsumingRecipeCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(Parafactory.BIOMASS_DISSOLVER_BLOCK.get()), BiomassDissolverRecipeCategory.TYPE);
-        registration.addRecipeCatalyst(new ItemStack(ModItems.STAGE_I_BECKON_SPAWN.get()), BeckonBlockConversionRecipeCategory.TYPE);
-        registration.addRecipeCatalyst(new ItemStack(ModItems.STAGE_II_BECKON_SPAWN.get()), BeckonBlockConversionRecipeCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModItems.STAGE_I_BECKON_SPAWN_EGG.get()), BeckonBlockConversionRecipeCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(ModItems.STAGE_II_BECKON_SPAWN_EGG.get()), BeckonBlockConversionRecipeCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(Parafactory.HOT_PLATE_BLOCK.get()), HotPlateRecipeCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(Parafactory.DIMENSIONAL_WORMHOLE_PROJECTOR_BLOCK.get()), DimensionalWormholeProjectorRecipeCategory.TYPE);
     }
