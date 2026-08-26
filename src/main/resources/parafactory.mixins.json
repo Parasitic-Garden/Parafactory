@@ -19,6 +19,8 @@
     "MixinGoldenLeaves",
     "MixinGoToBeckonCoreGoal",
     "MixinIInfested",
+    "MixinInfestedDirt",
+    "MixinInfestedSand",
     "MixinInfestedSilverfish",
     "MixinMobEffectInstance",
     "MixinMonster",
