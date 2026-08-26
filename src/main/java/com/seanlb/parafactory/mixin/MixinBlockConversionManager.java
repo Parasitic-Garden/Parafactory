@@ -4,9 +4,11 @@ package com.seanlb.parafactory.mixin;
 import com.seanlb.parafactory.recipe.BeckonBlockConversionRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.registries.ForgeRegistries;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -37,7 +39,7 @@ public abstract class MixinBlockConversionManager {
 
     // @changed: removed the original rules and completely override to the recipe implementation.
     @Inject(method = "convertBlockUsingMap", at = @At("HEAD"), cancellable = true)
-    public void parafactory$convertBlockUsingMap(ServerLevel level, BlockPos pos, BlockState state, Map<String, String> map, CallbackInfoReturnable<Boolean> callbackInfoReturnable) {
+    public void parafactory$convertBlockUsingMap(ServerLevel level, BlockPos pos, BlockState state, @Nullable Map<String, String> map, CallbackInfoReturnable<Boolean> callbackInfoReturnable) {
         var originalBlock = state.getBlock();
         var blockId = ForgeRegistries.BLOCKS.getKey(originalBlock);
         if (blockId == null) { callbackInfoReturnable.setReturnValue(false); return; }
@@ -60,21 +62,55 @@ public abstract class MixinBlockConversionManager {
         callbackInfoReturnable.setReturnValue(true);
     }
 
-//    @Inject(method = "convertPlantsInRange", at = @At("HEAD"), cancellable = true)
-//    public void parafactory$convertPlantsInRange(ServerLevel level, BlockPos centerPos, int radius, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
 
-//    @Inject(method = "convertPlantAtPosition", at = @At("HEAD"), cancellable = true)
-//    public void parafactory$convertPlantAtPosition(ServerLevel level, BlockPos pos, BlockState state, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
 
-//    @Inject(method = "convertVineToInfested", at = @At("HEAD"), cancellable = true)
-//    public void parafactory$convertVineToInfested(Level level, BlockPos pos, BlockState vineState, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
+    // WTF???
+    @Inject(method = "convertBlockUsingStageIConfig", at = @At("HEAD"), cancellable = true)
+    public void parafactory$convertBlockUsingStageIConfig(ServerLevel level, BlockPos pos, BlockState state, CallbackInfoReturnable<Boolean> callbackInfoReturnable) {
+        callbackInfoReturnable.setReturnValue(this.convertBlockUsingMap(level, pos, state, null));
+    }
+    @Inject(method = "convertPlantsInRangeForStageI", at = @At("HEAD"), cancellable = true)
+    public void parafactory$convertPlantsInRangeForStageI(ServerLevel level, BlockPos center, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
+    @Inject(method = "scheduleLeavesConversionForStageI", at = @At("HEAD"), cancellable = true)
+    public void parafactory$scheduleLeavesConversionForStageI(ServerLevel level, BlockPos pos, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
+    @Inject(method = "convertNearbyLeavesForStageI", at = @At("HEAD"), cancellable = true)
+    public void parafactory$convertNearbyLeavesForStageI(ServerLevel level, BlockPos center, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
+
+    @Inject(method = "convertBlockUsingStageIIConfig", at = @At("HEAD"), cancellable = true)
+    public void parafactory$convertBlockUsingStageIIConfig(ServerLevel level, BlockPos pos, BlockState state, CallbackInfoReturnable<Boolean> callbackInfoReturnable) {
+        callbackInfoReturnable.setReturnValue(this.convertBlockUsingMap(level, pos, state, null));
+    }
+    @Inject(method = "convertPlantsInRangeForStageII", at = @At("HEAD"), cancellable = true)
+    public void parafactory$convertPlantsInRangeForStageII(ServerLevel level, BlockPos center, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
+    @Inject(method = "scheduleLeavesConversionForStageII", at = @At("HEAD"), cancellable = true)
+    public void parafactory$scheduleLeavesConversionForStageII(ServerLevel level, BlockPos pos, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
+    @Inject(method = "convertNearbyLeavesForStageII", at = @At("HEAD"), cancellable = true)
+    public void parafactory$convertNearbyLeavesForStageII(ServerLevel level, BlockPos center, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
+
+    @Inject(method = "convertBlockUsingGeneralConfig", at = @At("HEAD"), cancellable = true)
+    public void parafactory$convertBlockUsingGeneralConfig(ServerLevel level, BlockPos pos, BlockState state, CallbackInfoReturnable<Boolean> callbackInfoReturnable) {
+        callbackInfoReturnable.setReturnValue(this.convertBlockUsingMap(level, pos, state, null));
+    }
+    @Inject(method = "convertPlantsInRangeForGeneral", at = @At("HEAD"), cancellable = true)
+    public void parafactory$convertPlantsInRangeForGeneral(ServerLevel level, BlockPos center, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
+    @Inject(method = "scheduleLeavesConversionForGeneral", at = @At("HEAD"), cancellable = true)
+    public void parafactory$scheduleLeavesConversionForGeneral(ServerLevel level, BlockPos pos, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
+    @Inject(method = "convertNearbyLeavesForGeneral", at = @At("HEAD"), cancellable = true)
+    public void parafactory$convertNearbyLeavesForGeneral(ServerLevel level, BlockPos center, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
+
+
+    @Inject(method = "convertLilyPadsAboveInfested", at = @At("HEAD"), cancellable = true)
+    public void convertLilyPadsAboveInfested(ServerLevel level, BlockPos infestedPos, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
+
+    @Inject(method = "convertPlantsInRange", at = @At("HEAD"), cancellable = true)
+    public void parafactory$convertPlantsInRange(ServerLevel level, BlockPos centerPos, int radius, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
+    @Inject(method = "convertPlantAtPosition", at = @At("HEAD"), cancellable = true)
+    public void parafactory$convertPlantAtPosition(ServerLevel level, BlockPos pos, BlockState state, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
+    @Inject(method = "convertVineToInfested", at = @At("HEAD"), cancellable = true)
+    public void parafactory$convertVineToInfested(Level level, BlockPos pos, BlockState vineState, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
 
     @Inject(method = "scheduleLeavesConversion", at = @At("HEAD"), cancellable = true)
     public void scheduleLeavesConversion(ServerLevel level, BlockPos pos, int interval, int radius, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
-
-    // @update(0.3.5d): the leaves conversion is now a queue??? But I could not find where the queue is actually used.
-//    @Inject(method = "processLeavesConversion", at = @At("HEAD"), cancellable = true)
-//    public void parafactory$processLeavesConversion(ServerLevel level, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
 
     @Inject(method = "convertNearbyLeaves", at = @At("HEAD"), cancellable = true)
     public void parafactory$convertNearbyLeaves(ServerLevel level, BlockPos center, int radius, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
@@ -85,5 +121,8 @@ public abstract class MixinBlockConversionManager {
     @Inject(method = "removeFromQueue", at = @At("HEAD"), cancellable = true)
     public void parafactory$removeFromQueue(BlockPos pos, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
 
+
+
     @Shadow private BlockState copyCommonBlockProperties(BlockState source, BlockState target) { throw new AssertionError(); }
+    @Shadow private boolean convertBlockUsingMap(ServerLevel level, BlockPos pos, BlockState state, Map<String, String> map) { throw new AssertionError(); }
 }
