@@ -190,7 +190,7 @@ public abstract class MixinStageIIBeckon extends PathfinderMob {
                     }
 
                     if (hasInfestedNeighbor) {
-                        boolean converted = this.conversionManager.convertBlockUsingStageIConfig(serverLevel, targetPos, serverLevel.getBlockState(targetPos));
+                        boolean converted = this.conversionManager.convertBlockUsingStageIIConfig(serverLevel, targetPos, serverLevel.getBlockState(targetPos));
                         if (converted) {
                             this.conversionManager.convertPlantsInRangeForStageI(serverLevel, targetPos);
                         }
