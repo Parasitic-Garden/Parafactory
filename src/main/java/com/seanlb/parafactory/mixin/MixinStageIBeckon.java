@@ -167,7 +167,7 @@ public abstract class MixinStageIBeckon extends PathfinderMob {
 
             // @hack: we are prioritizing blocks within the 3 block radius, so the automation can get significantly faster (like pure daisy).
             //        This may have performance issues, but it's just 5 extra iterations, so it should not be *that* bad.
-            for(int i = 0; i < 6; ++i) {
+            for(int i = 0; i < 1; ++i) {
                 int dx = random.nextInt(5) - 2;
                 int dy = random.nextInt(5) - 2;
                 int dz = random.nextInt(5) - 2;

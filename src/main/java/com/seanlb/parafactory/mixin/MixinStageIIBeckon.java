@@ -174,7 +174,7 @@ public abstract class MixinStageIIBeckon extends PathfinderMob {
             byte attempts = 20;
 
             // @copypasta: from MixinStageIBeckon::convertOneBlockByContact.
-            for(int i = 0; i < 6; ++i) {
+            for(int i = 0; i < 2; ++i) {
                 int dx = random.nextInt(5) - 2;
                 int dy = random.nextInt(5) - 2;
                 int dz = random.nextInt(5) - 2;
