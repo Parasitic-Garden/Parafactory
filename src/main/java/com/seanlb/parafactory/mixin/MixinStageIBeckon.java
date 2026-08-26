@@ -165,6 +165,33 @@ public abstract class MixinStageIBeckon extends PathfinderMob {
             RandomSource random = this.random;
             byte attempts = 20;
 
+            // @hack: we are prioritizing blocks within the 3 block radius, so the automation can get significantly faster (like pure daisy).
+            //        This may have performance issues, but it's just 5 extra iterations, so it should not be *that* bad.
+            for(int i = 0; i < 6; ++i) {
+                int dx = random.nextInt(5) - 2;
+                int dy = random.nextInt(5) - 2;
+                int dz = random.nextInt(5) - 2;
+                BlockPos targetPos = var17.offset(dx, dy, dz);
+                if (!(serverLevel.getBlockState(targetPos).getBlock() instanceof InfestedBlockInterface)) {
+                    boolean hasInfestedNeighbor = false;
+
+                    for(Direction dir : Direction.values()) {
+                        BlockPos neighbor = targetPos.relative(dir);
+                        if (serverLevel.getBlockState(neighbor).getBlock() instanceof InfestedBlockInterface) {
+                            hasInfestedNeighbor = true;
+                            break;
+                        }
+                    }
+
+                    if (hasInfestedNeighbor) {
+                        boolean converted = this.conversionManager.convertBlockUsingStageIConfig(serverLevel, targetPos, serverLevel.getBlockState(targetPos));
+                        if (converted) {
+                            this.conversionManager.convertPlantsInRangeForStageI(serverLevel, targetPos);
+                        }
+                    }
+                }
+            }
+
             for(int i = 0; i < attempts; ++i) {
                 int dx = random.nextInt(2 * radius + 1) - radius;
                 int dy = random.nextInt(2 * radius + 1) - radius;
