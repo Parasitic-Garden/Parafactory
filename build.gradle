@@ -171,6 +171,7 @@ dependencies {
     implementation fg.deobf("curse.maven:natures-aura-306626:4963590")
     implementation fg.deobf("curse.maven:splendid-slimes-1240935:8602382")
     implementation fg.deobf("curse.maven:occultism-361026:8194681")
+    implementation fg.deobf("curse.maven:official-divinerpg-363543:5715606")
 
     runtimeOnly(fg.deobf("curse.maven:spark-361579:4738952"))  // Debug profiler.
     runtimeOnly(fg.deobf("curse.maven:patchouli-306770:7731017"))
