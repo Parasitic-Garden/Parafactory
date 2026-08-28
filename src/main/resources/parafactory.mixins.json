@@ -40,6 +40,7 @@
     "StageIIBeckonAccessor"
   ],
   "client": [
+    "MixinClientEvolutionData",
     "MixinGeoEntityRenderer",
     "MixinHunger"
   ],
