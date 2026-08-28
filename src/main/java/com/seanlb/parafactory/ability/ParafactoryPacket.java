@@ -453,6 +453,7 @@ public class ParafactoryPacket {
                         break;
                     }
 
+                    capability.biomass -= Config.cloneInfestedSelfBiomassCost;
                     level.playSound(null, player.blockPosition(), ModSoundEvents.SMALL_EXPLOSION.get(), SoundSource.PLAYERS);
 
                     var infestedPlayerClone = ModEntities.INFESTED_PLAYER.get().create(level);
@@ -463,7 +464,7 @@ public class ParafactoryPacket {
 
                     var packet = new ParafactoryPacket();
                     packet.type = ParafactoryPacketType.ServerToClient_UpdateBiomass;
-                    packet.biomass = capability.biomass - Config.cloneInfestedSelfBiomassCost;
+                    packet.biomass = capability.biomass;
                     Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
                 }
 
