@@ -50,6 +50,9 @@ public class BiomassDissolverScreen extends AbstractContainerScreen<BiomassDisso
 
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
+        this.renderTooltip(graphics, mouseX, mouseY);
+
         var mouseXInGui = mouseX - this.getGuiLeft();
         var mouseYInGui = mouseY - this.getGuiTop();
 
@@ -71,9 +74,6 @@ public class BiomassDissolverScreen extends AbstractContainerScreen<BiomassDisso
                 }
             }
         }
-
-        super.render(graphics, mouseX, mouseY, partialTick);
-        this.renderTooltip(graphics, mouseX, mouseY);
     }
 
     @Override
