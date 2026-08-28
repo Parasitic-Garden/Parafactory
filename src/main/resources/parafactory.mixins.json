@@ -24,6 +24,7 @@
     "MixinInfestedSilverfish",
     "MixinInfiniFurnaceBlockEntity",
     "MixinMobEffectInstance",
+    "MixinModEntities",
     "MixinMonster",
     "MixinMycelialReactorTile",
     "MixinNaturalSpawnProtection",

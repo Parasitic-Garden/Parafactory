@@ -37,6 +37,7 @@ import org.tdddd.epca.impl.overworld.registry.ModEffects;
 import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
 import org.tdddd.epca.impl.overworld.registry.entities.IParasite;
 import org.tdddd.epca.impl.overworld.registry.entities.ai.ParasiteAttractionManager;
+import org.tdddd.epca.impl.overworld.registry.entities.entity.infested.InfestedPlayer;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.link.StageIBeckon;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.link.StageIIBeckon;
 
@@ -53,10 +54,21 @@ import org.tdddd.epca.impl.overworld.registry.entities.entity.link.StageIIBeckon
 public class PlayerParasiticAbilityEventHandler {
     @SubscribeEvent
     public static void onLivingDamage(LivingDamageEvent event) {
-        if (!(event.getEntity() instanceof Player player)) return;
-        var level = player.level();
+        var entity = event.getEntity();
+        var level = entity.level();
         if (level.isClientSide()) return;
-        if (!(player instanceof IParasite parasite)) return;  // Look at the end of this function.
+
+        Player player = null;
+        if (entity instanceof InfestedPlayer infestedPlayer) {
+            var sourcePlayerOptional = level.players().stream().filter(p -> p.getUUID().equals(infestedPlayer.getSourcePlayerUUID())).findFirst();
+            if (sourcePlayerOptional.isEmpty()) return;
+            player = sourcePlayerOptional.get();
+        }
+        else if (entity instanceof Player) player = (Player)entity;
+
+        if (player == null) return;
+
+
 
         var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE).resolve();
         if (capabilityOptional.isEmpty()) return;
@@ -75,7 +87,7 @@ public class PlayerParasiticAbilityEventHandler {
         var damageAdaptionProbability = ParasiteAbilityCapability.getAdaptionProbabilityFromPoints(capability.damageAdaption.get(damageTypeResourceLocation));
         if (level.random.nextFloat() < damageAdaptionProbability) event.cancel();
         else {
-            parasite.handleParasiteDamage(event.getSource(), event.getAmount());  // This is only for rage effect. We may simply copy that function here later.
+            ((IParasite)player).handleParasiteDamage(event.getSource(), event.getAmount());  // This is only for rage effect. We may simply copy that function here later.
 
             // @balance: Currently the player can adapt to fire-related damages.
             // This might not be what we want, so I'm leaving this comment here to remind myself.
