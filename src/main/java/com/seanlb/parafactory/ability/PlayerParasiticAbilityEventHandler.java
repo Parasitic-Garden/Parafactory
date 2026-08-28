@@ -13,7 +13,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
@@ -74,9 +76,6 @@ public class PlayerParasiticAbilityEventHandler {
         if (capabilityOptional.isEmpty()) return;
         var capability = capabilityOptional.get();
 
-        var damageTypeRegistryOptional = level.registryAccess().lookup(Registries.DAMAGE_TYPE);
-        if (damageTypeRegistryOptional.isEmpty()) return;
-
         var damageTypeResourceKeyOptional = event.getSource().typeHolder().unwrapKey();
         if (damageTypeResourceKeyOptional.isEmpty()) return;
 
@@ -93,10 +92,7 @@ public class PlayerParasiticAbilityEventHandler {
             // This might not be what we want, so I'm leaving this comment here to remind myself.
             // We might change to "cannot adapt to fire-related damages at all".
             // Nevertheless, fire will cause triple damage
-            if (damageTypeResourceLocation == DamageTypes.ON_FIRE.location()  // @todo: add more types here. We might even extract this to a json for modpack impl.
-                    || damageTypeResourceLocation == DamageTypes.IN_FIRE.location()
-                    || damageTypeResourceLocation == DamageTypes.LAVA.location())
-                event.setAmount(event.getAmount() * 3);
+            if (event.getSource().is(DamageTypeTags.IS_FIRE)) event.setAmount(event.getAmount() * 3);
         }
     }
 
