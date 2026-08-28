@@ -101,8 +101,7 @@ public abstract class MixinEvolutionManager implements IParafactoryEvolutionMana
             case 5: { callbackInfoReturnable.setReturnValue(2.0); return; }
             case 6: { callbackInfoReturnable.setReturnValue(3.0); return; }
             case 7: { callbackInfoReturnable.setReturnValue(4.0); return; }
-            case 8: { callbackInfoReturnable.setReturnValue(5.0); return; }
-            case 9, 10: { callbackInfoReturnable.setReturnValue(5.0); return; }  // @warn: stage 9 and 10 are not in the modpack.
+            case 8, 9, 10: { callbackInfoReturnable.setReturnValue(5.0); return; }
             default: { callbackInfoReturnable.setReturnValue(1.0); return; }
         }
     }
