@@ -1,6 +1,7 @@
 package com.seanlb.parafactory.ability;
 
 import com.seanlb.parafactory.Parafactory;
+import com.seanlb.parafactory.keybind.KeybindRegisterHandler;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.PlainTextButton;
@@ -120,7 +121,8 @@ public class AdaptionConfigurationScreen extends Screen {
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (this.minecraft == null) return super.keyPressed(keyCode, scanCode, modifiers);
         assert this.searchEditBox != null;
-        if (!this.searchEditBox.isFocused() && this.minecraft.options.keyInventory.matches(keyCode, scanCode)) {
+        if (!this.searchEditBox.isFocused() &&
+                (this.minecraft.options.keyInventory.matches(keyCode, scanCode) || KeybindRegisterHandler.KEYMAPPING_OPEN_ADAPTION_CONFIGURATION.get().matches(keyCode, scanCode))) {
             onClose();
             return true;
         }
@@ -171,7 +173,9 @@ public class AdaptionConfigurationScreen extends Screen {
         graphics.renderOutline(this.guiBeginX, this.guiBeginY, this.guiWidth, this.guiHeight, 0xFF000000);  // Fuck you. RenderOutline is (x, y, w, h)
 
         /* -------- AVAILABLE ADAPTIONS -------- */
-        assert this.displayedItemCount + this.scrollOffsetIndex <= this.displayedAdaptionItems.size();
+        if (this.displayedItemCount > 0 && this.displayedItemCount + this.scrollOffsetIndex > this.displayedAdaptionItems.size())
+            return;  // @cleanup: this should not be here. I suppose some multithreading happened and fucked things up.
+
         for (int i = 0; i < this.displayedItemCount; i++) {
             var itemIndex = i + this.scrollOffsetIndex;
             var item = this.displayedAdaptionItems.get(itemIndex);
@@ -244,6 +248,7 @@ public class AdaptionConfigurationScreen extends Screen {
 
     public void refreshDisplayItems() {
         this.displayedAdaptionItems.clear();
+        this.scrollOffsetIndex = 0;
         this.adaptionPointUsedCache = 0;
         for (var it : this.capability.damageAdaption.entrySet()) {
             this.adaptionPointUsedCache += it.getValue();  // we need to calculate this point usage even if the player didn't search for it.
