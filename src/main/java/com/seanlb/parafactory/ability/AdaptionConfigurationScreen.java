@@ -248,7 +248,7 @@ public class AdaptionConfigurationScreen extends Screen {
         for (var it : this.capability.damageAdaption.entrySet()) {
             this.adaptionPointUsedCache += it.getValue();  // we need to calculate this point usage even if the player didn't search for it.
 
-            var component = Component.translatable("message.parafactory.adaption_configuration_screen.damage_type." + it.getKey().getNamespace() + "." + it.getKey().getPath());
+            var component = Component.literal(it.getKey().getNamespace() + ":" + it.getKey().getPath());
             if (!component.getString().toLowerCase().contains(this.searchString.toLowerCase())) continue;
 
             var item = new DamageTypeDisplayItem();
