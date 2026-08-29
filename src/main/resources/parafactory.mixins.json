@@ -29,6 +29,7 @@
     "MixinMycelialReactorTile",
     "MixinNaturalSpawnProtection",
     "MixinParasiteAttractionManager",
+    "MixinParasiteTravel",
     "MixinPlaceBeckonCoreGoal",
     "MixinPlayer",
     "MixinReshapeLongarms",
