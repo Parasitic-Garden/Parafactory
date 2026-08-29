@@ -31,7 +31,7 @@ public abstract class MixinCothEffect {
         }
         if (level.isClientSide()) return;
 
-        if (ModConfig.isParasitePeaceful() && !ModConfig.isInTargetWhitelist(entity)) return;  // useless in the modpack, but I'll leave it here.
+        if (ModConfig.isParasitePeaceful() && !ModConfig.isInTargetWhitelist(entity)) return;
 
         var effect = entity.getEffect(ModEffects.COTH.get());
         if (effect == null) return;
