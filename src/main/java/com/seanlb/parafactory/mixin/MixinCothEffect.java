@@ -31,7 +31,7 @@ public abstract class MixinCothEffect {
         }
         if (level.isClientSide()) return;
 
-        if (ModConfig.isParasitePeaceful() && !ModConfig.isInTargetWhitelist(entity)) return;
+        if (ModConfig.isParasitePeaceful() && !ModConfig.isInTargetWhitelist(entity)) return;  // @cleanup: isn't this supposed to be a whitelist for coth effect? Currently, it is using the attack target whitelist.
 
         var effect = entity.getEffect(ModEffects.COTH.get());
         if (effect == null) return;
