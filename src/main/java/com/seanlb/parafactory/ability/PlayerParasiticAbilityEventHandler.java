@@ -147,7 +147,7 @@ public class PlayerParasiticAbilityEventHandler {
         }
         else {
             assert level instanceof ServerLevel;
-            if (ModConfig.isInConversionModImmunityWhitelist(playerAttackTargetLivingEntity)) return;
+            if (ModConfig.isInConversionModImmunityWhitelist(playerAttackTargetLivingEntity) || ModConfig.isInTargetWhitelist(playerAttackTargetLivingEntity)) return;
 
             var evolutionStageManager = EvolutionManager.forDimension((ServerLevel)level);
             var stage = ((IParafactoryEvolutionManager)evolutionStageManager).parafactory$getParafactoryStage();
