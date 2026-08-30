@@ -3,6 +3,8 @@ package com.seanlb.parafactory.mixin;
 import com.hollingsworth.arsnouveau.api.source.SourcelinkEventQueue;
 import com.hollingsworth.arsnouveau.common.block.tile.VitalicSourcelinkTile;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageSources;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -68,6 +70,12 @@ public abstract class MixinCothEffect {
 
     @Inject(method = "performConversion(Lnet/minecraft/world/entity/LivingEntity;Lorg/tdddd/epca/impl/overworld/data/EntityConversionManager$EntityConversionRule;Lnet/minecraft/nbt/CompoundTag;ZZ)V", at = @At("HEAD"), remap = false)
     private static void parafactory$performConversion(LivingEntity entity, EntityConversionManager.EntityConversionRule rule, CompoundTag nbt, boolean isSmallEntity, boolean isLargeEntity, CallbackInfo callbackInfo) {
+        var persistentData = entity.getPersistentData();
+        if (persistentData.contains("parafactory_player_participated_kill")) {
+            var player = entity.level().getPlayerByUUID(persistentData.getUUID("parafactory_player_participated_kill"));
+            if (player != null) entity.hurt(player.damageSources().playerAttack(player), 114514);  // so it actually dies.
+        }
+
         SourcelinkEventQueue.addManaEvent(entity.level(), VitalicSourcelinkTile.class, (isLargeEntity ? 10000 : (isSmallEntity ? 1500 : 4000)), null, entity.blockPosition());
     }
 

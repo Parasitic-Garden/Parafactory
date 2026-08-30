@@ -119,6 +119,8 @@ public class PlayerParasiticAbilityEventHandler {
 
 
 
+        playerAttackTarget.getPersistentData().putUUID("parafactory_player_participated_kill", player.getUUID());  // So we can read it later and decide whether the mob should drop loot when it is infested.
+
         var handItem = player.getItemInHand(InteractionHand.MAIN_HAND);
         // If the player is holding a command wand and hitting a mob, then we use the parasites bound to the wand.
         // Otherwise, we search for every parasite in range and call for help.
