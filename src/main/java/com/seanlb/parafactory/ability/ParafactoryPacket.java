@@ -337,6 +337,8 @@ public class ParafactoryPacket {
                         break;
                     }
 
+                    targetLivingEntity.getPersistentData().putUUID("parafactory_player_participated_kill", player.getUUID());  // So we can read it later and decide whether the mob should drop loot when it is infested.
+
                     // @copypasta: from MixinParasiteAttractionManager.
                     var radius = Config.parasiteHelpPlayerRadius;
                     var area = new AABB(player.blockPosition()).inflate(radius);
