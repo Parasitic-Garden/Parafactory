@@ -183,7 +183,7 @@ public class AdaptionConfigurationScreen extends Screen {
 
             var drawY = this.guiBeginY + 5 * this.ch + 2 * this.ch * i;
 
-            graphics.drawString(this.font, Component.literal(String.format("%.0f%%", 100 * ParasiteAbilityCapability.getAdaptionProbabilityFromPoints(item.assignedPoints))), this.damageTypeListAlignX + this.ch * 2, drawY, 0xFFFFFFFF);
+            graphics.drawString(this.font, Component.literal(String.format("%.0f%%", 100 * ParasiteAbilityCapability.getAdaptedDamageReductionRatio(item.assignedPoints))), this.damageTypeListAlignX + this.ch * 2, drawY, 0xFFFFFFFF);
             graphics.drawString(this.font, Component.literal(String.valueOf(item.assignedPoints)), this.guiBeginX + this.guiWidth - this.ch * 4, drawY, 0xFFFFFFFF);
             graphics.drawString(this.font, item.component, this.damageTypeListAlignX - item.componentWidth, drawY, 0xFFFFFFFF);
         }
@@ -196,7 +196,7 @@ public class AdaptionConfigurationScreen extends Screen {
         Component cursorMessage = Component.empty();
         if (mouseX > this.damageTypeListAlignX && mouseX < this.damageTypeListAlignX + 4 * this.ch && mouseY > this.guiBeginY + 4 * this.ch && mouseY < this.guiBeginY + this.height) {
             shouldDisplayCursorMessage = true;
-            cursorMessage = Component.translatable("message.parafactory.adaption_configuration_screen.adaption_probability");
+            cursorMessage = Component.translatable("message.parafactory.adaption_configuration_screen.adapted_damage_reduction_ratio");
         }
 
         if (shouldDisplayCursorMessage) {

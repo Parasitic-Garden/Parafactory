@@ -6,7 +6,6 @@ import com.seanlb.parafactory.item.ParasiteCommandWand;
 import com.seanlb.parafactory.mixin.StageIBeckonAccessor;
 import com.seanlb.parafactory.mixin.StageIIBeckonAccessor;
 import com.seanlb.parafactory.mixininterface.IParafactoryEvolutionManager;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
@@ -15,8 +14,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.damagesource.DamageType;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -24,7 +21,6 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
@@ -33,7 +29,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.PacketDistributor;
 import org.tdddd.epca.impl.ModConfig;
-import org.tdddd.epca.impl.overworld.data.EntityKillCountManager;
 import org.tdddd.epca.impl.overworld.data.EvolutionManager;
 import org.tdddd.epca.impl.overworld.registry.ModEffects;
 import org.tdddd.epca.impl.overworld.registry.ModSoundEvents;
@@ -86,19 +81,17 @@ public class PlayerParasiticAbilityEventHandler {
 
         if (!capability.damageAdaption.containsKey(damageTypeResourceLocation)) return;
 
-        var damageAdaptionProbability = ParasiteAbilityCapability.getAdaptionProbabilityFromPoints(capability.damageAdaption.get(damageTypeResourceLocation));
-        if (level.random.nextFloat() < damageAdaptionProbability) event.cancel();
-        else {
-            assert entity instanceof IParasite;
-            ((IParasite)entity).handleParasiteDamage(event.getSource(), event.getAmount());  // This is only for rage effect. We may simply copy that function here later.
-            // ^ this is not `player` because we don't want the player to get rage effect if the cloned infested player is on fire.
+        var adaptionReductionRatio = ParasiteAbilityCapability.getAdaptedDamageReductionRatio(capability.damageAdaption.get(damageTypeResourceLocation));
+        // @balance: Currently the player can adapt to fire-related damages.
+        // This might not be what we want, so I'm leaving this comment here to remind myself.
+        // We might change to "cannot adapt to fire-related damages at all".
+        // Nevertheless, fire will cause triple damage
+        var reducedDamageAmount = (event.getSource().is(DamageTypeTags.IS_FIRE) ? 3 : 1) * event.getAmount() * (1 - adaptionReductionRatio);
+        event.setAmount(reducedDamageAmount);
 
-            // @balance: Currently the player can adapt to fire-related damages.
-            // This might not be what we want, so I'm leaving this comment here to remind myself.
-            // We might change to "cannot adapt to fire-related damages at all".
-            // Nevertheless, fire will cause triple damage
-            if (event.getSource().is(DamageTypeTags.IS_FIRE)) event.setAmount(event.getAmount() * 3);
-        }
+        assert entity instanceof IParasite;
+        ((IParasite)entity).handleParasiteDamage(event.getSource(), reducedDamageAmount);  // This is only for rage effect. We may simply copy that function here later.
+        // ^ this is not `player` because we don't want the player to get rage effect if the cloned infested player is on fire.
     }
 
     @SubscribeEvent

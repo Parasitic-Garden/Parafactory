@@ -3,10 +3,8 @@ package com.seanlb.parafactory.ability;
 import com.seanlb.parafactory.Parafactory;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.damagesource.DamageType;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.CapabilityManager;
 import net.minecraftforge.common.capabilities.CapabilityToken;
@@ -15,7 +13,6 @@ import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -42,7 +39,7 @@ public class ParasiteAbilityCapability {
     public int maxHivemindTargetRange = 16;
     public boolean attractParasitesToggle = false;
 
-    public static float getAdaptionProbabilityFromPoints(int points) {
+    public static float getAdaptedDamageReductionRatio(int points) {
         return switch (points) {
             case 0 -> 0F;
             case 1 -> 0.1F;
