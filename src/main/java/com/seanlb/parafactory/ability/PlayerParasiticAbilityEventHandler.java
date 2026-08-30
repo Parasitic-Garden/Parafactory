@@ -89,8 +89,8 @@ public class PlayerParasiticAbilityEventHandler {
         var damageAdaptionProbability = ParasiteAbilityCapability.getAdaptionProbabilityFromPoints(capability.damageAdaption.get(damageTypeResourceLocation));
         if (level.random.nextFloat() < damageAdaptionProbability) event.cancel();
         else {
-            assert event.getEntity() instanceof IParasite;
-            ((IParasite)event.getEntity()).handleParasiteDamage(event.getSource(), event.getAmount());  // This is only for rage effect. We may simply copy that function here later.
+            assert entity instanceof IParasite;
+            ((IParasite)entity).handleParasiteDamage(event.getSource(), event.getAmount());  // This is only for rage effect. We may simply copy that function here later.
             // ^ this is not `player` because we don't want the player to get rage effect if the cloned infested player is on fire.
 
             // @balance: Currently the player can adapt to fire-related damages.
