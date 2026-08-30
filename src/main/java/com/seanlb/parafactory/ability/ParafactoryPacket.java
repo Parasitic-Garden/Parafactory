@@ -332,7 +332,7 @@ public class ParafactoryPacket {
                         break;
                     }
                     var targetEntity = matchedEntities.get(0);
-                    if (!(targetEntity instanceof LivingEntity targetLivingEntity)) {
+                    if (!(targetEntity instanceof LivingEntity targetLivingEntity) || targetEntity instanceof IParasite) {
                         player.displayClientMessage(Component.translatable("message.parafactory.hivemind_target.cannot_target"), true);
                         break;
                     }
