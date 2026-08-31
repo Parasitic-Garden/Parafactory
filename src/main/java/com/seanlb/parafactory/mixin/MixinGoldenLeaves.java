@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = BlockGoldenLeaves.class, remap = false)
-public class MixinGoldenLeaves {
+public abstract class MixinGoldenLeaves {
     @Inject(method = "convert", at = @At("HEAD"), cancellable = true)
     private static void parafactory$convert(Level level, BlockPos pos, CallbackInfoReturnable<Boolean> callbackInfoReturnable) {
         callbackInfoReturnable.setReturnValue(false);

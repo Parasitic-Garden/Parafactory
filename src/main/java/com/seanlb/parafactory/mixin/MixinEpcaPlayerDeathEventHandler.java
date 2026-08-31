@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.tdddd.epca.impl.events.PlayerDeathEventHandler;
 
 @Mixin(value = PlayerDeathEventHandler.class, remap = false)
-public class MixinEpcaPlayerDeathEventHandler {
+public abstract class MixinEpcaPlayerDeathEventHandler {
     @Inject(method = "onPlayerDeath", at = @At("HEAD"), cancellable = true)
     private static void parafactory$onPlayerDeath(LivingDeathEvent event, CallbackInfo callbackInfo) {
         callbackInfo.cancel();

@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = EntityTheHunger.class, remap = false)
-public class MixinEntityTheHunger extends EntityDivineMerchant {
+public abstract class MixinEntityTheHunger extends EntityDivineMerchant {
     public MixinEntityTheHunger(EntityType<? extends EntityDivineMerchant> type, Level level) { super(type, level); throw new AssertionError(); }
 
     @Inject(method = "updateTrades", at = @At("HEAD"), cancellable = true)
