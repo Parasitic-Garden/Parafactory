@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(value = EntityTheHunger.class, remap = false)
+@Mixin(value = EntityTheHunger.class)  // Intentional remap = true. See MixinCothEffect.
 public abstract class MixinEntityTheHunger extends EntityDivineMerchant {
     public MixinEntityTheHunger(EntityType<? extends EntityDivineMerchant> type, Level level) { super(type, level); throw new AssertionError(); }
 
