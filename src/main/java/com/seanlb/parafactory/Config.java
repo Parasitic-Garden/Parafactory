@@ -24,6 +24,7 @@ public class Config
 
     public static final ForgeConfigSpec.IntValue CONFIGURATION_SPEC_PLAYER_COTH_SPREAD_EVOLUTION_STAGE = BUILDER
             .comment("At what evolution stage can the player spread Call of the Hive effect?")
+            .comment("At what evolution stage can the player spread Call of the Hive effect? (Inclusive)")
             .defineInRange("epca-options.playerCothSpreadEvolutionStage", 1, -114514, 114514);
     public static int playerCothSpreadEvolutionStage;
 
