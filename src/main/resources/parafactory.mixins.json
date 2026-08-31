@@ -24,6 +24,7 @@
     "MixinInfestedSand",
     "MixinInfestedSilverfish",
     "MixinInfiniFurnaceBlockEntity",
+    "MixinInternalHooks",
     "MixinMobEffectInstance",
     "MixinModEntities",
     "MixinMonster",
