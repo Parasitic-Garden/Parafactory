@@ -39,7 +39,7 @@ public abstract class MixinParasiteTravel extends Entity {
 
             this.setYRot(player.getYRot()); this.setXRot(player.getXRot() * 0.5F); this.yRotO = this.getYRot(); this.xRotO = this.getXRot();  // For visuals.
 
-            var movementSpeedAttribute = this.getAttribute(Attributes.MOVEMENT_SPEED);
+            var movementSpeedAttribute = this.getAttribute(Attributes.FLYING_SPEED);
             if (movementSpeedAttribute == null) return;  // Since we cannot get the speed, there is no need to try another passenger.
             var speed = movementSpeedAttribute.getValue();
 
