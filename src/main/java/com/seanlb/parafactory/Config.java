@@ -23,10 +23,14 @@ public class Config
     public static int attractParasitesEvolutionStage;
 
     public static final ForgeConfigSpec.IntValue CONFIGURATION_SPEC_PLAYER_COTH_SPREAD_EVOLUTION_STAGE = BUILDER
-            .comment("At what evolution stage can the player spread Call of the Hive effect?")
             .comment("At what evolution stage can the player spread Call of the Hive effect? (Inclusive)")
             .defineInRange("epca-options.playerCothSpreadEvolutionStage", 1, -114514, 114514);
     public static int playerCothSpreadEvolutionStage;
+
+    public static final ForgeConfigSpec.IntValue CONFIGURATION_SPEC_PLAYER_HEAL_PARASITES_EVOLUTION_STAGE = BUILDER
+            .comment("At what evolution stage can the player heal nearby parasites in 6-block radius? (Inclusive)")
+            .defineInRange("epca-options.playerHealParasitesEvolutionStage", 7, -114514, 114514);
+    public static int playerHealParasitesEvolutionStage;
 
 
 
@@ -64,6 +68,7 @@ public class Config
         parasiteMutualHelpEvolutionStage = PARASITE_MUTUAL_HELP_EVOLUTION_STAGE.get();
         attractParasitesEvolutionStage = CONFIGURATION_SPEC_ATTRACT_PARASITES_EVOLUTION_STAGE.get();
         playerCothSpreadEvolutionStage = CONFIGURATION_SPEC_PLAYER_COTH_SPREAD_EVOLUTION_STAGE.get();
+        playerHealParasitesEvolutionStage = CONFIGURATION_SPEC_PLAYER_HEAL_PARASITES_EVOLUTION_STAGE.get();
 
         parasiteHelpPlayerRadius = CONFIGURATION_SPEC_PARASITE_HELP_PLAYER_RADIUS.get();
         parasiteCommandStickPriority = CONFIGURATION_SPEC_PARASITE_COMMAND_STICK_PRIORITY.get();
