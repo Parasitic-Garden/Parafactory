@@ -79,6 +79,6 @@ public abstract class MixinEntityTheHunger extends EntityDivineMerchant {
         callbackInfo.cancel();
     }
 
-    @Shadow public String[] getChatMessages() { throw new AssertionError(); }
+    @Shadow(remap = false) public String[] getChatMessages() { throw new AssertionError(); }
     @Shadow protected void updateTrades() { throw new AssertionError(); }
 }

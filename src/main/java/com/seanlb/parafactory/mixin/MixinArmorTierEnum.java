@@ -39,8 +39,8 @@ public abstract class MixinArmorTierEnum {
         }
     }
 
-    @Shadow @Final private int durabilityMultiplier;
-    @Shadow @Final private static int[] MAX_DAMAGE_ARRAY;
-    @Shadow @Final private int[] damageReduction;
-    @Shadow @Final private String name;
+    @Shadow(remap = false) @Final private int durabilityMultiplier;
+    @Shadow(remap = false) @Final private static int[] MAX_DAMAGE_ARRAY;
+    @Shadow(remap = false) @Final private int[] damageReduction;
+    @Shadow(remap = false) @Final private String name;
 }
