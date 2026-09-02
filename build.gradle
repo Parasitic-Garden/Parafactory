@@ -168,6 +168,7 @@ dependencies {
     implementation fg.deobf("curse.maven:occultism-361026:8194681")
     implementation fg.deobf("curse.maven:official-divinerpg-363543:5715606")
     implementation fg.deobf("curse.maven:malum-484064:6646111")
+    implementation fg.deobf("curse.maven:applied-energistics-2-223794:7148487")
 
     implementation fg.deobf("curse.maven:ldlib-626676:7809449")
     implementation fg.deobf("curse.maven:photon-871522:7501597")
@@ -179,6 +180,7 @@ dependencies {
     implementation fg.deobf("curse.maven:modonomicon-538392:7446143")
     implementation fg.deobf("curse.maven:smartbrainlib-661293:5654964")
     implementation fg.deobf("curse.maven:lodestone-616457:6213794")
+    implementation fg.deobf("curse.maven:guideme-1173950:8204776")
 
     runtimeOnly(fg.deobf("curse.maven:spark-361579:4738952"))  // Debug profiler.
     // For more info:
