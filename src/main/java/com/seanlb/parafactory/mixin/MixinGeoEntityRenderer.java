@@ -27,7 +27,10 @@ public abstract class MixinGeoEntityRenderer<T extends Entity & GeoAnimatable> e
     @Inject(method = "renderRecursively(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/entity/Entity;Lsoftware/bernie/geckolib/cache/object/GeoBone;Lnet/minecraft/client/renderer/RenderType;Lnet/minecraft/client/renderer/MultiBufferSource;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZFIIFFFF)V", at = @At("HEAD"), cancellable = true)
     public void parafactory$renderRecursively(PoseStack poseStack, T animatable, GeoBone bone, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha, CallbackInfo callbackInfo) {
         if (this.animatable == null && bone.isTrackingMatrices()) {
-            Parafactory.LOGGER.warn("We have successfully prevented a game crash.\n\t\t-> null pointer dereference encountered when rendering [{}].\n\t\t-> bone.isTrackingMatrices is true, but this.animatable is null, so we can't access this.animatable.position().", animatable);
+            Parafactory.LOGGER.warn("""
+                    We have successfully prevented a game crash.
+                    \t\t-> null pointer dereference encountered when rendering [{}].
+                    \t\t-> bone.isTrackingMatrices is true, but this.animatable is null, so we can't access this.animatable.position().""", animatable);
             callbackInfo.cancel();
         }
     }
