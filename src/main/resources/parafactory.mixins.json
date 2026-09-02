@@ -9,6 +9,7 @@
     "MixinAlchemicalSourcelinkTile",
     "MixinArmorTierEnum",
     "MixinBlockConversionManager",
+    "MixinCableBusContainer",
     "MixinCothEffect",
     "MixinDifficultyEffects",
     "MixinDifficultyEvents",
