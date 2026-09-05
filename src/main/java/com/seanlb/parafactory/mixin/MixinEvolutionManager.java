@@ -48,17 +48,12 @@ public abstract class MixinEvolutionManager implements IParafactoryEvolutionMana
 
     @Inject(method = "addPoints", at = @At("HEAD"), cancellable = true)
     public void parafactory$addPoints(int amount, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
-    // @update(0.3.5d): This function is now gone.
-//    @Inject(method = "addPointsByParasite", at = @At("HEAD"), cancellable = true)
-//    public void parafactory$addPointsByParasite(int amount, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
+
     @Inject(method = "setPoints", at = @At("HEAD"), cancellable = true)
     public void parafactory$setPoints(int points, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
 
     @Inject(method = "checkForStageChange", at = @At("HEAD"), cancellable = true)
     public void parafactory$checkForStageChange(int oldStage, CallbackInfo callbackInfo) { callbackInfo.cancel(); }
-
-    @Inject(method = "calculateStage", at = @At("HEAD"), cancellable = true)
-    public void parafactory$calculateStage(CallbackInfoReturnable<Integer> callbackInfoReturnable) { callbackInfoReturnable.setReturnValue(this.parafactory$parafactoryStage); }
 
     /**
      * @author seanlb

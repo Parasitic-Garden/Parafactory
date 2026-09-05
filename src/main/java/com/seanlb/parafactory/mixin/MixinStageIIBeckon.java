@@ -35,10 +35,6 @@ public abstract class MixinStageIIBeckon extends PathfinderMob {
             this.handleRiseAnimation();
             super.tick();
         } else {
-            if (this.viralBombCooldown > 0) {
-                --this.viralBombCooldown;
-            }
-
             super.tick();
             this.hasTargets = this.hasValidTargets();
             this.updateAnimationState();
@@ -257,7 +253,6 @@ public abstract class MixinStageIIBeckon extends PathfinderMob {
     @Shadow private int attackCount;
     @Shadow private boolean hasTargets;
     @Shadow private boolean wasTargeting;
-    @Shadow private int viralBombCooldown;
     @Shadow private boolean spawnedByItem;
     @Shadow private boolean hasSpawnedRandomParticles;
     @Shadow private int autoGrowthTimer;
