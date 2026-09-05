@@ -119,13 +119,16 @@ public class DimensionalWormholeProjectorScreen extends AbstractContainerScreen<
 
             if (previousStackItem != Items.AIR) {  // The first iteration does not have anything to display. Don't display air.
                 graphics.drawString(this.font,
-                        Component.translatable("message.parafactory.ui.dimensional_wormhole_projector.output_item_entry", accumulatedCount, it.getDisplayName()),
+                        Component.translatable("message.parafactory.ui.dimensional_wormhole_projector.output_item_entry", accumulatedCount, new ItemStack(previousStackItem).getDisplayName()),
                         this.leftPos + 10, this.topPos + 26 + (int)(1.5 * (itemTypeCount + 4) * font.lineHeight), 0xFFFFFF);
                 itemTypeCount++;
             }
             previousStackItem = it.getItem();
             accumulatedCount = it.getCount();
         }
+        graphics.drawString(this.font,
+                Component.translatable("message.parafactory.ui.dimensional_wormhole_projector.output_item_entry", accumulatedCount, new ItemStack(previousStackItem).getDisplayName()),
+                this.leftPos + 10, this.topPos + 26 + (int)(1.5 * (itemTypeCount + 4) * font.lineHeight), 0xFFFFFF);
     }
 
     @Override
