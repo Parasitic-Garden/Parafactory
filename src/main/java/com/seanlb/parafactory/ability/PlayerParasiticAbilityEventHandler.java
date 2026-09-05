@@ -38,7 +38,6 @@ import org.tdddd.epca.impl.overworld.registry.entities.entity.infested.InfestedP
 import org.tdddd.epca.impl.overworld.registry.entities.entity.link.StageIBeckon;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.link.StageIIBeckon;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.onesent.FlyingCarrier;
-import org.tdddd.epca.impl.overworld.registry.entities.entity.onesent.Mozzie;
 import org.tdddd.epca.impl.overworld.registry.entities.entity.reshape.ReshapeYelloweye;
 
 // The parasite damage and adaptation is handled in DamageAdaptation::onLivingHurt
@@ -172,7 +171,7 @@ public class PlayerParasiticAbilityEventHandler {
 
         var target = event.getTarget();
 
-        if (target instanceof Mozzie || target instanceof FlyingCarrier || target instanceof ReshapeYelloweye) {
+        if (target instanceof FlyingCarrier || target instanceof ReshapeYelloweye) {
             if (target.getPassengers().isEmpty()) player.startRiding(target, true);
         }
         else if (target instanceof StageIBeckon || target instanceof StageIIBeckon) {
