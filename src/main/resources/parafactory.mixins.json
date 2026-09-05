@@ -35,6 +35,7 @@
     "MixinNaturalSpawnProtection",
     "MixinParasiteAttractionManager",
     "MixinParasiteTravel",
+    "MixinPickupHandler",
     "MixinPlaceBeckonCoreGoal",
     "MixinPlayer",
     "MixinReshapeLongarms",
