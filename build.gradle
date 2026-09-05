@@ -169,6 +169,7 @@ dependencies {
     implementation fg.deobf("curse.maven:official-divinerpg-363543:5715606")
     implementation fg.deobf("curse.maven:malum-484064:6646111")
     implementation fg.deobf("curse.maven:applied-energistics-2-223794:7148487")
+    implementation fg.deobf("curse.maven:carry-on-274259:4882500")
 
     implementation fg.deobf("curse.maven:ldlib-626676:7809449")
     implementation fg.deobf("curse.maven:photon-871522:7501597")
