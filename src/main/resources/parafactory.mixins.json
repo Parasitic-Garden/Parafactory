@@ -35,6 +35,7 @@
     "MixinMycelialReactorTile",
     "MixinNaturalSpawnProtection",
     "MixinParasiteAttractionManager",
+    "MixinParasiteRiding",
     "MixinParasiteTravel",
     "MixinPickupHandler",
     "MixinPlaceBeckonCoreGoal",
