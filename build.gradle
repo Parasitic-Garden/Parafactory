@@ -170,6 +170,7 @@ dependencies {
     implementation fg.deobf("curse.maven:malum-484064:6646111")
     implementation fg.deobf("curse.maven:applied-energistics-2-223794:7148487")
     implementation fg.deobf("curse.maven:carry-on-274259:4882500")
+    implementation fg.deobf("curse.maven:exolith-1546764:8795083")
 
     implementation fg.deobf("curse.maven:ldlib-626676:7809449")
     implementation fg.deobf("curse.maven:photon-871522:7501597")
@@ -182,6 +183,7 @@ dependencies {
     implementation fg.deobf("curse.maven:smartbrainlib-661293:5654964")
     implementation fg.deobf("curse.maven:lodestone-616457:6213794")
     implementation fg.deobf("curse.maven:guideme-1173950:8204776")
+    implementation fg.deobf("curse.maven:ethecore-1531354:8795106")
 
     runtimeOnly(fg.deobf("curse.maven:spark-361579:4738952"))  // Debug profiler.
     // For more info:

@@ -10,6 +10,7 @@
     "MixinArmorTierEnum",
     "MixinBlockConversionManager",
     "MixinCableBusContainer",
+    "MixinCommonEvents",
     "MixinCothEffect",
     "MixinDifficultyApplier",
     "MixinDifficultyEffects",
