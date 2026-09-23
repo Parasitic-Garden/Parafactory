@@ -12,6 +12,7 @@
     "MixinCableBusContainer",
     "MixinCommonEvents",
     "MixinCothEffect",
+    "MixinDataModelRegistry",
     "MixinDefaultCapacitorData",
     "MixinDifficultyApplier",
     "MixinDifficultyEffects",
