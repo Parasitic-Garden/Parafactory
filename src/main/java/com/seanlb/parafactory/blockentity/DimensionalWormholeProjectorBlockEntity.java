@@ -84,12 +84,25 @@ public class DimensionalWormholeProjectorBlockEntity extends BlockEntity impleme
 
         if (this.pendingPersistenceTag.contains("parafactory_recipe_id")) {
             this.currentRecipe = (DimensionalWormholeProjectorRecipe)this.level.getRecipeManager().byKey(ResourceLocation.parse(this.pendingPersistenceTag.getString("parafactory_recipe_id"))).orElse(null);
-            if (this.currentRecipe == null) return;
+            if (this.currentRecipe == null) {  // This should not happen because the recipe id should be the same; but you know, sometimes Minecraft is weird.
+                Parafactory.LOGGER.warn("Dimensional Wormhole Projector failed to load saved recipe with id {}, it does not exist???", this.pendingPersistenceTag.getString("parafactory_recipe_id"));
+                this.pendingPersistenceTag = null;
+                return;
+            }
+
+            var parasiteSlotsTag = this.pendingPersistenceTag.getByteArray("parafactory_parasite_slot_status");
+            if (this.currentRecipe.parasiteMemberCandidates.size() != parasiteSlotsTag.length) {
+                Parafactory.LOGGER.warn("""
+                Dimensional Wormhole Projector failed to load saved recipe with id {}, because the saved parasite list size is not the same???
+                Expected length is {}, but the saved data has length {}.
+                """, this.pendingPersistenceTag.getString("parafactory_recipe_id"), this.currentRecipe.parasiteMemberCandidates.size(), parasiteSlotsTag.length);
+                this.currentRecipe = null;
+                this.pendingPersistenceTag = null;
+                return;
+            }
 
             this.recipeProgressTicks = this.pendingPersistenceTag.getInt("parafactory_recipe_progress");
 
-            var parasiteSlotsTag = this.pendingPersistenceTag.getByteArray("parafactory_parasite_slot_status");
-            if (this.currentRecipe.parasiteMemberCandidates.size() != parasiteSlotsTag.length) return;
             this.parasiteSlotFilledStatus.clear();  // @cleanup: might not be necessary.
             for (byte it : parasiteSlotsTag) this.parasiteSlotFilledStatus.add(it != 0);
         }
