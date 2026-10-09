@@ -25,6 +25,7 @@ import org.tdddd.epca.impl.overworld.registry.entities.entity.infested.InfestedS
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Set;
 
 @OnlyIn(Dist.CLIENT)
@@ -67,7 +68,7 @@ public class DimensionalWormholeProjectorScreen extends AbstractContainerScreen<
 
         // waiting for parasites
         if (this.menu.blockEntity.parasiteSlotFilledStatus.stream().anyMatch(slot -> !slot)) {  // @cleanup: this is too bad. We need to find a better way to do this.
-            var collapsedParasiteRequirements = new HashMap<Set<EntityType<?>>, Integer>();
+            var collapsedParasiteRequirements = new LinkedHashMap<Set<EntityType<?>>, Integer>();
             for (int i = 0; i < this.menu.blockEntity.currentRecipe.parasiteMemberCandidates.size(); i++) {
                 var requirement = this.menu.blockEntity.currentRecipe.parasiteMemberCandidates.get(i);
                 collapsedParasiteRequirements.put(requirement, collapsedParasiteRequirements.getOrDefault(requirement, 0) + 1);
