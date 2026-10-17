@@ -15,6 +15,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Map;
 
 // @cleanup: this works but this is ugly.
 @OnlyIn(Dist.CLIENT)
@@ -251,7 +252,10 @@ public class AdaptionConfigurationScreen extends Screen {
         this.displayedAdaptionItems.clear();
         this.scrollOffsetIndex = 0;
         this.adaptionPointUsedCache = 0;
-        for (var it : this.capability.damageAdaption.entrySet().stream().sorted(Comparator.comparing(entry -> entry.getKey().toString())).toList()) {
+        for (var it : this.capability.damageAdaption
+                .entrySet().stream()
+                .sorted(Comparator.comparingInt((Map.Entry<ResourceLocation, Integer> item) -> -item.getValue()).thenComparing(item -> item.getKey().toString()))
+                .toList()) {
             this.adaptionPointUsedCache += it.getValue();  // we need to calculate this point usage even if the player didn't search for it.
 
             var component = Component.literal(it.getKey().toString());
