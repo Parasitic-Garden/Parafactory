@@ -147,6 +147,13 @@ public class ParafactoryJeiPlugin implements IModPlugin {
         public void setRecipe(@NotNull IRecipeLayoutBuilder builder, @NotNull ParasiteTradingRecipe recipe, @NotNull IFocusGroup focuses) {
             builder.addInputSlot(5, 5).addItemStack(recipe.input);
             builder.addOutputSlot(5, 80).addItemStack(recipe.output);
+
+
+            var parasiteEntityKey = ForgeRegistries.ENTITY_TYPES.getKey(recipe.entity);
+            if (parasiteEntityKey == null) return;
+            var parasiteSpawnEgg = ForgeRegistries.ITEMS.getValue(ResourceLocation.parse(parasiteEntityKey + "_spawn_egg"));
+            if (parasiteSpawnEgg == null) return;
+            builder.addInputSlot(23, 5).addItemStack(new ItemStack(parasiteSpawnEgg));
         }
 
         @Override
