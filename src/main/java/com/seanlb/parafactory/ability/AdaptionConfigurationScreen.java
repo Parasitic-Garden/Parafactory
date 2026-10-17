@@ -33,7 +33,7 @@ public class AdaptionConfigurationScreen extends Screen {
     // These two fields are cached values. We don't want to aggregate through the map every single frame.
     public int adaptionPointUsedCache = 0;
     // @warn: They will be out of sync with this.capability.
-    // Use these cached values in render. Data will be sent to this.capability when the screen is closed.
+    //        Use these cached values in render. Data will be sent to this.capability when the screen is closed.
 
     public int adaptionPointMessageWidth = 0;
     public Component adaptionPointMessage = Component.empty();
