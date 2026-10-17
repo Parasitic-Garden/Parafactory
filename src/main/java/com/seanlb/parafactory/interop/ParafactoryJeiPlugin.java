@@ -166,7 +166,6 @@ public class ParafactoryJeiPlugin implements IModPlugin {
         @Override public int getWidth() { return 140; }
         @Override public int getHeight() { return 60; }
 
-        // @todo: add a placeholder biomass item? (That item can also go into alloy smelters lol)
         @Override public void setRecipe(@NotNull IRecipeLayoutBuilder iRecipeLayoutBuilder, @NotNull EntityConsumingRecipe entityConsumingRecipe, @NotNull IFocusGroup iFocusGroup) { }
 
         @Override
