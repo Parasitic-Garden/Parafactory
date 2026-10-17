@@ -485,8 +485,8 @@ public class ParafactoryJeiPlugin implements IModPlugin {
         // Then, we use dynamic calculation to put the ores according to their chances.
         //
         // The entire bar is 256 - 2 * 7 = 242 pixels long.
-        public static final int BAR_COLOR_LEFTMOST  = 0xFF2299DD;
-        public static final int BAR_COLOR_RIGHTMOST = 0xFF55FFAA;
+        public static final long BAR_COLOR_LEFTMOST  = 0xFF2299DDL;
+        public static final long BAR_COLOR_RIGHTMOST = 0xFF55FFAAL;
 
         @Override
         public void setRecipe(@NotNull IRecipeLayoutBuilder builder, @NotNull MineralMix recipe, @NotNull IFocusGroup focuses) {
@@ -509,7 +509,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
                 var it = recipe.outputs[i];
                 var barStartX = (int)(242 * accumulatedChance);
 
-                graphics.fill(7 + barStartX, 64, 249, 73, (BAR_COLOR_LEFTMOST * (recipe.outputs.length - i - 1) + BAR_COLOR_RIGHTMOST * i) / (recipe.outputs.length - 1));
+                graphics.fill(7 + barStartX, 64, 249, 73, (int)((BAR_COLOR_LEFTMOST * (recipe.outputs.length - i - 1) + BAR_COLOR_RIGHTMOST * i) / (recipe.outputs.length - 1)));
 
                 if (mouseX >= 7 + barStartX && mouseY >= 64 && mouseX <= 249 && mouseY <= 73)
                     renderTooltip = () -> { graphics.renderTooltip(this.font, Component.translatable("message.parafactory.jei.chance_output", String.format("%.1f", it.chance() * 100)), (int)mouseX, (int)mouseY); };
