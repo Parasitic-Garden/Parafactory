@@ -6,6 +6,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.PlainTextButton;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
@@ -258,14 +259,33 @@ public class AdaptionConfigurationScreen extends Screen {
                 .toList()) {
             this.adaptionPointUsedCache += it.getValue();  // we need to calculate this point usage even if the player didn't search for it.
 
-            var component = Component.literal(it.getKey().toString());
-            if (!component.getString().toLowerCase().contains(this.searchString.toLowerCase())) continue;
+
+            var damageAdaptionTypeComponent = Component.literal(it.getKey().toString());
+            var adaptionTypeHintTranslationKey = "message.parafactory.adaption_configuration_screen.damage_type." + it.getKey().getNamespace() + "." + it.getKey().getPath();
+
+            Component displayedAdaptionTypeComponent;
+            if (Language.getInstance().has(adaptionTypeHintTranslationKey))
+                displayedAdaptionTypeComponent = Component.translatable(
+                        "message.parafactory.adaption_configuration_screen.damage_type.hint_found_template",
+                        Component.literal(it.getKey().toString()),
+                        Component.translatable(adaptionTypeHintTranslationKey)
+                );
+            else
+                displayedAdaptionTypeComponent = Component.translatable(
+                        "message.parafactory.adaption_configuration_screen.damage_type.hint_not_found_template",
+                        Component.literal(it.getKey().toString())
+                );
+
+
+
+
+            if (!displayedAdaptionTypeComponent.getString().toLowerCase().contains(this.searchString.toLowerCase())) continue;
 
             var item = new DamageTypeDisplayItem();
             item.damageType = it.getKey();
             item.assignedPoints = it.getValue();
-            item.component = component;
-            item.componentWidth = this.font.width(component);
+            item.component = displayedAdaptionTypeComponent;
+            item.componentWidth = this.font.width(displayedAdaptionTypeComponent);
             this.displayedAdaptionItems.add(item);
         }
 
