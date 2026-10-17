@@ -42,7 +42,7 @@ public class KeybindRegisterHandler {
             "key.parafactory.consume_entity",
             KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_C,
+            GLFW.GLFW_KEY_V,
             "key.categories.parafactory"
     ));
     public static final Lazy<KeyMapping> KEYMAPPING_CLONE_INFESTED_SELF = Lazy.of(() -> new KeyMapping(
