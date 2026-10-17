@@ -1,5 +1,9 @@
 package com.seanlb.parafactory.interop;
 
+import blusunrize.immersiveengineering.api.crafting.IERecipeTypes;
+import blusunrize.immersiveengineering.api.excavator.MineralMix;
+import blusunrize.immersiveengineering.common.register.IEBlocks;
+import blusunrize.immersiveengineering.common.register.IEItems;
 import com.seanlb.parafactory.Parafactory;
 import com.seanlb.parafactory.blockentity.BiomassDissolverScreen;
 import com.seanlb.parafactory.blockentity.DimensionalWormholeProjectorScreen;
@@ -27,13 +31,13 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.ForgeRegistry;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.tdddd.epca.impl.overworld.registry.ModItems;
@@ -65,6 +69,8 @@ public class ParafactoryJeiPlugin implements IModPlugin {
     public HotPlateRecipeCategory hotPlateRecipeCategory;
     public DimensionalWormholeProjectorRecipeCategory dimensionalWormholeProjectorRecipeCategory;
 
+    public ImmersiveEngineeringExcavatorOreVeinCategory immersiveEngineeringExcavatorOreVeinCategory;
+
     @Override
     public void registerRecipes(@NotNull IRecipeRegistration registration) {
         var level = Minecraft.getInstance().level;
@@ -77,7 +83,9 @@ public class ParafactoryJeiPlugin implements IModPlugin {
         registration.addRecipes(BeckonBlockConversionRecipeCategory.TYPE, recipeManager.getAllRecipesFor(BeckonBlockConversionRecipe.TYPE));
         registration.addRecipes(BiomassDissolverRecipeCategory.TYPE, recipeManager.getAllRecipesFor(BiomassDissolverRecipe.TYPE));
         registration.addRecipes(HotPlateRecipeCategory.TYPE, recipeManager.getAllRecipesFor(HotPlateRecipe.TYPE));
-        registration.addRecipes(DimensionalWormholeProjectorRecipeCategory.TYPE, recipeManager.getAllRecipesFor((DimensionalWormholeProjectorRecipe.TYPE)));
+        registration.addRecipes(DimensionalWormholeProjectorRecipeCategory.TYPE, recipeManager.getAllRecipesFor(DimensionalWormholeProjectorRecipe.TYPE));
+
+        registration.addRecipes(ImmersiveEngineeringExcavatorOreVeinCategory.TYPE, recipeManager.getAllRecipesFor(IERecipeTypes.MINERAL_MIX.get()));
     }
 
     @Override
@@ -90,6 +98,8 @@ public class ParafactoryJeiPlugin implements IModPlugin {
         registration.addRecipeCategories(this.biomassDissolverRecipeCategory = new BiomassDissolverRecipeCategory(guiHelper));
         registration.addRecipeCategories(this.hotPlateRecipeCategory = new HotPlateRecipeCategory(guiHelper));
         registration.addRecipeCategories(this.dimensionalWormholeProjectorRecipeCategory = new DimensionalWormholeProjectorRecipeCategory(guiHelper));
+
+        registration.addRecipeCategories(this.immersiveEngineeringExcavatorOreVeinCategory = new ImmersiveEngineeringExcavatorOreVeinCategory(guiHelper));
     }
 
     @Override
@@ -100,6 +110,13 @@ public class ParafactoryJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(ModItems.STAGE_II_BECKON_SPAWN_EGG.get()), BeckonBlockConversionRecipeCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(Parafactory.HOT_PLATE_BLOCK.get()), HotPlateRecipeCategory.TYPE);
         registration.addRecipeCatalyst(new ItemStack(Parafactory.DIMENSIONAL_WORMHOLE_PROJECTOR_BLOCK.get()), DimensionalWormholeProjectorRecipeCategory.TYPE);
+
+        registration.addRecipeCatalyst(new ItemStack(IEItems.Misc.CORESAMPLE), ImmersiveEngineeringExcavatorOreVeinCategory.TYPE);
+        registration.addRecipeCatalyst(new ItemStack(IEBlocks.MetalDevices.SAMPLE_DRILL), ImmersiveEngineeringExcavatorOreVeinCategory.TYPE);
+        var bucketWheelItem = ForgeRegistries.ITEMS.getValue(ResourceLocation.parse("immersiveengineering:bucket_wheel"));
+        if (bucketWheelItem != null) registration.addRecipeCatalyst(bucketWheelItem, ImmersiveEngineeringExcavatorOreVeinCategory.TYPE);
+        var excavatorItem = ForgeRegistries.ITEMS.getValue(ResourceLocation.parse("immersiveengineering:excavator"));
+        if (excavatorItem != null) registration.addRecipeCatalyst(excavatorItem, ImmersiveEngineeringExcavatorOreVeinCategory.TYPE);
     }
 
     @Override
@@ -431,6 +448,76 @@ public class ParafactoryJeiPlugin implements IModPlugin {
 
             for (int i = 0; i < collapsedParasiteRequirementsComponent.size(); i++)
                 graphics.drawString(this.font, collapsedParasiteRequirementsComponent.get(i), 10, (int)(28 + i * this.font.lineHeight * 1.5), 0xFFFFFF);
+        }
+    }
+
+
+
+    // INTEROP WITH OTHER MODS
+    public static class ImmersiveEngineeringExcavatorOreVeinCategory implements IRecipeCategory<MineralMix> {
+        public static final RecipeType<MineralMix> TYPE = RecipeType.create(Parafactory.MODID, "immersive_engineering_excavator_ore_vein", MineralMix.class);
+        public Component title;
+        public IDrawable icon;
+        public Font font;
+
+        public ResourceLocation backgroundLocation = ResourceLocation.parse("parafactory:textures/gui/immersive_engineering_ore_vein_jei.png");
+
+        public ImmersiveEngineeringExcavatorOreVeinCategory(IGuiHelper guiHelper) {
+            this.title = Component.translatable("message.parafactory.jei.immersive_engineering_excavator_ore_vein");
+            this.icon = guiHelper.createDrawableItemLike(IEItems.Misc.CORESAMPLE);
+            this.font = Minecraft.getInstance().font;
+        }
+
+        @Override public @NotNull RecipeType<MineralMix> getRecipeType() { return TYPE; }
+        @Override public @NotNull Component getTitle() { return this.title; }
+        @Override public @Nullable IDrawable getIcon() { return this.icon; }
+        @Override public int getWidth() { return 256; }
+        @Override public int getHeight() { return 80; }
+
+        // To visualize IE ore vein, we have decided to use a long line to represent all possible ores (100%),
+        // Then, we use dynamic calculation to put the ores according to their chances.
+        //
+        // The entire bar is 256 - 2 * 7 = 242 pixels long.
+        public static final int BAR_COLOR_LEFTMOST  = 0xFF2299DD;
+        public static final int BAR_COLOR_RIGHTMOST = 0xFF55FFAA;
+
+        @Override
+        public void setRecipe(@NotNull IRecipeLayoutBuilder builder, @NotNull MineralMix recipe, @NotNull IFocusGroup focuses) {
+            var accumulatedChance = 0f;
+            for (int i = 0; i < recipe.outputs.length; i++) {
+                var it = recipe.outputs[i];
+                builder.addOutputSlot(8 + (int)(accumulatedChance * 242), 45).addItemStack(it.stack().get());
+
+                accumulatedChance += it.chance();
+            }
+        }
+
+        @Override
+        public void draw(@NotNull MineralMix recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphics graphics, double mouseX, double mouseY) {
+            graphics.blit(this.backgroundLocation, 0, 0, 0, 0, 0, 256, 80, 280, 256);
+
+            Runnable renderTooltip = () -> { };
+            var accumulatedChance = 0f;
+            for (int i = 0; i < recipe.outputs.length; i++) {
+                var it = recipe.outputs[i];
+                var barStartX = (int)(242 * accumulatedChance);
+
+                graphics.fill(7 + barStartX, 64, 249, 73, (BAR_COLOR_LEFTMOST * (recipe.outputs.length - i - 1) + BAR_COLOR_RIGHTMOST * i) / (recipe.outputs.length - 1));
+
+                if (mouseX >= 7 + barStartX && mouseY >= 64 && mouseX <= 249 && mouseY <= 73)
+                    renderTooltip = () -> { graphics.renderTooltip(this.font, Component.translatable("message.parafactory.jei.chance_output", String.format("%.1f", it.chance() * 100)), (int)mouseX, (int)mouseY); };
+
+                accumulatedChance += it.chance();
+            }
+
+            graphics.drawString(this.font, Component.translatable(recipe.getTranslationKey()), 6, 6, 0xFFFFFF);
+            var spawnWeightComponent = Component.translatable("message.parafactory.jei.immersive_engineering_excavator_ore_vein.spawn_weight", recipe.weight);
+            graphics.drawString(this.font, spawnWeightComponent, 249 - this.font.width(spawnWeightComponent), 6, 0xFFFFFF);
+            var validDimensionOptional = recipe.dimensions.stream().findFirst();
+            validDimensionOptional.ifPresent(levelResourceKey ->
+                    graphics.drawString(this.font, Component.translatable("message.parafactory.jei.dim." + levelResourceKey.location().getPath()), 6, (int)(this.font.lineHeight * 1.5 + 6), 0x99EEFF));
+
+            renderTooltip.run();
         }
     }
 }

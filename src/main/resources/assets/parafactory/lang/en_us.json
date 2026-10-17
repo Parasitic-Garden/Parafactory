@@ -72,6 +72,12 @@
   "message.parafactory.jei.biomass_dissolver": "Biomass Dissolving",
   "message.parafactory.jei.hot_plate": "Hot Plate",
   "message.parafactory.jei.dimensional_wormhole_projector": "Parasite Mission",
+  "message.parafactory.jei.immersive_engineering_excavator_ore_vein": "Immersive Engineering Excavator Ore Vein",
+
+  "message.parafactory.jei.dim.overworld": "Overworld",
+  "message.parafactory.jei.dim.the_nether": "Nether",
+  "message.parafactory.jei.dim.iceika": "Iceika",
+  "message.parafactory.jei.immersive_engineering_excavator_ore_vein.spawn_weight": "Weight: %s",
 
   "message.parafactory.jei.evolution_stage_requirement": "Required stage: %s",
   "message.parafactory.jei.energy_requirement": "Required energy: %s RF/t",
