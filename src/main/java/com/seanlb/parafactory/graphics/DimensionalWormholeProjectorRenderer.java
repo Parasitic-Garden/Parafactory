@@ -1,6 +1,7 @@
 package com.seanlb.parafactory.graphics;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import com.seanlb.parafactory.blockentity.DimensionalWormholeProjectorBlockEntity;
 import net.minecraft.client.Minecraft;
@@ -30,25 +31,30 @@ public class DimensionalWormholeProjectorRenderer implements BlockEntityRenderer
     public void render(@NotNull DimensionalWormholeProjectorBlockEntity blockEntity, float partialTick, @NotNull PoseStack poseStack, @NotNull MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         if (blockEntity.getLevel() == null) return;
         if (blockEntity.currentRecipe == null) return;
-
+        var shader = ClientGraphicsRegister.DIMENSIONAL_WORMHOLE_PROJECTOR_CUBE_SHADER; if (shader == null) return;
         poseStack.pushPose();
-        var buffer = bufferSource.getBuffer(RenderType.debugQuads());
 
 
-        // @todo
 
         // Central cube
+        RenderSystem.setShader(() -> shader);
+        var tesselator = Tesselator.getInstance();
+        var builder = tesselator.getBuilder();
+
+        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+
         poseStack.pushPose();
         poseStack.translate(0.5, 3.5, 0.5);
-        poseStack.rotateAround(Axis.YP.rotationDegrees(2.33f * (blockEntity.getLevel().getGameTime() + this.minecraft.getPartialTick())), 0, 0, 0);
-        poseStack.rotateAround(Axis.ZP.rotationDegrees(0.57f * (blockEntity.getLevel().getGameTime() + this.minecraft.getPartialTick())), 0, 0, 0);
-        poseStack.rotateAround(Axis.XP.rotationDegrees(1.25f * (blockEntity.getLevel().getGameTime() + this.minecraft.getPartialTick())), 0, 0, 0);
+        var time = blockEntity.getLevel().getGameTime() + this.minecraft.getPartialTick();
+        poseStack.rotateAround(Axis.YP.rotationDegrees(2.33f * time), 0, 0, 0);
+        poseStack.rotateAround(Axis.ZP.rotationDegrees(0.57f * time), 0, 0, 0);
+        poseStack.rotateAround(Axis.XP.rotationDegrees(1.25f * time), 0, 0, 0);
         for (int i = 0; i < 6; i++) {
             var pose = poseStack.last();
-            buffer.vertex(pose.pose(), 1.0f, 1.0f, 1.0f).color(0xFFFFFFFF).overlayCoords(packedOverlay).uv2(packedLight).normal(pose.normal(), 0, 1, 0).endVertex();
-            buffer.vertex(pose.pose(), -1.0f, 1.0f, 1.0f).color(0xFFFFFFFF).overlayCoords(packedOverlay).uv2(packedLight).normal(pose.normal(), 0, 1, 0).endVertex();
-            buffer.vertex(pose.pose(), -1.0f, 1.0f, -1.0f).color(0xFFFFFFFF).overlayCoords(packedOverlay).uv2(packedLight).normal(pose.normal(), 0, 1, 0).endVertex();
-            buffer.vertex(pose.pose(), 1.0f, 1.0f, -1.0f).color(0xFFFFFFFF).overlayCoords(packedOverlay).uv2(packedLight).normal(pose.normal(), 0, 1, 0).endVertex();
+            builder.vertex(pose.pose(), 1.0f, 1.0f, 1.0f).color(0xFFFFFFFF).endVertex();
+            builder.vertex(pose.pose(), -1.0f, 1.0f, 1.0f).color(0xFFFFFFFF).endVertex();
+            builder.vertex(pose.pose(), -1.0f, 1.0f, -1.0f).color(0xFFFFFFFF).endVertex();
+            builder.vertex(pose.pose(), 1.0f, 1.0f, -1.0f).color(0xFFFFFFFF).endVertex();
             switch (i) {
                 case 0: { poseStack.rotateAround(Axis.XP.rotationDegrees(90), 0, 0, 0); break; }
                 case 1, 2, 3: { poseStack.rotateAround(Axis.ZP.rotationDegrees(90), 0, 0, 0); break; }
@@ -56,6 +62,8 @@ public class DimensionalWormholeProjectorRenderer implements BlockEntityRenderer
             }
         }
         poseStack.popPose();
+
+        BufferUploader.drawWithShader(builder.end());
 
 
 
