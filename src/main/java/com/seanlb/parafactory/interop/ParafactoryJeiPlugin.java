@@ -521,6 +521,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
                         + (((BAR_COLOR_LEFTMOST & 0xFF0000) * (recipe.outputs.length - i - 1) + (BAR_COLOR_RIGHTMOST & 0xFF0000) * i) / (recipe.outputs.length - 1) & 0xFF0000)
                         + 0xFF000000
                 );
+                graphics.drawString(this.font, it.stack().get().getItem().getDescription(), 8 + barStartX, 45 - this.font.lineHeight, 0xFFFFFFFF);
 
                 if (mouseX >= 7 + barStartX && mouseY >= 64 && mouseX <= 249 && mouseY <= 73)
                     renderTooltip = () -> { graphics.renderTooltip(this.font, Component.translatable("message.parafactory.jei.chance_output", String.format("%.1f", it.chance() * 100)), (int)mouseX, (int)mouseY); };
