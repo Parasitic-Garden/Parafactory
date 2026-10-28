@@ -154,7 +154,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
             var parasiteSpawnEgg = ForgeRegistries.ITEMS.getValue(ResourceLocation.parse(parasiteEntityKey.toString()
                     .replace("_size0", "").replace("_size1", "").replace("_size2", "").replace("_size3", "").replace("_size4", "") + "_spawn_egg"));  // Slimes and living flesh have different sizes.
             if (parasiteSpawnEgg == null) return;
-            builder.addInputSlot(23, 5).addItemStack(new ItemStack(parasiteSpawnEgg));
+            builder.addSlot(RecipeIngredientRole.CATALYST, 135 - 16, 5).addItemStack(new ItemStack(parasiteSpawnEgg));
         }
 
         @Override
@@ -169,7 +169,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
 
             var entityName = entity.getName();
             var entityNameWidth = this.font.width(entityName);
-            graphics.drawString(this.font, entityName, 135 - entityNameWidth, 5, 0xFFFFFF);
+            graphics.drawString(this.font, entityName, 135 - 16 - entityNameWidth, 5, 0xFFFFFF);
         }
     }
 
