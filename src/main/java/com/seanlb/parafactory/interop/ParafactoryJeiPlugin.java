@@ -504,6 +504,11 @@ public class ParafactoryJeiPlugin implements IModPlugin {
         public void draw(@NotNull MineralMix recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphics graphics, double mouseX, double mouseY) {
             graphics.blit(this.backgroundLocation, 0, 0, 0, 0, 0, 256, 80, 280, 256);
 
+            // @hack: The segmented displays are achieved by drawing multiple overlapping rectangles on top of each other.
+            //        For example, the first ore in the pool draws from 0% to 100%, then the second draws from 50% to 100%, etc.
+            //        To know what tooltip to display, we test if the mouse is over the drawn segment, and store the delegate (`Runnable`) as we draw if it is.
+            //        This way, as we draw all the segments from left to right, the FINAL drawn segment is always the one we want.
+            //        (If you are confused, launch the game and see what happens.)
             Runnable renderTooltip = () -> { };
             var accumulatedChance = 0f;
             for (int i = 0; i < recipe.outputs.length; i++) {
@@ -511,7 +516,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
                 var barStartX = (int)(242 * accumulatedChance);
 
                 graphics.fill(7 + barStartX, 64, 249, 73,
-                        (((BAR_COLOR_LEFTMOST & 0x0000FF) * (recipe.outputs.length - i - 1) + (BAR_COLOR_RIGHTMOST & 0x0000FF) * i) / (recipe.outputs.length - 1) & 0x0000FF)
+                          (((BAR_COLOR_LEFTMOST & 0x0000FF) * (recipe.outputs.length - i - 1) + (BAR_COLOR_RIGHTMOST & 0x0000FF) * i) / (recipe.outputs.length - 1) & 0x0000FF)
                         + (((BAR_COLOR_LEFTMOST & 0x00FF00) * (recipe.outputs.length - i - 1) + (BAR_COLOR_RIGHTMOST & 0x00FF00) * i) / (recipe.outputs.length - 1) & 0x00FF00)
                         + (((BAR_COLOR_LEFTMOST & 0xFF0000) * (recipe.outputs.length - i - 1) + (BAR_COLOR_RIGHTMOST & 0xFF0000) * i) / (recipe.outputs.length - 1) & 0xFF0000)
                         + 0xFF000000
