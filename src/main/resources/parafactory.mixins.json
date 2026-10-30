@@ -40,7 +40,6 @@
     "MixinMonster",
     "MixinMycelialReactorTile",
     "MixinNaturalSpawnProtection",
-    "MixinNetworking",
     "MixinParasiteAttractionManager",
     "MixinParasiteRiding",
     "MixinParasiteTravel",
