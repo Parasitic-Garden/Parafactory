@@ -49,6 +49,7 @@
     "MixinReshapeLongarms",
     "MixinReshapeYelloweye",
     "MixinSlaughterFactoryTile",
+    "MixinSpaceConfig",
     "MixinSplendidSlime",
     "MixinStageIBeckon",
     "MixinStageIIBeckon",
