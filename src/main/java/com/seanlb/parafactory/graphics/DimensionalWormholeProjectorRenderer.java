@@ -1,5 +1,6 @@
 package com.seanlb.parafactory.graphics;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
@@ -41,20 +42,20 @@ public class DimensionalWormholeProjectorRenderer implements BlockEntityRenderer
         var tesselator = Tesselator.getInstance();
         var builder = tesselator.getBuilder();
 
-        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        builder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX);
 
         poseStack.pushPose();
         poseStack.translate(0.5, 3.5, 0.5);
         var time = blockEntity.getLevel().getGameTime() + this.minecraft.getPartialTick();
-        poseStack.rotateAround(Axis.YP.rotationDegrees(2.33f * time), 0, 0, 0);
-        poseStack.rotateAround(Axis.ZP.rotationDegrees(0.57f * time), 0, 0, 0);
-        poseStack.rotateAround(Axis.XP.rotationDegrees(1.25f * time), 0, 0, 0);
+//        poseStack.rotateAround(Axis.YP.rotationDegrees(2.33f * time), 0, 0, 0);
+//        poseStack.rotateAround(Axis.ZP.rotationDegrees(0.57f * time), 0, 0, 0);
+//        poseStack.rotateAround(Axis.XP.rotationDegrees(1.25f * time), 0, 0, 0);
         for (int i = 0; i < 6; i++) {
             var pose = poseStack.last();
-            builder.vertex(pose.pose(), 1.0f, 1.0f, 1.0f).color(0xFFFFFFFF).endVertex();
-            builder.vertex(pose.pose(), -1.0f, 1.0f, 1.0f).color(0xFFFFFFFF).endVertex();
-            builder.vertex(pose.pose(), -1.0f, 1.0f, -1.0f).color(0xFFFFFFFF).endVertex();
-            builder.vertex(pose.pose(), 1.0f, 1.0f, -1.0f).color(0xFFFFFFFF).endVertex();
+            builder.vertex(pose.pose(),  1.0f,  1.0f, -1.0f).color(0xFFFFFFFF).uv(0, 0).normal(0, 1, 0).endVertex();
+            builder.vertex(pose.pose(), -1.0f,  1.0f, -1.0f).color(0xFFFFFFFF).uv(0, 1).normal(0, 1, 0).endVertex();
+            builder.vertex(pose.pose(), -1.0f,  1.0f,  1.0f).color(0xFFFFFFFF).uv(1, 1).normal(0, 1, 0).endVertex();
+            builder.vertex(pose.pose(),  1.0f,  1.0f,  1.0f).color(0xFFFFFFFF).uv(1, 0).normal(0, 1, 0).endVertex();
             switch (i) {
                 case 0: { poseStack.rotateAround(Axis.XP.rotationDegrees(90), 0, 0, 0); break; }
                 case 1, 2, 3: { poseStack.rotateAround(Axis.ZP.rotationDegrees(90), 0, 0, 0); break; }
@@ -63,6 +64,7 @@ public class DimensionalWormholeProjectorRenderer implements BlockEntityRenderer
         }
         poseStack.popPose();
 
+        RenderSystem.enableDepthTest();
         BufferUploader.drawWithShader(builder.end());
 
 

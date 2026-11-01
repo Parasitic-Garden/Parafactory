@@ -30,7 +30,7 @@ public class ClientGraphicsRegister {
     public static void registerShaders(RegisterShadersEvent event) {
         Parafactory.LOGGER.info("Loading shaders for Parafactory.");
         try {
-            var instance = new ShaderInstance(event.getResourceProvider(), ResourceLocation.parse("parafactory:dimensional_wormhole_projector_cube"), DefaultVertexFormat.POSITION_COLOR);
+            var instance = new ShaderInstance(event.getResourceProvider(), ResourceLocation.parse("parafactory:dimensional_wormhole_projector_cube"), DefaultVertexFormat.POSITION_COLOR_TEX);
             event.registerShader(instance, i -> DIMENSIONAL_WORMHOLE_PROJECTOR_CUBE_SHADER = i);
         } catch (Exception e) {
             Parafactory.LOGGER.warn("Cannot load shader for dimensional wormhole projector cube shader.");

@@ -3,7 +3,8 @@
   "fragment": "parafactory:dimensional_wormhole_projector_cube",
   "attributes": [
     "Position",
-    "Color"
+    "Color",
+    "UV"
   ],
   "uniforms": [
     {
