@@ -23,6 +23,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.fluids.FluidStack;
@@ -50,7 +51,6 @@ public class ParafactoryPacket {
     public int biomass = -1;
     public int maxBiomass = -1;
     public int adaptionPoints = -1;
-    public UUID hivemindTargetEntityUuid = UUID.randomUUID();
     public int maxHivemindTargetRange = -1;
     public UUID consumeEntityTarget = UUID.randomUUID();
     public boolean attractParasiteToggle = false;
@@ -83,7 +83,6 @@ public class ParafactoryPacket {
         this.biomass = buffer.readInt();
         this.maxBiomass = buffer.readInt();
         this.adaptionPoints = buffer.readInt();
-        this.hivemindTargetEntityUuid = buffer.readUUID();
         this.maxHivemindTargetRange = buffer.readInt();
         this.consumeEntityTarget = buffer.readUUID();
         this.attractParasiteToggle = buffer.readBoolean();
@@ -119,7 +118,6 @@ public class ParafactoryPacket {
         buffer.writeInt(this.biomass);
         buffer.writeInt(this.maxBiomass);
         buffer.writeInt(this.adaptionPoints);
-        buffer.writeUUID(this.hivemindTargetEntityUuid);
         buffer.writeInt(this.maxHivemindTargetRange);
         buffer.writeUUID(this.consumeEntityTarget);
         buffer.writeBoolean(this.attractParasiteToggle);
@@ -325,13 +323,16 @@ public class ParafactoryPacket {
                     if (capabilityOptional.isEmpty()) break;
                     var capability = capabilityOptional.get();
 
-                    var targetSearchArea = new AABB(player.blockPosition()).inflate(capability.maxHivemindTargetRange);
-                    var matchedEntities = level.getEntities(player, targetSearchArea, entity -> entity.getUUID().equals(this.hivemindTargetEntityUuid));
-                    if (matchedEntities.isEmpty()) {
-                        player.displayClientMessage(Component.translatable("message.parafactory.hivemind_target.out_of_range", capability.maxHivemindTargetRange), true);
-                        break;
-                    }
-                    var targetEntity = matchedEntities.get(0);
+                   var lineDeltaVector   = player.getViewVector(1).scale(capability.maxHivemindTargetRange);
+                    var lineStartPosition = player.getEyePosition(1);
+                    var lineEndPosition   = lineStartPosition.add(lineDeltaVector);
+                    var pruningArea       = player.getBoundingBox().expandTowards(lineDeltaVector).inflate(1);
+                    var hitResult = ProjectileUtil.getEntityHitResult(player, lineStartPosition, lineEndPosition, pruningArea,
+                            (entity) -> entity instanceof LivingEntity livingEntity && !IParasite.isParasiteByTagOrInterface(livingEntity),
+                            capability.maxHivemindTargetRange * capability.maxHivemindTargetRange);
+                    if (hitResult == null) break;
+
+                    var targetEntity = hitResult.getEntity();  // @cleanup: technically we don't need this because the predicate in ProjectileUtil::getEntityHitResult is already covering this case.
                     if (!(targetEntity instanceof LivingEntity targetLivingEntity) || targetEntity instanceof IParasite) {
                         player.displayClientMessage(Component.translatable("message.parafactory.hivemind_target.cannot_target"), true);
                         break;

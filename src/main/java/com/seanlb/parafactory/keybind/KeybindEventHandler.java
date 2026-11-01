@@ -3,8 +3,10 @@ package com.seanlb.parafactory.keybind;
 import com.seanlb.parafactory.Parafactory;
 import com.seanlb.parafactory.ability.AdaptionConfigurationScreen;
 import com.seanlb.parafactory.ability.ParafactoryPacket;
+import com.seanlb.parafactory.ability.ParasiteAbilityCapability;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -23,15 +25,10 @@ public class KeybindEventHandler {
                 Minecraft.getInstance().setScreen(new AdaptionConfigurationScreen(Component.translatable("message.parafactory.adaption_configuration_screen.title")));
 
             while (KeybindRegisterHandler.KEYMAPPING_HIVEMIND_TARGET.get().consumeClick()) {
-                var hitResult = Minecraft.getInstance().hitResult;
-                if (!(hitResult instanceof EntityHitResult entityHitResult)) break;
-                var targetEntity = entityHitResult.getEntity();
-
                 // Technically, we can check for whether the target is a parasite and early exit, but since we'll send it to the server, we don't check it.
                 // If the performance is bad, then we might implement the check before we send the packet.
                 var packet = new ParafactoryPacket();
                 packet.type = ParafactoryPacket.ParafactoryPacketType.ClientToServer_HivemindTarget;
-                packet.hivemindTargetEntityUuid = targetEntity.getUUID();
                 Parafactory.NETWORK_CHANNEL.sendToServer(packet);
             }
 
