@@ -50,6 +50,7 @@
     "MixinReshapeLongarms",
     "MixinReshapeYelloweye",
     "MixinSlaughterFactoryTile",
+    "MixinSolarPanelTile",
     "MixinSpaceConfig",
     "MixinSplendidSlime",
     "MixinStageIBeckon",
