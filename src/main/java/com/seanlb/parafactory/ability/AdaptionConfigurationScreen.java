@@ -196,7 +196,8 @@ public class AdaptionConfigurationScreen extends Screen {
         /* -------- CURSOR MESSAGE -------- */
         var shouldDisplayCursorMessage = false;
         Component cursorMessage = Component.empty();
-        if (mouseX > this.damageTypeListAlignX && mouseX < this.damageTypeListAlignX + 4 * this.ch && mouseY > this.guiBeginY + 4 * this.ch && mouseY < this.guiBeginY + this.height) {
+        if (mouseX > this.damageTypeListAlignX && mouseX < this.damageTypeListAlignX + 4 * this.ch
+                && mouseY > this.guiBeginY + 4 * this.ch && mouseY < this.guiBeginY + 4 * this.ch + 2 * this.displayedItemCount * this.ch) {
             shouldDisplayCursorMessage = true;
             cursorMessage = Component.translatable("message.parafactory.adaption_configuration_screen.adapted_damage_reduction_ratio");
         }
