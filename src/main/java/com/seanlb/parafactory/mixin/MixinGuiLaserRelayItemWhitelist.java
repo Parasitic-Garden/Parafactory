@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(value = GuiLaserRelayItemWhitelist.class, remap = false)
+@Mixin(value = GuiLaserRelayItemWhitelist.class)  // Intentional remap = true. See MixinCothEffect.
 public abstract class MixinGuiLaserRelayItemWhitelist extends AAScreen<ContainerLaserRelayItemWhitelist> {
     public MixinGuiLaserRelayItemWhitelist(ContainerLaserRelayItemWhitelist container, Inventory inventory, Component pTitle) { super(container, inventory, pTitle); throw new AssertionError(); }
 
