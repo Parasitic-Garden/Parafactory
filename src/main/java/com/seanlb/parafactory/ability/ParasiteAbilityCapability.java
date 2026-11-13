@@ -130,7 +130,10 @@ public class ParasiteAbilityCapability {
 
     @SubscribeEvent
     public static void onClone(PlayerEvent.Clone event) {
-        if (!event.isWasDeath()) return;  // Returning from end will not annihilate the player's capability. No need to copy. https://docs.minecraftforge.net/en/1.21.x/datastorage/capabilities/#persisting-across-player-deaths
+        // @note: Technically, we don't need to copy capability over when player return from the end,
+        //        (https://docs.minecraftforge.net/en/1.21.x/datastorage/capabilities/#persisting-across-player-deaths)
+        //        However, it seems like we need to copy???
+        // if (!event.isWasDeath()) return;
 
         var original = event.getOriginal();
         var clone = event.getEntity();
