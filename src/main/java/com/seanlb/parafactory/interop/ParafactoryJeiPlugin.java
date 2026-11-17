@@ -16,6 +16,7 @@ import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.drawable.IDrawableAnimated;
+import mezz.jei.api.gui.drawable.IDrawableStatic;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
@@ -256,6 +257,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
         public IDrawableAnimated progressBar;
         public IDrawableAnimated additionalItemBar;
         public ArrayList<IDrawableAnimated> fluidInjectAnimation = new ArrayList<>();
+        private int fluidInjectColor = -1;
 
         public ResourceLocation backgroundLocation = ResourceLocation.parse("parafactory:textures/gui/biomass_dissolver_jei.png");
 
@@ -268,22 +270,35 @@ public class ParafactoryJeiPlugin implements IModPlugin {
                     guiHelper.drawableBuilder(this.backgroundLocation, 30, 5, 160, 6).setTextureSize(280, 256).build(),
                     40, IDrawableAnimated.StartDirection.LEFT, false);
 
-            this.fluidInjectAnimation.add(guiHelper.createAnimatedDrawable(
-                    guiHelper.drawableBuilder(this.backgroundLocation, 0, 208, 80, 13).setTextureSize(280, 256).build(),
-                    40, IDrawableAnimated.StartDirection.LEFT, false));
-            this.fluidInjectAnimation.add(guiHelper.createAnimatedDrawable(
-                    guiHelper.drawableBuilder(this.backgroundLocation, 0, 224, 64, 21).setTextureSize(280, 256).build(),
-                    40, IDrawableAnimated.StartDirection.LEFT, false));
-            this.fluidInjectAnimation.add(guiHelper.createAnimatedDrawable(
-                    guiHelper.drawableBuilder(this.backgroundLocation, 96, 208, 48, 29).setTextureSize(280, 256).build(),
-                    40, IDrawableAnimated.StartDirection.LEFT, false));
-            this.fluidInjectAnimation.add(guiHelper.createAnimatedDrawable(
-                    guiHelper.drawableBuilder(this.backgroundLocation, 160, 208, 32, 37).setTextureSize(280, 256).build(),
-                    40, IDrawableAnimated.StartDirection.LEFT, false));
+            this.addFluidInjectAnimation(guiHelper, 0, 208, 80, 13);
+            this.addFluidInjectAnimation(guiHelper, 0, 224, 64, 21);
+            this.addFluidInjectAnimation(guiHelper, 96, 208, 48, 29);
+            this.addFluidInjectAnimation(guiHelper, 160, 208, 32, 37);
 
             this.additionalItemBar = guiHelper.createAnimatedDrawable(
                     guiHelper.drawableBuilder(this.backgroundLocation, 259, 41, 4, 11).setTextureSize(280, 256).build(),
                     40, IDrawableAnimated.StartDirection.BOTTOM, false);
+        }
+
+        private void addFluidInjectAnimation(IGuiHelper guiHelper, int u, int v, int width, int height) {
+            var texture = this.backgroundLocation;
+            var original = guiHelper.drawableBuilder(texture, u, v, width, height).setTextureSize(280, 256).build();
+            this.fluidInjectAnimation.add(guiHelper.createAnimatedDrawable(new IDrawableStatic() {
+                @Override public int getWidth() { return width; }
+                @Override public int getHeight() { return height; }
+
+                @Override
+                public void draw(GuiGraphics graphics, int x, int y) {
+                    this.draw(graphics, x, y, 0, 0, 0, 0);
+                }
+
+                @Override
+                public void draw(GuiGraphics graphics, int x, int y, int top, int bottom, int left, int right) {
+                    if (!BiomassFluidColors.draw(graphics, texture, x + left, y + top, u + left, v + top,
+                            width - left - right, height - top - bottom, fluidInjectColor))
+                        original.draw(graphics, x, y, top, bottom, left, right);
+                }
+            }, 40, IDrawableAnimated.StartDirection.LEFT, false));
         }
 
         @Override public @NotNull RecipeType<BiomassDissolverRecipe> getRecipeType() { return TYPE; }
@@ -330,7 +345,15 @@ public class ParafactoryJeiPlugin implements IModPlugin {
 
             this.progressBar.draw(graphics, 30, 13);
             if (!recipe.additionalItemInputs.isEmpty()) this.additionalItemBar.draw(graphics, 14, 25);
-            for (int i = 0; i < recipe.fluidInputs.size(); i++) this.fluidInjectAnimation.get(i).draw(graphics, 47 + 24 * i, 20);
+            int previousColor = this.fluidInjectColor;
+            try {
+                for (int i = 0; i < Math.min(recipe.fluidInputs.size(), this.fluidInjectAnimation.size()); i++) {
+                    this.fluidInjectColor = BiomassFluidColors.getColor(recipe.fluidInputs.get(i));
+                    this.fluidInjectAnimation.get(i).draw(graphics, 47 + 24 * i, 20);
+                }
+            } finally {
+                this.fluidInjectColor = previousColor;
+            }
 
             if (mouseX >= 238 && mouseX <= 247 && mouseY >= 102 && mouseY <= 175)
                 graphics.renderTooltip(this.font,
