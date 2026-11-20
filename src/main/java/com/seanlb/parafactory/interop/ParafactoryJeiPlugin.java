@@ -154,7 +154,7 @@ public class ParafactoryJeiPlugin implements IModPlugin {
             var parasiteSpawnEgg = ForgeRegistries.ITEMS.getValue(ResourceLocation.parse(parasiteEntityKey.toString()
                     .replace("_size0", "").replace("_size1", "").replace("_size2", "").replace("_size3", "").replace("_size4", "") + "_spawn_egg"));  // Slimes and living flesh have different sizes.
             if (parasiteSpawnEgg == null) return;
-            builder.addSlot(RecipeIngredientRole.CATALYST, 135 - 16, 5).addItemStack(new ItemStack(parasiteSpawnEgg));
+            builder.addSlot(RecipeIngredientRole.CATALYST, 135 - 16, 2).addItemStack(new ItemStack(parasiteSpawnEgg));
         }
 
         @Override
@@ -191,7 +191,14 @@ public class ParafactoryJeiPlugin implements IModPlugin {
         @Override public int getWidth() { return 140; }
         @Override public int getHeight() { return 60; }
 
-        @Override public void setRecipe(@NotNull IRecipeLayoutBuilder iRecipeLayoutBuilder, @NotNull EntityConsumingRecipe entityConsumingRecipe, @NotNull IFocusGroup iFocusGroup) { }
+    @Override public void setRecipe(@NotNull IRecipeLayoutBuilder builder, @NotNull EntityConsumingRecipe recipe, @NotNull IFocusGroup focuses) {
+            var parasiteEntityKey = ForgeRegistries.ENTITY_TYPES.getKey(recipe.entity);
+            if (parasiteEntityKey == null) return;
+            var parasiteSpawnEgg = ForgeRegistries.ITEMS.getValue(ResourceLocation.parse(parasiteEntityKey.toString()
+                    .replace("_size0", "").replace("_size1", "").replace("_size2", "").replace("_size3", "").replace("_size4", "") + "_spawn_egg"));  // Slimes and living flesh have different sizes.
+            if (parasiteSpawnEgg == null) return;
+            builder.addSlot(RecipeIngredientRole.CATALYST, 135 - 16, 2).addItemStack(new ItemStack(parasiteSpawnEgg));
+        }
 
         @Override
         public void draw(@NotNull EntityConsumingRecipe recipe, @NotNull IRecipeSlotsView recipeSlotsView, @NotNull GuiGraphics graphics, double mouseX, double mouseY) {
@@ -205,11 +212,11 @@ public class ParafactoryJeiPlugin implements IModPlugin {
 
             var entityName = entity.getName();
             var entityNameWidth = this.font.width(entityName);
-            graphics.drawString(this.font, entityName, 135 - entityNameWidth, 5, 0xFFFFFF);
+            graphics.drawString(this.font, entityName, 135 - 16 - entityNameWidth, 5, 0xFFFFFF);
 
             var biomassGain = Component.translatable("message.parafactory.jei.entity_consuming.biomass_gain", recipe.biomass);
             var biomassGainWidth = this.font.width(biomassGain);
-            graphics.drawString(this.font, biomassGain, 134 - biomassGainWidth, 20, 0xFFFFFF);
+            graphics.drawString(this.font, biomassGain, 135 - biomassGainWidth, 20, 0xFFFFFF);
         }
     }
 
