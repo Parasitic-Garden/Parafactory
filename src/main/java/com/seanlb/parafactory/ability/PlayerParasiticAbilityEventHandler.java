@@ -171,43 +171,35 @@ public class PlayerParasiticAbilityEventHandler {
 
         var target = event.getTarget();
 
+
+
         if (target instanceof FlyingCarrier || target instanceof ReshapeYelloweye) {
             if (target.getPassengers().isEmpty()) player.startRiding(target, true);
+            return;
         }
-        else if (target instanceof StageIBeckon || target instanceof StageIIBeckon) {
-            if (player.isShiftKeyDown()) {  // Biomass sharing to beckon
-                var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE).resolve();
-                if (capabilityOptional.isEmpty()) return;
-                var capability = capabilityOptional.get();
 
-                if (capability.biomass < Config.beckonBiomassShare) {
-                    player.displayClientMessage(Component.translatable("message.parafactory.beckon_share_biomass.not_enough", Config.beckonBiomassShare), true);
-                    return;
-                }
-                capability.biomass -= Config.beckonBiomassShare;
+        if (player.isShiftKeyDown() && (target instanceof StageIBeckon || target instanceof StageIIBeckon)) {
+            var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE).resolve();
+            if (capabilityOptional.isEmpty()) return;
+            var capability = capabilityOptional.get();
 
-                var packet = new ParafactoryPacket();
-                packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_UpdateBiomass;
-                packet.biomass = capability.biomass;
-                assert player instanceof ServerPlayer;
-                Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer) player), packet);
-
-                if (target instanceof StageIBeckon stageIBeckon) ((StageIBeckonAccessor) stageIBeckon).parafactory$spawnBiomass();
-                else if (target instanceof StageIIBeckon stageIIBeckon) ((StageIIBeckonAccessor) stageIIBeckon).parafactory$spawnBiomass();
-
-                level.playSound(null, player.blockPosition(), ModSoundEvents.INCOMPLETE_FORM_IDLE.get(), SoundSource.PLAYERS);
-                player.displayClientMessage(Component.translatable("message.parafactory.beckon_share_biomass.success", Config.beckonBiomassShare), true);
-            } else {                          // Beckon mode configuration
-                // This is a 2-bit data. Default is 0b00.
-                // value & 0b10 == 0 -> parasite spawning.
-                // value & 0b01 == 0 -> block conversion.
-                var configurationData = target.getPersistentData().contains("parafactory_beckon_configuration") ? target.getPersistentData().getInt("parafactory_beckon_configuration") : 0;
-                configurationData++;
-                configurationData %= 0b100;
-                target.getPersistentData().putInt("parafactory_beckon_configuration", configurationData);
-
-                player.displayClientMessage(Component.translatable("message.parafactory.beckon_configuration_" + configurationData), true);
+            if (capability.biomass < Config.beckonBiomassShare) {
+                player.displayClientMessage(Component.translatable("message.parafactory.beckon_share_biomass.not_enough", Config.beckonBiomassShare), true);
+                return;
             }
+            capability.biomass -= Config.beckonBiomassShare;
+
+            var packet = new ParafactoryPacket();
+            packet.type = ParafactoryPacket.ParafactoryPacketType.ServerToClient_UpdateBiomass;
+            packet.biomass = capability.biomass;
+            assert player instanceof ServerPlayer;
+            Parafactory.NETWORK_CHANNEL.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer) player), packet);
+
+            if (target instanceof StageIBeckon stageIBeckon) ((StageIBeckonAccessor) stageIBeckon).parafactory$spawnBiomass();
+            else if (target instanceof StageIIBeckon stageIIBeckon) ((StageIIBeckonAccessor) stageIIBeckon).parafactory$spawnBiomass();
+
+            level.playSound(null, player.blockPosition(), ModSoundEvents.INCOMPLETE_FORM_IDLE.get(), SoundSource.PLAYERS);
+            player.displayClientMessage(Component.translatable("message.parafactory.beckon_share_biomass.success", Config.beckonBiomassShare), true);
         }
     }
 

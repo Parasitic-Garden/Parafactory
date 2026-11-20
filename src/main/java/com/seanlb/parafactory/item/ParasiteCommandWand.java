@@ -19,6 +19,8 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.tdddd.epca.impl.overworld.registry.entities.IParasite;
+import org.tdddd.epca.impl.overworld.registry.entities.entity.link.StageIBeckon;
+import org.tdddd.epca.impl.overworld.registry.entities.entity.link.StageIIBeckon;
 
 // Used for precise coordination of parasites. Parasite helping player code belong to Mixin and event handlers.
 //
@@ -76,6 +78,20 @@ public class ParasiteCommandWand extends Item {
         var itemStack = player.getItemInHand(hand);  // The first argument is not a pointer to the original stack, it is a copied one.
         assert itemStack.is(this);
 
+        if (entity instanceof StageIBeckon || entity instanceof StageIIBeckon) {
+            // This is a 2-bit data. Default is 0b00.
+            // value & 0b10 == 0 -> parasite spawning.
+            // value & 0b01 == 0 -> block conversion.
+            var configurationData = entity.getPersistentData().contains("parafactory_beckon_configuration") ? entity.getPersistentData().getInt("parafactory_beckon_configuration") : 0;
+            configurationData++;
+            configurationData %= 0b100;
+            entity.getPersistentData().putInt("parafactory_beckon_configuration", configurationData);
+
+            player.displayClientMessage(Component.translatable("message.parafactory.beckon_configuration_" + configurationData), true);
+            level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS);
+            return InteractionResult.SUCCESS;
+        }
+
         var tag = itemStack.getTag();
         if (tag == null) {
             itemStack.addTagElement(TAG_BOUND_PARASITES_LIST, new CompoundTag());
@@ -94,7 +110,7 @@ public class ParasiteCommandWand extends Item {
                 })) player.displayClientMessage(Component.translatable("message.parafactory.parasite_command_stick.clear_bound_specific", entity.getName().getString(), boundParasiteUuidTagList.size()), true);
                 else player.displayClientMessage(Component.translatable("message.parafactory.parasite_command_stick.clear_bound_failure", entity.getName().getString(), boundParasiteUuidTagList.size()), true);
             }
-            else {  // add a parasite to list
+            else {                          // add a parasite to list
                 if (boundParasiteUuidTagList.stream().anyMatch(t -> {
                     var compoundTag = (CompoundTag)t;
                     return compoundTag != null && compoundTag.contains(TAG_BOUND_PARASITES_LIST_IT) && compoundTag.getUUID(TAG_BOUND_PARASITES_LIST_IT).equals(parasiteUuid);
