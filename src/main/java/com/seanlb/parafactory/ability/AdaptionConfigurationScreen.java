@@ -233,7 +233,8 @@ public class AdaptionConfigurationScreen extends Screen {
                 return;
             }
 
-            this.capability.damageAdaption.put(item.damageType, item.assignedPoints + 1);
+            item.assignedPoints++;
+            this.capability.damageAdaption.put(item.damageType, item.assignedPoints);
         }
         else {             // This is the - button.
             var item = this.displayedAdaptionItems.get(i / 2 + this.scrollOffsetIndex);
@@ -242,12 +243,19 @@ public class AdaptionConfigurationScreen extends Screen {
                 return;
             }
 
-            this.capability.damageAdaption.put(item.damageType, item.assignedPoints - 1);
+            item.assignedPoints--;
+            this.capability.damageAdaption.put(item.damageType, item.assignedPoints);
         }
 
-        // We do not recalculate any remaining adaption points here, because the refreshDiplayItems() will calculate everything for us.
-        // Also because of that, we can directly modify the capability.
-        this.refreshDisplayItems();
+
+
+        // We only need to refresh the assigned points. Other things can remain as is.
+        this.adaptionPointUsedCache = 0;
+        for (var it : this.displayedAdaptionItems) this.adaptionPointUsedCache += it.assignedPoints;
+
+        this.adaptionPointMessage = Component.translatable("message.parafactory.adaption_configuration_screen.available_points",
+                this.capability.adaptionPoints - this.adaptionPointUsedCache, this.capability.adaptionPoints);
+        this.adaptionPointMessageWidth = this.font.width(this.adaptionPointMessage);
     }
 
     public void refreshDisplayItems() {
@@ -261,7 +269,6 @@ public class AdaptionConfigurationScreen extends Screen {
             this.adaptionPointUsedCache += it.getValue();  // we need to calculate this point usage even if the player didn't search for it.
 
 
-            var damageAdaptionTypeComponent = Component.literal(it.getKey().toString());
             var adaptionTypeHintTranslationKey = "message.parafactory.adaption_configuration_screen.damage_type." + it.getKey().getNamespace() + "." + it.getKey().getPath();
 
             Component displayedAdaptionTypeComponent;
@@ -290,7 +297,8 @@ public class AdaptionConfigurationScreen extends Screen {
             this.displayedAdaptionItems.add(item);
         }
 
-        this.adaptionPointMessage = Component.translatable("message.parafactory.adaption_configuration_screen.available_points", this.capability.adaptionPoints - this.adaptionPointUsedCache);
+        this.adaptionPointMessage = Component.translatable("message.parafactory.adaption_configuration_screen.available_points",
+                this.capability.adaptionPoints - this.adaptionPointUsedCache, this.capability.adaptionPoints);
         this.adaptionPointMessageWidth = this.font.width(this.adaptionPointMessage);
 
         this.buttons.forEach(button -> button.visible = true);

@@ -15,7 +15,7 @@
   "message.parafactory.adaption_configuration_screen.not_enough_points": "No adaption points available.",
   "message.parafactory.adaption_configuration_screen.already_zero": "No adaption points is assigned to this damage type.",
   "message.parafactory.adaption_configuration_screen.adapted_damage_reduction_ratio": "The damage reduction ratio for this damage source.",
-  "message.parafactory.adaption_configuration_screen.available_points": "Available adaption points: %s",
+  "message.parafactory.adaption_configuration_screen.available_points": "Available adaption points: %s (Total %s)",
   "message.parafactory.adaption_configuration_screen.point_limit_reached": "You can assign at most %s points to one type!",
 
   "message.parafactory.screen.energy": "%s/%s RF",
