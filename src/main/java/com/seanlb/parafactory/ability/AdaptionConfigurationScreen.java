@@ -251,7 +251,7 @@ public class AdaptionConfigurationScreen extends Screen {
 
         // We only need to refresh the assigned points. Other things can remain as is.
         this.adaptionPointUsedCache = 0;
-        for (var it : this.displayedAdaptionItems) this.adaptionPointUsedCache += it.assignedPoints;
+        for (var it : this.capability.damageAdaption.entrySet()) this.adaptionPointUsedCache += it.getValue();
 
         this.adaptionPointMessage = Component.translatable("message.parafactory.adaption_configuration_screen.available_points",
                 this.capability.adaptionPoints - this.adaptionPointUsedCache, this.capability.adaptionPoints);
