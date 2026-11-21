@@ -175,6 +175,7 @@ dependencies {
     implementation fg.deobf("curse.maven:immersive-engineering-231951:6206989")
     implementation fg.deobf("curse.maven:actually-subtractions-1083685:7656648")
     implementation fg.deobf("curse.maven:solar-flux-reborn-246974:6382702")
+    implementation fg.deobf("curse.maven:just-dire-things-forge-1533501:9690714")
 
     implementation fg.deobf("curse.maven:ldlib-626676:7809449")
     implementation fg.deobf("curse.maven:photon-871522:7501597")
