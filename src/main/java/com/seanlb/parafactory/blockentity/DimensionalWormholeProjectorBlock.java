@@ -42,6 +42,31 @@ public class DimensionalWormholeProjectorBlock extends BaseEntityBlock {
     @Override public @NotNull RenderShape getRenderShape(@NotNull BlockState blockState) { return RenderShape.MODEL; }
 
 
+    @SuppressWarnings("deprecation")
+    @Override
+    public int getAnalogOutputSignal(@NotNull BlockState blockState, @NotNull Level level, @NotNull BlockPos position) {
+        if (level.isClientSide()) return 0;
+
+        var blockEntity = level.getBlockEntity(position);
+        if (!(blockEntity instanceof DimensionalWormholeProjectorBlockEntity dimensionalWormholeProjectorBlockEntity)) return 0;
+
+        //    0: idle
+        // 1-14: boarding
+        //   15: running
+        if (dimensionalWormholeProjectorBlockEntity.currentRecipe == null) return 0;
+
+        var slotFillStatus = dimensionalWormholeProjectorBlockEntity.parasiteSlotFilledStatus;
+
+        // output 1-15 according to the number of boarded parasites.
+        //
+        // output = 1 + (14 * current / expected) = (expected + 14 * current) / expected.
+        // ^ this prevents integer division things.
+        return (slotFillStatus.size() + 14 * (int)slotFillStatus.stream().filter(b -> b).count()) / slotFillStatus.size();
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public boolean hasAnalogOutputSignal(@NotNull BlockState blockState) { return true; }
 
     @SuppressWarnings("deprecation")
     @Override
