@@ -28,7 +28,7 @@ public abstract class WrenchDismantleMachine {
         var level = event.getLevel();
         assert level instanceof ServerLevel;
 
-        if (player.isCrouching() && WrenchDismantleMachine.isWrench(event.getItemStack())) {
+        if (player.isShiftKeyDown() && WrenchDismantleMachine.isWrench(event.getItemStack())) {
             var block = level.getBlockState(event.getPos()).getBlock();
             var isParafactoryMachine = block instanceof BiomassDissolverBlock || block instanceof DimensionalWormholeProjectorBlock;
             if (!isParafactoryMachine) return;
