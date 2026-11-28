@@ -28,6 +28,7 @@
     "MixinGoToBeckonCoreGoal",
     "MixinIInfested",
     "MixinInfestedDirt",
+    "MixinInfestedEndermanTeleport",
     "MixinInfestedSand",
     "MixinInfestedSilverfish",
     "MixinInfiniFurnaceBlockEntity",
