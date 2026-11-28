@@ -411,9 +411,45 @@ public class ParafactoryCommands {
                                                     var evolutionManager = EvolutionManager.forDimension(level);
                                                     // stage is purely server-side, so we don't need to send any packets.
 
+                                                    // On multiplayer servers, we don't want latecomers to decrease the stage. This is the least bad solution I can think of.
+                                                    if (((IParafactoryEvolutionManager)evolutionManager).parafactory$getParafactoryStage() >= parafactoryStage) return 0;
+
                                                     ((IParafactoryEvolutionManager)evolutionManager).parafactory$setParafactoryStage(parafactoryStage);
 
                                                     for (var it : level.players()) {  // @copypasta: from EvolutionManager::notifyStageChange
+                                                        it.sendSystemMessage(Component.translatable("epca.stage." + parafactoryStage), false);
+
+                                                        switch (parafactoryStage) {
+                                                            case 0: { level.playSound(null, it.getX(), it.getY(), it.getZ(), ModSoundEvents.PHASE0.get(), SoundSource.VOICE, 1.0F, 1.0F); break; }
+                                                            case 1: { level.playSound(null, it.getX(), it.getY(), it.getZ(), ModSoundEvents.PHASE1.get(), SoundSource.VOICE, 1.0F, 1.0F); break; }
+                                                            case 2: { level.playSound(null, it.getX(), it.getY(), it.getZ(), ModSoundEvents.PHASE2.get(), SoundSource.VOICE, 1.0F, 1.0F); break; }
+                                                            case 3: { level.playSound(null, it.getX(), it.getY(), it.getZ(), ModSoundEvents.PHASE3.get(), SoundSource.VOICE, 1.0F, 1.0F); break; }
+                                                            case 4: { level.playSound(null, it.getX(), it.getY(), it.getZ(), ModSoundEvents.PHASE4.get(), SoundSource.VOICE, 1.0F, 1.0F); break; }
+                                                            case 5: { level.playSound(null, it.getX(), it.getY(), it.getZ(), ModSoundEvents.PHASE5.get(), SoundSource.VOICE, 1.0F, 1.0F); break; }
+                                                            case 6: { level.playSound(null, it.getX(), it.getY(), it.getZ(), ModSoundEvents.PHASE6.get(), SoundSource.VOICE, 1.0F, 1.0F); break; }
+                                                            case 7: { level.playSound(null, it.getX(), it.getY(), it.getZ(), ModSoundEvents.PHASE7.get(), SoundSource.VOICE, 1.0F, 1.0F); break; }
+                                                            case 8: { level.playSound(null, it.getX(), it.getY(), it.getZ(), ModSoundEvents.PHASE8.get(), SoundSource.VOICE, 1.0F, 1.0F); break; }
+                                                            case 9: { level.playSound(null, it.getX(), it.getY(), it.getZ(), ModSoundEvents.PHASE9.get(), SoundSource.VOICE, 1.0F, 1.0F); break; }
+                                                            case 10: { level.playSound(null, it.getX(), it.getY(), it.getZ(), ModSoundEvents.PHASE10.get(), SoundSource.VOICE, 1.0F, 1.0F); break; }
+                                                            default: {}
+                                                        }
+                                                    }
+
+                                                    return 1;
+                                                })
+                                        )
+                                )
+                                .then(Commands.literal("set_allowing_regression")
+                                        .then(Commands.argument("parafactory_stage", IntegerArgumentType.integer(-2, 10))
+                                                .executes(context -> {
+                                                    var level = context.getSource().getLevel();
+
+                                                    var parafactoryStage = context.getArgument("parafactory_stage", Integer.class);
+                                                    var evolutionManager = EvolutionManager.forDimension(level);
+
+                                                    ((IParafactoryEvolutionManager)evolutionManager).parafactory$setParafactoryStage(parafactoryStage);
+
+                                                    for (var it : level.players()) {
                                                         it.sendSystemMessage(Component.translatable("epca.stage." + parafactoryStage), false);
 
                                                         switch (parafactoryStage) {
