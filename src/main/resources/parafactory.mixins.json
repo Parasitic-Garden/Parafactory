@@ -9,7 +9,6 @@
     "MixinAlchemicalSourcelinkTile",
     "MixinARGoggles",
     "MixinArmorTierEnum",
-    "MixinARRenderer",
     "MixinBlockConversionManager",
     "MixinCableBusContainer",
     "MixinCommonEvents",
@@ -66,6 +65,7 @@
     "StageIIBeckonAccessor"
   ],
   "client": [
+    "MixinARRenderer",
     "MixinClientEvolutionData",
     "MixinGeoEntityRenderer",
     "MixinGuiLaserRelayItemWhitelist",
