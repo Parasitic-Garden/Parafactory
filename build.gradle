@@ -178,6 +178,7 @@ dependencies {
     implementation fg.deobf("curse.maven:just-dire-things-forge-1533501:9690714")
     implementation fg.deobf("curse.maven:mob-grinding-utils-254241:5131447")
     implementation fg.deobf("curse.maven:ars-meteorites-1278083:7657876")
+    implementation fg.deobf("curse.maven:cc-ar-1296688:7833976")
 
     implementation fg.deobf("curse.maven:ldlib-626676:7809449")
     implementation fg.deobf("curse.maven:photon-871522:7501597")
@@ -194,6 +195,7 @@ dependencies {
     implementation fg.deobf("curse.maven:hammer-lib-247401:6337292")
 
     runtimeOnly(fg.deobf("curse.maven:spark-361579:4738952"))  // Debug profiler.
+    runtimeOnly(fg.deobf("curse.maven:cc-tweaked-282001:5714507")) // I don't want to configure modrinth maven.
     // For more info:
     // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
     // http://www.gradle.org/docs/current/userguide/dependency_management.html

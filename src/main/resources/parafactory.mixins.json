@@ -7,7 +7,9 @@
   "mixins": [
     "AttractionDataAccessor",
     "MixinAlchemicalSourcelinkTile",
+    "MixinARGoggles",
     "MixinArmorTierEnum",
+    "MixinARRenderer",
     "MixinBlockConversionManager",
     "MixinCableBusContainer",
     "MixinCommonEvents",
