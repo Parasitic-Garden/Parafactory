@@ -47,6 +47,7 @@
     "MixinParasiteTravel",
     "MixinPickupHandler",
     "MixinPlaceBeckonCoreGoal",
+    "MixinPlantGathererTile",
     "MixinPlayer",
     "MixinReshapeLongarms",
     "MixinReshapeYelloweye",
