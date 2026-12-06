@@ -3,6 +3,7 @@ package com.seanlb.parafactory;
 import com.mojang.logging.LogUtils;
 import com.seanlb.parafactory.ability.ParafactoryPacket;
 import com.seanlb.parafactory.blockentity.*;
+import com.seanlb.parafactory.external.ArsMeteoriteRecipeSync;
 import com.seanlb.parafactory.item.DebugProbeItem;
 import com.seanlb.parafactory.item.ParasiteCommandWand;
 import com.seanlb.parafactory.recipe.*;
@@ -105,5 +106,10 @@ public class Parafactory
         NETWORK_CHANNEL.registerMessage(0, ParafactoryPacket.class, ParafactoryPacket::toBytes, ParafactoryPacket::new, ParafactoryPacket::handle);
 
         context.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+
+
+
+        // See the class for more info.
+        ArsMeteoriteRecipeSync.register();
     }
 }
