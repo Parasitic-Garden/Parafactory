@@ -423,13 +423,7 @@ public class ParafactoryPacket {
                         break;
                     }
 
-                    var capabilityOptional = player.getCapability(ParasiteAbilityCapability.TYPE).resolve();
-                    if (capabilityOptional.isEmpty()) break;
-                    var capability = capabilityOptional.get();
-                    if (capability.maxBiomass < capability.biomass + recipe.biomass) {
-                        player.displayClientMessage(Component.translatable("message.parafactory.entity_consuming.biomass_full"), true);
-                        break;
-                    }
+                    // @note: we are allowing you to consume any amount you want.
 
                     var foodData = player.getFoodData();
                     assert foodData instanceof IParasitePlayerFoodData;
