@@ -2,6 +2,7 @@ package com.seanlb.parafactory.graphics;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.seanlb.parafactory.blockentity.DimensionalWormholeProjectorBlock;
 import com.seanlb.parafactory.blockentity.DimensionalWormholeProjectorBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -37,6 +38,8 @@ public class DimensionalWormholeProjectorRenderer implements BlockEntityRenderer
 
         // @todo
 
+        var cubeColor = blockEntity.getBlockState().getValue(DimensionalWormholeProjectorBlock.MACHINE_STATE) == 2 ? 0xFF799DE2 : 0xFFFFFFFF;
+
         // Central cube
         poseStack.pushPose();
         poseStack.translate(0.5, 3.5, 0.5);
@@ -45,10 +48,10 @@ public class DimensionalWormholeProjectorRenderer implements BlockEntityRenderer
         poseStack.rotateAround(Axis.XP.rotationDegrees(1.25f * (blockEntity.getLevel().getGameTime() + this.minecraft.getPartialTick())), 0, 0, 0);
         for (int i = 0; i < 6; i++) {
             var pose = poseStack.last();
-            buffer.vertex(pose.pose(), 1.0f, 1.0f, 1.0f).color(0xFFFFFFFF).overlayCoords(packedOverlay).uv2(packedLight).normal(pose.normal(), 0, 1, 0).endVertex();
-            buffer.vertex(pose.pose(), -1.0f, 1.0f, 1.0f).color(0xFFFFFFFF).overlayCoords(packedOverlay).uv2(packedLight).normal(pose.normal(), 0, 1, 0).endVertex();
-            buffer.vertex(pose.pose(), -1.0f, 1.0f, -1.0f).color(0xFFFFFFFF).overlayCoords(packedOverlay).uv2(packedLight).normal(pose.normal(), 0, 1, 0).endVertex();
-            buffer.vertex(pose.pose(), 1.0f, 1.0f, -1.0f).color(0xFFFFFFFF).overlayCoords(packedOverlay).uv2(packedLight).normal(pose.normal(), 0, 1, 0).endVertex();
+            buffer.vertex(pose.pose(), 1.0f, 1.0f, 1.0f).color(cubeColor).overlayCoords(packedOverlay).uv2(packedLight).normal(pose.normal(), 0, 1, 0).endVertex();
+            buffer.vertex(pose.pose(), -1.0f, 1.0f, 1.0f).color(cubeColor).overlayCoords(packedOverlay).uv2(packedLight).normal(pose.normal(), 0, 1, 0).endVertex();
+            buffer.vertex(pose.pose(), -1.0f, 1.0f, -1.0f).color(cubeColor).overlayCoords(packedOverlay).uv2(packedLight).normal(pose.normal(), 0, 1, 0).endVertex();
+            buffer.vertex(pose.pose(), 1.0f, 1.0f, -1.0f).color(cubeColor).overlayCoords(packedOverlay).uv2(packedLight).normal(pose.normal(), 0, 1, 0).endVertex();
             switch (i) {
                 case 0: { poseStack.rotateAround(Axis.XP.rotationDegrees(90), 0, 0, 0); break; }
                 case 1, 2, 3: { poseStack.rotateAround(Axis.ZP.rotationDegrees(90), 0, 0, 0); break; }
