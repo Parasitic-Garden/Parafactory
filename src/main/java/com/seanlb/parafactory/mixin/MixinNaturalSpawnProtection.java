@@ -35,16 +35,12 @@ public abstract class MixinNaturalSpawnProtection {
                     return true;
                 } else {
                     double distanceSq = mob.distanceToSqr(nearestPlayer);
-                    if (distanceSq > (double)65536.0F) {
+                    if (distanceSq > 512. * 512.) {  // @changed: radius changed from 256 to 512
                         return true;
                     } else {
-                        int threshold = calculateAdjustedThreshold(serverLevel, category);
-                        if (threshold <= 0) {
-                            return true;
-                        } else {
-                            int countInRadius = countMobsInRadius(serverLevel, nearestPlayer, category, 64);  // @changed: area shrunk from 256 to 64.
-                            return countInRadius > threshold;
-                        }
+                        int threshold = 16;  // @changed: changed parasite despawn threshold to a constant value of 16
+                        int countInRadius = countMobsInRadius(serverLevel, nearestPlayer, category, 32);  // @changed: area shrunk from 256 to 32.
+                        return countInRadius > threshold;
                     }
                 }
             }

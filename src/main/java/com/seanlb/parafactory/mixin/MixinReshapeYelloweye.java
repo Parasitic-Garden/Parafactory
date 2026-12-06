@@ -168,7 +168,7 @@ public abstract class MixinReshapeYelloweye extends PathfinderMob {
                     if (canShoot) {
                         this.entityData.set(DATA_SHOOT_ANIM_TIMER, 10);
                         this.shootDelayTimer = 5;
-                        this.shootCooldown = 120;
+                        this.shootCooldown = 400;  // @changed: increased the shoot timer from 120 to 400
                     }
 
                     if (this.retreatCooldown > 0) {
