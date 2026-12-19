@@ -6,6 +6,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.SlotItemHandler;
@@ -13,10 +14,16 @@ import org.jetbrains.annotations.NotNull;
 
 public class BiomassDissolverMenu extends AbstractContainerMenu {
     public BiomassDissolverBlockEntity blockEntity;
+    final int[] inputByTank;
 
     public BiomassDissolverMenu(int windowId, Inventory playerInventory, BiomassDissolverBlockEntity blockEntity) {
         super(Parafactory.BIOMASS_DISSOLVER_MENU.get(), windowId);
         this.blockEntity = blockEntity;
+        // Only players viewing this menu need tank assignments, and only when they change.
+        this.inputByTank = playerInventory.player.level().isClientSide()
+                ? new int[blockEntity.inputByTank.length] : blockEntity.inputByTank;
+        for (int tank = 0; tank < inputByTank.length; tank++)
+            addDataSlot(DataSlot.shared(inputByTank, tank));
 
         for (int i = 0; i < 9; i++) this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 160));
         for (int i = 0; i < 3; i++) for (int j = 0; j < 9; j++) this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 102 + i * 18));
