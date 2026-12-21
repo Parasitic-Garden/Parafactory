@@ -86,6 +86,7 @@ public abstract class MixinPlayer extends LivingEntity implements IParasite {
                 || effect.equals(MobEffects.DARKNESS)
                 || effect.equals(MobEffects.WITHER)
                 || effect.equals(MobEffects.MOVEMENT_SLOWDOWN)
+                || effect.equals(MobEffects.DIG_SLOWDOWN)
                 || effect.equals(MobEffects.HUNGER)) return false;
 
         // I don't want to see the particles even though I'm a parasite. Guys, I'm trying to play DJ3 here.
