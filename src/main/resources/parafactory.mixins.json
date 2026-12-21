@@ -37,6 +37,7 @@
     "MixinItemReEndergyCapacitor",
     "MixinItemTierEnum",
     "MixinLivingArmorItem",
+    "MixinMeteorSpawner",
     "MixinMobEffectInstance",
     "MixinModEntities",
     "MixinMonster",
