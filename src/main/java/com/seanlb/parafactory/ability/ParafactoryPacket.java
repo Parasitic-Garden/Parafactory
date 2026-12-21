@@ -203,6 +203,7 @@ public class ParafactoryPacket {
                     capability.damageAdaption.putAll(this.damageAdaption);
                     capability.adaptionPoints = this.adaptionPoints;
                     capability.maxHivemindTargetRange = this.maxHivemindTargetRange;
+                    capability.attractParasitesToggle = this.attractParasiteToggle;
                     break;
                 }
 
