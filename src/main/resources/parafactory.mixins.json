@@ -67,6 +67,7 @@
   ],
   "client": [
     "MixinARRenderer",
+    "MixinBottlingMachineJei",
     "MixinClientEvolutionData",
     "MixinGeoEntityRenderer",
     "MixinGuiLaserRelayItemWhitelist",
