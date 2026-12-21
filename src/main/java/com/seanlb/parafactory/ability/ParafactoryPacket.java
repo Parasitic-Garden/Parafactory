@@ -77,82 +77,233 @@ public class ParafactoryPacket {
 
 
     public ParafactoryPacket() {}
-
     public ParafactoryPacket(FriendlyByteBuf buffer) {
         this.type = buffer.readEnum(ParafactoryPacketType.class);
-        this.biomass = buffer.readInt();
-        this.maxBiomass = buffer.readInt();
-        this.adaptionPoints = buffer.readInt();
-        this.maxHivemindTargetRange = buffer.readInt();
-        this.consumeEntityTarget = buffer.readUUID();
-        this.attractParasiteToggle = buffer.readBoolean();
 
-        this.biomassDissolverPosition = buffer.readBlockPos();
-        var biomassDissolverFluidStorageFluidStacksCount = buffer.readInt();
-        for (int i = 0; i < biomassDissolverFluidStorageFluidStacksCount; i++) this.biomassDissolverFluidStorageFluidStacks.add(buffer.readFluidStack());
-        this.biomassDissolverMobModel = buffer.readItem();
-        this.biomassDissolverStoredEnergy = buffer.readInt();
-        this.biomassDissolverRecipeProgressTicks = buffer.readInt();
-        if (buffer.readBoolean()) this.biomassDissolverCurrentRecipeId = buffer.readResourceLocation();
+        switch (this.type) {
+            case ServerToClient_Initialize: {
+                this.biomass = buffer.readInt();
+                this.maxBiomass = buffer.readInt();
+                this.adaptionPoints = buffer.readInt();
+                this.maxHivemindTargetRange = buffer.readInt();
+                this.attractParasiteToggle = buffer.readBoolean();
 
-        this.hotPlatePosition = buffer.readBlockPos();
-        this.hotPlateFluidStorage = buffer.readFluidStack();
-        this.hotPlateStoredEnergy = buffer.readInt();
+                int count = buffer.readInt();
+                for (int i = 0; i < count; i++)
+                    this.damageAdaption.put(buffer.readResourceLocation(), buffer.readInt());
 
-        this.dimensionalWormholeProjectorPosition = buffer.readBlockPos();
-        this.dimensionalWormholeProjectorStoredEnergy = buffer.readInt();
-        this.dimensionalWormholeProjectorRecipeProgressTicks = buffer.readInt();
-        if (buffer.readBoolean()) {
-            this.dimensionalWormholeProjectorCurrentRecipeId = buffer.readResourceLocation();
-            var dimensionalWormholeProjectorRecipeParasiteSlotsCount = buffer.readInt();
-            for (int i = 0; i < dimensionalWormholeProjectorRecipeParasiteSlotsCount; i++)
-                this.dimensionalWormholeProjectorRecipeParasiteSlots.add(buffer.readBoolean());
+                break;
+            }
+
+            case ServerToClient_UpdateBiomass: {
+                this.biomass = buffer.readInt();
+                break;
+            }
+
+            case ServerToClient_UpdateMaxBiomass: {
+                this.maxBiomass = buffer.readInt();
+                break;
+            }
+
+            case ServerToClient_UpdateAdaptionPoints: {
+                this.adaptionPoints = buffer.readInt();
+                break;
+            }
+
+            case ServerToClient_UpdateMaxHivemindTargetRange: {
+                this.maxHivemindTargetRange = buffer.readInt();
+                break;
+            }
+
+            case ServerToClient_UpdateAttractParasitesToggle: {
+                this.attractParasiteToggle = buffer.readBoolean();
+                break;
+            }
+
+            case ServerToClient_SynchronizeBlockEntityData_BiomassDissolver: {
+                this.biomassDissolverPosition = buffer.readBlockPos();
+
+                int count = buffer.readInt();
+                for (int i = 0; i < count; i++)
+                    this.biomassDissolverFluidStorageFluidStacks.add(buffer.readFluidStack());
+
+                this.biomassDissolverMobModel = buffer.readItem();
+                this.biomassDissolverStoredEnergy = buffer.readInt();
+                this.biomassDissolverRecipeProgressTicks = buffer.readInt();
+
+                if (buffer.readBoolean())
+                    this.biomassDissolverCurrentRecipeId = buffer.readResourceLocation();
+
+                break;
+            }
+
+            case ServerToClient_SynchronizeBlockEntityData_HotPlate: {
+                this.hotPlatePosition = buffer.readBlockPos();
+                this.hotPlateFluidStorage = buffer.readFluidStack();
+                this.hotPlateStoredEnergy = buffer.readInt();
+
+                break;
+            }
+
+            case ServerToClient_SynchronizeBlockEntityData_DimensionalWormholeProjector: {
+                this.dimensionalWormholeProjectorPosition = buffer.readBlockPos();
+                this.dimensionalWormholeProjectorStoredEnergy = buffer.readInt();
+                this.dimensionalWormholeProjectorRecipeProgressTicks = buffer.readInt();
+
+                if (buffer.readBoolean()) {
+                    this.dimensionalWormholeProjectorCurrentRecipeId = buffer.readResourceLocation();
+
+                    int count = buffer.readInt();
+                    for (int i = 0; i < count; i++)
+                        this.dimensionalWormholeProjectorRecipeParasiteSlots.add(buffer.readBoolean());
+                }
+
+                break;
+            }
+
+            case ClientToServer_ConfigureAdaption: {
+                int count = buffer.readInt();
+                for (int i = 0; i < count; i++)
+                    this.damageAdaption.put(buffer.readResourceLocation(), buffer.readInt());
+
+                break;
+            }
+
+            case ClientToServer_ConsumeEntity: {
+                this.consumeEntityTarget = buffer.readUUID();
+                break;
+            }
+
+            case ClientToServer_HivemindTarget:
+            case ClientToServer_SetAttractParasitesToggle:
+            case ClientToServer_CloneInfestedSelf:
+            case Undefined: {
+                break;
+            }
+
+            default: { throw new AssertionError(); }
         }
-
-        var damageAdaptionEntryCount = buffer.readInt();
-        for (int i = 0; i < damageAdaptionEntryCount; i++) this.damageAdaption.put(buffer.readResourceLocation(), buffer.readInt());
     }
 
+
+
     public void toBytes(FriendlyByteBuf buffer) {
+        if (this.type == null || this.type == ParafactoryPacketType.Undefined) {
+            Parafactory.LOGGER.error("Someone is trying to serialize a ParafactoryPacket with .Undefined type. WTF?");
+            buffer.writeEnum(ParafactoryPacketType.Undefined);
+            return;
+        }
+
         buffer.writeEnum(this.type);
-        buffer.writeInt(this.biomass);
-        buffer.writeInt(this.maxBiomass);
-        buffer.writeInt(this.adaptionPoints);
-        buffer.writeInt(this.maxHivemindTargetRange);
-        buffer.writeUUID(this.consumeEntityTarget);
-        buffer.writeBoolean(this.attractParasiteToggle);
 
-        buffer.writeBlockPos(this.biomassDissolverPosition);
-        buffer.writeInt(this.biomassDissolverFluidStorageFluidStacks.size());
-        for (var it : this.biomassDissolverFluidStorageFluidStacks) buffer.writeFluidStack(it);
-        buffer.writeItemStack(this.biomassDissolverMobModel, true);
-        buffer.writeInt(this.biomassDissolverStoredEnergy);
-        buffer.writeInt(this.biomassDissolverRecipeProgressTicks);
-        if (this.biomassDissolverCurrentRecipeId != null) {
-            buffer.writeBoolean(true);
-            buffer.writeResourceLocation(this.biomassDissolverCurrentRecipeId);
-        }
-        else buffer.writeBoolean(false);
+        switch (this.type) {
+            case ServerToClient_Initialize: {
+                buffer.writeInt(this.biomass);
+                buffer.writeInt(this.maxBiomass);
+                buffer.writeInt(this.adaptionPoints);
+                buffer.writeInt(this.maxHivemindTargetRange);
+                buffer.writeBoolean(this.attractParasiteToggle);
 
-        buffer.writeBlockPos(this.hotPlatePosition);
-        buffer.writeFluidStack(this.hotPlateFluidStorage);
-        buffer.writeInt(this.hotPlateStoredEnergy);
+                buffer.writeInt(this.damageAdaption.size());
+                for (var entry : this.damageAdaption.entrySet()) {
+                    buffer.writeResourceLocation(entry.getKey());
+                    buffer.writeInt(entry.getValue());
+                }
 
-        buffer.writeBlockPos(this.dimensionalWormholeProjectorPosition);
-        buffer.writeInt(this.dimensionalWormholeProjectorStoredEnergy);
-        buffer.writeInt(this.dimensionalWormholeProjectorRecipeProgressTicks);
-        if (this.dimensionalWormholeProjectorCurrentRecipeId != null) {
-            buffer.writeBoolean(true);
-            buffer.writeResourceLocation(this.dimensionalWormholeProjectorCurrentRecipeId);
-            buffer.writeInt(this.dimensionalWormholeProjectorRecipeParasiteSlots.size());
-            for (var it : this.dimensionalWormholeProjectorRecipeParasiteSlots) buffer.writeBoolean(it);
-        }
-        else buffer.writeBoolean(false);
+                break;
+            }
 
-        buffer.writeInt(this.damageAdaption.size());
-        for (var it : this.damageAdaption.entrySet()) {
-            buffer.writeResourceLocation(it.getKey());
-            buffer.writeInt(it.getValue());
+            case ServerToClient_UpdateBiomass: {
+                buffer.writeInt(this.biomass);
+                break;
+            }
+
+            case ServerToClient_UpdateMaxBiomass: {
+                buffer.writeInt(this.maxBiomass);
+                break;
+            }
+
+            case ServerToClient_UpdateAdaptionPoints: {
+                buffer.writeInt(this.adaptionPoints);
+                break;
+            }
+
+            case ServerToClient_UpdateMaxHivemindTargetRange: {
+                buffer.writeInt(this.maxHivemindTargetRange);
+                break;
+            }
+
+            case ServerToClient_UpdateAttractParasitesToggle: {
+                buffer.writeBoolean(this.attractParasiteToggle);
+                break;
+            }
+
+            case ServerToClient_SynchronizeBlockEntityData_BiomassDissolver: {
+                buffer.writeBlockPos(this.biomassDissolverPosition);
+
+                buffer.writeInt(this.biomassDissolverFluidStorageFluidStacks.size());
+                for (var stack : this.biomassDissolverFluidStorageFluidStacks)
+                    buffer.writeFluidStack(stack);
+
+                buffer.writeItemStack(this.biomassDissolverMobModel, true);
+                buffer.writeInt(this.biomassDissolverStoredEnergy);
+                buffer.writeInt(this.biomassDissolverRecipeProgressTicks);
+
+                buffer.writeBoolean(this.biomassDissolverCurrentRecipeId != null);
+                if (this.biomassDissolverCurrentRecipeId != null)
+                    buffer.writeResourceLocation(this.biomassDissolverCurrentRecipeId);
+
+                break;
+            }
+
+            case ServerToClient_SynchronizeBlockEntityData_HotPlate: {
+                buffer.writeBlockPos(this.hotPlatePosition);
+                buffer.writeFluidStack(this.hotPlateFluidStorage);
+                buffer.writeInt(this.hotPlateStoredEnergy);
+
+                break;
+            }
+
+            case ServerToClient_SynchronizeBlockEntityData_DimensionalWormholeProjector: {
+                buffer.writeBlockPos(this.dimensionalWormholeProjectorPosition);
+                buffer.writeInt(this.dimensionalWormholeProjectorStoredEnergy);
+                buffer.writeInt(this.dimensionalWormholeProjectorRecipeProgressTicks);
+
+                buffer.writeBoolean(this.dimensionalWormholeProjectorCurrentRecipeId != null);
+                if (this.dimensionalWormholeProjectorCurrentRecipeId != null) {
+                    buffer.writeResourceLocation(this.dimensionalWormholeProjectorCurrentRecipeId);
+
+                    buffer.writeInt(this.dimensionalWormholeProjectorRecipeParasiteSlots.size());
+                    for (var slot : this.dimensionalWormholeProjectorRecipeParasiteSlots)
+                        buffer.writeBoolean(slot);
+                }
+
+                break;
+            }
+
+            case ClientToServer_ConfigureAdaption: {
+                buffer.writeInt(this.damageAdaption.size());
+                for (var entry : this.damageAdaption.entrySet()) {
+                    buffer.writeResourceLocation(entry.getKey());
+                    buffer.writeInt(entry.getValue());
+                }
+
+                break;
+            }
+
+            case ClientToServer_ConsumeEntity: {
+                buffer.writeUUID(this.consumeEntityTarget);
+                break;
+            }
+
+            case ClientToServer_HivemindTarget:
+            case ClientToServer_SetAttractParasitesToggle:
+            case ClientToServer_CloneInfestedSelf:
+            case Undefined: {
+                break;
+            }
+
+            default: { throw new AssertionError(); }
         }
     }
 
