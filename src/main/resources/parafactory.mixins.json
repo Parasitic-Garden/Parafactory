@@ -70,7 +70,8 @@
     "MixinClientEvolutionData",
     "MixinGeoEntityRenderer",
     "MixinGuiLaserRelayItemWhitelist",
-    "MixinHunger"
+    "MixinHunger",
+    "MixinJeiAddonSubtypes"
   ],
   "injectors": {
     "defaultRequire": 1
