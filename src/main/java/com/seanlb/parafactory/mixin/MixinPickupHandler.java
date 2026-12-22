@@ -75,7 +75,8 @@ public abstract class MixinPickupHandler {
                     return false;
                 }
 
-                if (Constants.COMMON_CONFIG.settings.maxEntityHeight < (double) entity.getBbHeight() || Constants.COMMON_CONFIG.settings.maxEntityWidth < (double) entity.getBbWidth()) {
+                // @changed
+                if (!(entity instanceof IParasite) && Constants.COMMON_CONFIG.settings.maxEntityHeight < (double) entity.getBbHeight() || Constants.COMMON_CONFIG.settings.maxEntityWidth < (double) entity.getBbWidth()) {
                     return false;
                 }
             }
