@@ -29,6 +29,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 
 public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProvider, ISynchronizedParafactoryBlockEntity {
     public BiomassDissolverBlockEntity(BlockPos blockPosition, BlockState blockState) { super(Parafactory.BIOMASS_DISSOLVER_BLOCK_ENTITY.get(), blockPosition, blockState); }
@@ -45,6 +46,8 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
     public final LazyOptional<IItemHandler> inventoryCapability = LazyOptional.of(() -> this.inventory);
 
     public final ParafactoryFluidStorage fluidStorage = new ParafactoryFluidStorage(this, 4000, 4000, 4000, 4000);
+    // One-based recipe input per physical tank. Zero marks a tank skipped by this batch.
+    final int[] inputByTank = new int[fluidStorage.getTanks()];
     public final LazyOptional<IFluidHandler> fluidCapability = LazyOptional.of(() -> this.fluidStorage);
 
     public final ParafactoryItemStorage mobModelSlot = new ParafactoryItemStorage(this, 1, 0);
@@ -78,6 +81,7 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
         if (this.currentRecipe != null) {
             tag.putString("parafactory_recipe_id", this.currentRecipe.id.toString());
             tag.putInt("parafactory_recipe_progress", this.recipeProgressTicks);
+            tag.putIntArray("parafactory_input_by_tank", inputByTank);
         }
     }
 
@@ -96,6 +100,9 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
         if (this.pendingPersistenceTag.contains("parafactory_recipe_id")) {
             this.currentRecipe = (BiomassDissolverRecipe)this.level.getRecipeManager().byKey(ResourceLocation.parse(this.pendingPersistenceTag.getString("parafactory_recipe_id"))).orElse(null);
             this.recipeProgressTicks = this.pendingPersistenceTag.getInt("parafactory_recipe_progress");
+            var savedInputs = this.pendingPersistenceTag.getIntArray("parafactory_input_by_tank");
+            if (savedInputs.length == inputByTank.length)
+                System.arraycopy(savedInputs, 0, inputByTank, 0, inputByTank.length);
         }
 
         this.pendingPersistenceTag = null;
@@ -185,7 +192,13 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
                         currentAdditionalInputSlot.shrink(it.getCount());
                 }
             }
-            for (var it : this.currentRecipe.fluidInputs) this.fluidStorage.drain(it, IFluidHandler.FluidAction.EXECUTE);
+            // Draining may empty a tank immediately, and automation may refill it mid-cycle.
+            for (int i = 0; i < recipe.fluidInputs.size(); i++) {
+                var input = recipe.fluidInputs.get(i);
+                int tank = fluidStorage.findTank(input);
+                var drained = fluidStorage.drain(input, IFluidHandler.FluidAction.EXECUTE);
+                if (!drained.isEmpty()) inputByTank[tank] = i + 1;
+            }
             this.syncData();
             this.setChanged();
             return;
@@ -222,6 +235,7 @@ public class BiomassDissolverBlockEntity extends BlockEntity implements MenuProv
         this.recipeProgressTicks = 0;
         this.waitForRecipeTicks = 114514;  // This allows the machine to continuously run if there is already a valid recipe.
         this.currentRecipe = null;
+        Arrays.fill(inputByTank, 0);
         this.syncData();
         this.setChanged();
     }

@@ -41,13 +41,7 @@ public class ParafactoryFluidStorage implements IFluidHandler, INBTSerializable<
     @Override public int fill(FluidStack resource, FluidAction action) {
         if (resource.isEmpty()) return 0;
 
-        int alreadyExistingSameFluidTypeIndex = -1;
-        for (int i = 0; i < this.fluidStacks.size(); i++) {
-            var fluidStack = this.fluidStacks.get(i);
-            if (!fluidStack.isEmpty() && fluidStack.isFluidEqual(resource)) {
-                alreadyExistingSameFluidTypeIndex = i; break;
-            }
-        }
+        int alreadyExistingSameFluidTypeIndex = findTank(resource);
         if (alreadyExistingSameFluidTypeIndex >= 0) {
             var targetFluidStack = this.fluidStacks.get(alreadyExistingSameFluidTypeIndex);
 
@@ -77,17 +71,18 @@ public class ParafactoryFluidStorage implements IFluidHandler, INBTSerializable<
         }
         return fillAmount;
     }
+    int findTank(FluidStack resource) {
+        for (int i = 0; i < fluidStacks.size(); i++) {
+            var stack = fluidStacks.get(i);
+            if (!stack.isEmpty() && stack.isFluidEqual(resource)) return i;
+        }
+        return -1;
+    }
+
     @NotNull @Override public FluidStack drain(FluidStack resource, FluidAction action) {
         if (resource.isEmpty()) return FluidStack.EMPTY;
 
-        int targetFluidStackIndex = -1;
-        for (int i = 0; i < this.fluidStacks.size(); i++) {
-            var fluidStack = this.fluidStacks.get(i);
-            if (!fluidStack.isEmpty() && fluidStack.isFluidEqual(resource)) {
-                targetFluidStackIndex = i;
-                break;
-            }
-        }
+        int targetFluidStackIndex = findTank(resource);
 
         if (targetFluidStackIndex < 0) return FluidStack.EMPTY;
         var targetFluidStack = this.fluidStacks.get(targetFluidStackIndex);
