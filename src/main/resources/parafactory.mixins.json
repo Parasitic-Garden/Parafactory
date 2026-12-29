@@ -70,7 +70,9 @@
     "MixinClientEvolutionData",
     "MixinGeoEntityRenderer",
     "MixinGuiLaserRelayItemWhitelist",
-    "MixinHunger"
+    "MixinHunger",
+    "MixinOvergearedTransfer",
+    "SmithingAnvilMenuAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
