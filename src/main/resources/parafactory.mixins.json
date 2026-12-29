@@ -12,6 +12,7 @@
     "MixinBlockConversionManager",
     "MixinCableBusContainer",
     "MixinCommonEvents",
+    "MixinCompactRoomDrops",
     "MixinCothEffect",
     "MixinDataModelRegistry",
     "MixinDefaultCapacitorData",
